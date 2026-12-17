@@ -1,0 +1,1624 @@
+[
+ {
+  "text": "data to 23 Oct 2026 / Strike 23 Oct 2026",
+  "file": "pricing.json",
+  "key": "valuation_date",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "daily launches since 2000 / launched 3 Jan 2000",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.launches.first_launch",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "launched ... to 22 Oct 2021",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.launches.last_launch",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "6.70 % p.a. (hero, term sheet)",
+  "file": "pricing.json",
+  "key": "coupon_quoted",
+  "se": "",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) (solved coupon floored to 5 bp)",
+  "note": ""
+ },
+ {
+  "text": "Solved at 6.715 %",
+  "file": "pricing.json",
+  "key": "coupon_solved",
+  "se": "coupon_solved_stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "98 % model value",
+  "file": "pricing.json",
+  "key": "target_price",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "rounded down to the nearest 5 bp",
+  "file": "pricing.json",
+  "key": "coupon_quoted_rule",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "replaced: free text from metrics is forbidden; the template states the rounding rule as a declared definitional constant"
+ },
+ {
+  "text": "+130 bp (hero KPI, Pricing h2, chart)",
+  "file": "pricing.json",
+  "key": "flat_bs.skew_effect.coupon_difference_bp.value",
+  "se": "flat_bs.skew_effect.coupon_difference_bp.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) for the LV leg; flat-BS leg exact log-normal sampling at obs dates, 4,000,000 paths (flat_bs.n_paths)",
+  "note": "",
+  "condition": "C1, C5"
+ },
+ {
+  "text": "-0.12 bp MC minus PDE",
+  "file": "pde.json",
+  "key": "mc_headline_minus_pde_bp.value",
+  "se": "mc_headline_minus_pde_bp.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "97.98 %",
+  "file": "pricing.json",
+  "key": "price_at_quoted",
+  "se": "price_at_quoted_stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "initial level 6,068.22",
+  "file": "pricing.json",
+  "key": "levels_in_index_points.spot.points",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "single SX5E close on the strike date: a third-party index level",
+  "status": "replaced on 2026-10-31: show 'SX5E close on <valuation_date>' (pricing.json: valuation_date) and the barriers in % of the initial level; this key stays out of the allowlist"
+ },
+ {
+  "text": "Maturity 5 years",
+  "file": "pricing.json",
+  "key": "spec.maturity_years",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "annual observations",
+  "file": "pricing.json",
+  "key": "spec.obs_per_year",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "Autocall at or above 100 %",
+  "file": "pricing.json",
+  "key": "spec.autocall_trigger",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "from year 1",
+  "file": "pricing.json",
+  "key": "spec.first_call_obs",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "coupon barrier 80 %",
+  "file": "pricing.json",
+  "key": "spec.coupon_barrier",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "with memory",
+  "file": "pricing.json",
+  "key": "spec.memory",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "Barrier 4,854.58",
+  "file": "pricing.json",
+  "key": "levels_in_index_points.coupon_barrier.points",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "replaced on 2026-10-31: show 'SX5E close on <valuation_date>' (pricing.json: valuation_date) and the barriers in % of the initial level; this key stays out of the allowlist"
+ },
+ {
+  "text": "Protection barrier 60 %, maturity only (term sheet, ladder); put knocked in below 60 % of initial (Pricing take)",
+  "file": "pricing.json",
+  "key": "spec.protection_barrier",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "Barrier 3,640.93",
+  "file": "pricing.json",
+  "key": "levels_in_index_points.protection_barrier.points",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "replaced on 2026-10-31: show 'SX5E close on <valuation_date>' (pricing.json: valuation_date) and the barriers in % of the initial level; this key stays out of the allowlist"
+ },
+ {
+  "text": "Issuer margin 2.02 %",
+  "file": "pricing.json",
+  "key": "issuer_margin_at_quoted.value",
+  "se": "issuer_margin_at_quoted.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Issue price 100 % (par)",
+  "file": "pricing.json",
+  "key": "assumptions[2]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "no numeric key: text of pricing.json assumptions[2]; margin identity issuer_margin_at_solved_coupon = 1 - target_price",
+  "status": "replaced: free text from metrics is forbidden; use a declared definitional constant"
+ },
+ {
+  "text": "Model: called at year 1 57.6 %",
+  "file": "pricing.json",
+  "key": "decomposition.end_probability_by_observation[0].probability.value",
+  "se": "decomposition.end_probability_by_observation[0].probability.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": "",
+  "condition": "C2"
+ },
+ {
+  "text": "Model: called at year 2 12.5 %",
+  "file": "pricing.json",
+  "key": "decomposition.end_probability_by_observation[1].probability.value",
+  "se": "decomposition.end_probability_by_observation[1].probability.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Model: called at year 3 5.7 %",
+  "file": "pricing.json",
+  "key": "decomposition.end_probability_by_observation[2].probability.value",
+  "se": "decomposition.end_probability_by_observation[2].probability.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Model: called at year 4 3.4 %",
+  "file": "pricing.json",
+  "key": "decomposition.end_probability_by_observation[3].probability.value",
+  "se": "decomposition.end_probability_by_observation[3].probability.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Model: par at maturity 11.2 %",
+  "file": "pricing.json",
+  "key": "decomposition.maturity.p_full_redemption.value",
+  "se": "decomposition.maturity.p_full_redemption.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Model: capital loss 9.6 %",
+  "file": "pricing.json",
+  "key": "decomposition.maturity.p_capital_loss.value",
+  "se": "decomposition.maturity.p_capital_loss.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": "",
+  "condition": "C8"
+ },
+ {
+  "text": "Model: expected life 2.18 years",
+  "file": "pricing.json",
+  "key": "decomposition.expected_life_years.value",
+  "se": "decomposition.expected_life_years.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Model: loss given a loss 69.6 %",
+  "file": "pricing.json",
+  "key": "decomposition.maturity.expected_loss_given_loss.value",
+  "se": "decomposition.maturity.expected_loss_given_loss.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "flex weight 79.12675 (called early)",
+  "file": "pricing.json",
+  "key": "decomposition.maturity.p_alive_at_maturity.value",
+  "se": "",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "flex weight 20.87325 (held to maturity)",
+  "file": "pricing.json",
+  "key": "decomposition.maturity.p_alive_at_maturity.value",
+  "se": "",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "4,000,000 local-vol paths",
+  "file": "pricing.json",
+  "key": "mc.n_paths",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "History: called at year 1 55.3 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.end_probability[0]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "History: called at year 2 11.8 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.end_probability[1]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "History: called at year 3 7.4 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.end_probability[2]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "History: called at year 4 6.6 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.end_probability[3]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "History: par at maturity 13.8 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.p_matured_full_redemption",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "History: capital loss 5.1 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.p_matured_capital_loss",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C3, C8",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "History: expected life 2.22 years",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.expected_life_years",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "non-act365 variant; expected_life_years_act365 = 2.2218 also rounds to 2.22",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "5,556 launches",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.launches.n_launches",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "284 capital-loss launches",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.n_capital_loss_launches",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "Loss given a loss 44.2 % (mean)",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_given_loss_mean",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "worst 54.6 %",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_given_loss_worst",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "about 5.4 independent windows",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.launches.effective_independent_windows",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "1,257 launches still in flight",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.launches.n_excluded_in_flight",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "flex weight 81.08 (hist called)",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.p_called",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "flex weight 18.92 (hist held to maturity)",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.end_probability[4]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "all struck in 2000 or 2007",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_launch_clusters[*].start",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "leaf of the cluster list (the allowlist never names a container)",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "all struck in 2000 or 2007",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_launch_clusters[*].end",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "leaf of the cluster list (the allowlist never names a container)",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "all struck in 2000 or 2007",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_launch_clusters[*].count",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "leaf of the cluster list (the allowlist never names a container)",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "all struck in 2000 or 2007",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_launch_clusters[*].worst_loss",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "leaf of the cluster list (the allowlist never names a container)",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "chart: 45.7 % / 54.6 % worst loss",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base.coupon_independent.loss_launch_clusters[0].worst_loss",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "cluster 2 [2].worst_loss = 54.6 %",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "Flat BS 5.42 %",
+  "file": "pricing.json",
+  "key": "flat_bs.variants.5y_atm_forward_vol.coupon_solved.value",
+  "se": "flat_bs.variants.5y_atm_forward_vol.coupon_solved.stderr",
+  "grid": "flat BS, 4,000,000 paths, exact log-normal at obs dates, seed 20261023",
+  "note": ""
+ },
+ {
+  "text": "ATM-forward vol 17.75 %",
+  "file": "pricing.json",
+  "key": "flat_bs.variants.5y_atm_forward_vol.flat_sigma",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "20.53 % implied flat vol",
+  "file": "pricing.json",
+  "key": "flat_bs.implied_flat_vol_of_note.flat_sigma",
+  "se": "flat_bs.implied_flat_vol_of_note.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "2.78 points above ATM-forward",
+  "file": "pricing.json",
+  "key": "flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.value",
+  "se": "flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.stderr",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": "",
+  "condition": "C7"
+ },
+ {
+  "text": "4,000,000 paths per point (flat chart)",
+  "file": "pricing.json",
+  "key": "flat_bs.n_paths",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "bridge and Pricing take: +114 bp (put as borne)",
+  "file": "pricing.json",
+  "key": "flat_bs.skew_effect.attribution_of_the_coupon_difference.put_as_borne.coupon_bp",
+  "se": "flat_bs.skew_effect.attribution_of_the_coupon_difference.put_as_borne.stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "bridge and Pricing take: -68 bp (redemption timing)",
+  "file": "pricing.json",
+  "key": "flat_bs.skew_effect.attribution_of_the_coupon_difference.redemption_timing.coupon_bp",
+  "se": "flat_bs.skew_effect.attribution_of_the_coupon_difference.redemption_timing.stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "bridge and Pricing take: +84 bp (annuity)",
+  "file": "pricing.json",
+  "key": "flat_bs.skew_effect.attribution_of_the_coupon_difference.annuity.coupon_bp",
+  "se": "flat_bs.skew_effect.attribution_of_the_coupon_difference.annuity.stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference)",
+  "note": ""
+ },
+ {
+  "text": "Vega +64,466 EUR / vol point (EUR 10m)",
+  "file": "risk.json",
+  "key": "vega_by_maturity_bucket.parallel.bank_eur_per_10m",
+  "se": "vega_by_maturity_bucket.parallel.bank_stderr_eur_per_10m",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": "",
+  "condition": "C10"
+ },
+ {
+  "text": "Vega bucket 0-1.5y 18,859",
+  "file": "risk.json",
+  "key": "vega_by_maturity_bucket.buckets[0].central.bank_eur_per_10m",
+  "se": "vega_by_maturity_bucket.buckets[0].central.bank_stderr_eur_per_10m",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "Vega bucket 1.5-3y 17,293",
+  "file": "risk.json",
+  "key": "vega_by_maturity_bucket.buckets[1].central.bank_eur_per_10m",
+  "se": "vega_by_maturity_bucket.buckets[1].central.bank_stderr_eur_per_10m",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "Vega bucket 3-6y 30,390",
+  "file": "risk.json",
+  "key": "vega_by_maturity_bucket.buckets[2].central.bank_eur_per_10m",
+  "se": "vega_by_maturity_bucket.buckets[2].central.bank_stderr_eur_per_10m",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "Vega bucket 6-10y -2,790",
+  "file": "risk.json",
+  "key": "vega_by_maturity_bucket.buckets[3].central.bank_eur_per_10m",
+  "se": "vega_by_maturity_bucket.buckets[3].central.bank_stderr_eur_per_10m",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "2008-like: spot move",
+  "file": "risk.json",
+  "key": "scenarios.crisis_2008_like.spot_move",
+  "se": "",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "2008-like: note value",
+  "file": "risk.json",
+  "key": "scenarios.crisis_2008_like.note_price",
+  "se": "scenarios.crisis_2008_like.note_price_stderr",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "2008-like: unhedged EUR",
+  "file": "risk.json",
+  "key": "scenarios.crisis_2008_like.unhedged_eur",
+  "se": "scenarios.crisis_2008_like.unhedged_stderr",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": "",
+  "condition": "C9"
+ },
+ {
+  "text": "2008-like: delta-hedged EUR",
+  "file": "risk.json",
+  "key": "scenarios.crisis_2008_like.delta_hedged_eur",
+  "se": "scenarios.crisis_2008_like.delta_hedged_stderr",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": ""
+ },
+ {
+  "text": "2020-like: spot move",
+  "file": "risk.json",
+  "key": "scenarios.covid_2020_like.spot_move",
+  "se": "",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "2020-like: note value",
+  "file": "risk.json",
+  "key": "scenarios.covid_2020_like.note_price",
+  "se": "scenarios.covid_2020_like.note_price_stderr",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "2020-like: unhedged EUR",
+  "file": "risk.json",
+  "key": "scenarios.covid_2020_like.unhedged_eur",
+  "se": "scenarios.covid_2020_like.unhedged_stderr",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": "",
+  "condition": "C9",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "2020-like: delta-hedged EUR",
+  "file": "risk.json",
+  "key": "scenarios.covid_2020_like.delta_hedged_eur",
+  "se": "scenarios.covid_2020_like.delta_hedged_stderr",
+  "grid": "reference REFERENCE_MC 400,000 antithetic x 252 (risk.json mc)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "2008-like: vols +25 pts",
+  "file": "risk.json",
+  "key": "scenarios.crisis_2008_like.vol_move_vol_points",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "2008-like: dividends x0.7",
+  "file": "risk.json",
+  "key": "scenarios.crisis_2008_like.dividend_scale",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "Issuer P&L per EUR 10m (vega take, 2008-like fine print)",
+  "file": "risk.json",
+  "key": "notional_eur",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "PDE coupon 6.716 %",
+  "file": "pde.json",
+  "key": "timestep_bias.pde_coupon",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "deterministic, no SE"
+ },
+ {
+  "text": "4,000,000 paths per row (PDE chart)",
+  "file": "pde.json",
+  "key": "timestep_bias.n_paths",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "PDE chart: 12 steps/yr bias",
+  "file": "pde.json",
+  "key": "timestep_bias.rows[0].bias_vs_pde_bp",
+  "se": "timestep_bias.rows[0].bias_stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) (only the Euler grid changes)",
+  "note": ""
+ },
+ {
+  "text": "PDE chart: 26 steps/yr bias",
+  "file": "pde.json",
+  "key": "timestep_bias.rows[1].bias_vs_pde_bp",
+  "se": "timestep_bias.rows[1].bias_stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) (only the Euler grid changes)",
+  "note": ""
+ },
+ {
+  "text": "PDE chart: 52 steps/yr bias",
+  "file": "pde.json",
+  "key": "timestep_bias.rows[2].bias_vs_pde_bp",
+  "se": "timestep_bias.rows[2].bias_stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) (only the Euler grid changes)",
+  "note": ""
+ },
+ {
+  "text": "PDE chart: 104 steps/yr bias",
+  "file": "pde.json",
+  "key": "timestep_bias.rows[3].bias_vs_pde_bp",
+  "se": "timestep_bias.rows[3].bias_stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) (only the Euler grid changes)",
+  "note": ""
+ },
+ {
+  "text": "PDE chart: 252 steps/yr bias",
+  "file": "pde.json",
+  "key": "timestep_bias.rows[4].bias_vs_pde_bp",
+  "se": "timestep_bias.rows[4].bias_stderr_bp",
+  "grid": "headline 4,000,000 antithetic paths x 252 steps/yr, seed 20261023 (pricing.HEADLINE_MC, not the 400k reference) (only the Euler grid changes)",
+  "note": ""
+ },
+ {
+  "text": "2,106 quotes",
+  "file": "calibration.json",
+  "key": "n_quotes_used",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "file has no provenance block; mtime 2026-10-26T13:22Z"
+ },
+ {
+  "text": "RMSE 0.14 vol points",
+  "file": "calibration.json",
+  "key": "fit.final_rmse_vol_points_unweighted",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "0 butterfly violations",
+  "file": "calibration.json",
+  "key": "arbitrage.final_wide_grid.n_butterfly_violations",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C12"
+ },
+ {
+  "text": "0 calendar violations",
+  "file": "calibration.json",
+  "key": "arbitrage.final_wide_grid.n_calendar_violations",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C12"
+ },
+ {
+  "text": "601,000 points",
+  "file": "calibration.json",
+  "key": "arbitrage.final_wide_grid.n_points",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "6 of 13 checks pass",
+  "file": "validation.json",
+  "key": "checks",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "no scalar key: count the booleans of checks",
+  "condition": "C13"
+ },
+ {
+  "text": "2 of 72 vanilla repricings",
+  "file": "validation.json",
+  "key": "vanilla_repricing_252.n_failed_inside_2sd",
+  "se": "",
+  "grid": "1,600,000 antithetic paths x 252 steps (validation own grid; the page names it, read from vanilla_repricing_252.n_paths and .steps_per_year)",
+  "note": "",
+  "condition": "C18"
+ },
+ {
+  "text": "2 of 72 (denominator)",
+  "file": "validation.json",
+  "key": "vanilla_repricing_252.n_inside_2sd",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "since 28 Sep 2026",
+  "file": "market_history.json",
+  "key": "summary.first_date",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "between 6.44 %",
+  "file": "market_history.json",
+  "key": "summary.coupon_min.value",
+  "se": "",
+  "grid": "400,000 antithetic x 252, seed 20261023 (reference grid)",
+  "note": ""
+ },
+ {
+  "text": "and 6.73 %",
+  "file": "market_history.json",
+  "key": "summary.coupon_max.value",
+  "se": "",
+  "grid": "400,000 antithetic x 252, seed 20261023 (reference grid)",
+  "note": ""
+ },
+ {
+  "text": "largest daily move -18.6 bp",
+  "file": "market_history.json",
+  "key": "summary.largest_daily_move_bp.value",
+  "se": "summary.largest_daily_move_bp.stderr",
+  "grid": "400,000 antithetic x 252, paired on the same random numbers",
+  "note": ""
+ },
+ {
+  "text": "400,000 paths per date",
+  "file": "market_history.json",
+  "key": "mc.settings.n_paths",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "generated on 27 Oct 2026",
+  "file": "pricing.json",
+  "key": "provenance.generated_at",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "replaced: the page shows the valuation date only, never a generation time"
+ },
+ {
+  "text": "-83.0 bp",
+  "file": "model_risk.json",
+  "key": "band_bp.min",
+  "se": "band_bp.min_paired_stderr",
+  "grid": "1,600,000 antithetic paths x 504 steps/yr, seed 20261023 (model_risk.settings.mc); the page names it, read from model_risk.settings.mc",
+  "note": ""
+ },
+ {
+  "text": "mixing 1.00",
+  "file": "model_risk.json",
+  "key": "band_bp.eta_at_min",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "not quotable",
+  "file": "model_risk.json",
+  "key": "band_bp.quotable",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C14"
+ },
+ {
+  "text": "1.32 x theory",
+  "file": "hedging.json",
+  "key": "model_world.by_frequency.daily.std_over_theory",
+  "se": "",
+  "grid": "20,000 paths (not antithetic) x 252 steps, seed 20261031 (hedging.json model_world.paths)",
+  "note": "",
+  "status": "replaced: the ratio has no standard-error key, so the card shows pnl_std_eur with pnl_std_stderr instead"
+ },
+ {
+  "text": "136,077 EUR std",
+  "file": "hedging.json",
+  "key": "model_world.by_frequency.daily.pnl_std_eur",
+  "se": "model_world.by_frequency.daily.pnl_std_stderr",
+  "grid": "20,000 paths x 252 steps",
+  "note": ""
+ },
+ {
+  "text": "over 20,000 paths",
+  "file": "hedging.json",
+  "key": "model_world.paths.n_paths",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "mean consistent with zero",
+  "file": "hedging.json",
+  "key": "model_world.by_frequency.daily.pnl_mean_within_2se_of_zero",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "mean 1,149 EUR, SE 962, z 1.19",
+  "condition": "C15"
+ },
+ {
+  "text": "389 x faster",
+  "file": "surrogate.json",
+  "key": "speed.speedup.mc_100k_cpu_over_nn_single_cpu",
+  "se": "",
+  "grid": "speed timing on Apple M4, shared machine; MC = 100,000-path float64 CPU pricer of the stylised BS worst-of family",
+  "note": "file has no provenance block; mtime 2026-10-26T23:35Z; the matched speed-up (2,285x) has its own entry"
+ },
+ {
+  "text": "36 microseconds",
+  "file": "surrogate.json",
+  "key": "speed.nn_single_cpu_s",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "14.2 ms",
+  "file": "surrogate.json",
+  "key": "speed.mc_100k_cpu_float64_s",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "4.5 bp before netting (surrogate sentence, C17); the network's 4.5 bp (100k comparison, C16)",
+  "file": "surrogate.json",
+  "key": "accuracy_bp.all.price.rmse",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C16, C17"
+ },
+ {
+  "text": "512 out-of-sample points",
+  "file": "surrogate.json",
+  "key": "accuracy_bp.all.price.n",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": ""
+ },
+ {
+  "text": "SRI 4",
+  "file": "priips.json",
+  "key": "sri.value",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "market-risk class 4",
+  "file": "priips.json",
+  "key": "sri.mrm_class",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "VEV 16.99 %",
+  "file": "priips.json",
+  "key": "market_risk.vev",
+  "se": "market_risk.vev_se",
+  "grid": "bootstrap: 100 runs x 10,000 sims, pooled 1,000,000 (priips.json market_risk)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "credit-risk class 2",
+  "file": "priips.json",
+  "key": "sri.crm",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "(condition C3)",
+  "file": "backtest.json",
+  "key": "scenarios.sx5e_base_full_history.coupon_independent.p_matured_capital_loss",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by a conditional sentence only",
+  "condition": "C3",
+  "status": "withdrawn on 2026-11-01: a statistic of the STOXX/Yahoo index history; this key stays out of the allowlist"
+ },
+ {
+  "text": "(condition C4)",
+  "file": "pricing.json",
+  "key": "decomposition.maturity.p_terminal_below_lowest_quoted_strike.value",
+  "se": "",
+  "grid": "headline grid (4,000,000 paths)",
+  "note": "read by a conditional sentence only",
+  "condition": "C4"
+ },
+ {
+  "text": "(condition C11)",
+  "file": "pde.json",
+  "key": "mc_headline_minus_pde_bp.within_2se",
+  "se": "",
+  "grid": "headline grid (4,000,000 paths) against the PDE",
+  "note": "read by a conditional sentence only",
+  "condition": "C11"
+ },
+ {
+  "text": "(condition C16)",
+  "file": "surrogate.json",
+  "key": "speed.mc_100k_price_se_bp",
+  "se": "",
+  "grid": "100,000-path reference Monte Carlo",
+  "note": "read by a conditional sentence only",
+  "condition": "C16"
+ },
+ {
+  "text": "(condition C17)",
+  "file": "surrogate.json",
+  "key": "speed.mc_matched_capped",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by a conditional sentence only",
+  "condition": "C17"
+ },
+ {
+  "text": "2,285 x faster (card figure and sentence)",
+  "file": "surrogate.json",
+  "key": "speed.speedup.mc_matched_cpu_over_nn_single_cpu",
+  "se": "",
+  "grid": "speed timing on Apple M4, shared machine; MC = float64 CPU pricer of the stylised BS worst-of family at speed.mc_matched_paths paths",
+  "note": "file has no provenance block; Monte Carlo matched to the network's noise-adjusted RMSE (speed.mc_matched_definition); 'at least' when speed.mc_matched_capped",
+  "condition": "C17"
+ },
+ {
+  "text": "run on 595,792 paths",
+  "file": "surrogate.json",
+  "key": "speed.mc_matched_paths",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "speed.mc_matched_definition: test paths x mean(test price SE^2) / (noise-adjusted price RMSE)^2, at most 20,000,000; printed in the uncapped branch only",
+  "condition": "C17"
+ },
+ {
+  "text": "RMSE net of label noise 3.6 bp",
+  "file": "surrogate.json",
+  "key": "accuracy_bp.all.price.rmse_noise_adjusted",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "out-of-sample price RMSE with the Monte Carlo noise of the labels (rms_label_se) removed in quadrature; the accuracy the matched path count is set to",
+  "condition": "C17"
+ },
+ {
+  "text": "1,617 x against a float32 Monte Carlo (small print)",
+  "file": "surrogate.json",
+  "key": "speed.speedup.mc_matched_cpu_float32_over_nn_single_cpu",
+  "se": "",
+  "grid": "speed timing on Apple M4, shared machine; MC = float32 CPU pricer of the stylised BS worst-of family at speed.mc_matched_paths paths",
+  "note": "same-precision comparison (speed.mc_dtype_note); 'at least' when speed.mc_matched_capped",
+  "condition": "C17"
+ },
+ {
+  "text": "gap measured directly lies above the line's prediction, at a z-score of +2.4",
+  "file": "validation.json",
+  "key": "timestep_convergence.pricing_check_comparison.z",
+  "se": "",
+  "grid": "1,600,000 antithetic paths per grid (validation timestep_convergence fit) against pricing.json timestep_check (13 pooled estimates on disjoint seeds)",
+  "note": "z = (measured - implied) / SE, signed (+2.39 today): positive reads 'lies above the line's prediction, at a z-score of +z', negative 'lies below ..., at a z-score of -z'; printed only when agree is false",
+  "condition": "C19"
+ },
+ {
+  "text": "the 52-step minus 252-step gap",
+  "file": "validation.json",
+  "key": "timestep_convergence.pricing_check_comparison.check_steps_per_year",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C19"
+ },
+ {
+  "text": "the 52-step minus 252-step gap (headline grid)",
+  "file": "validation.json",
+  "key": "timestep_convergence.pricing_check_comparison.headline_steps_per_year",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "C19"
+ },
+ {
+  "text": "(condition C19)",
+  "file": "validation.json",
+  "key": "timestep_convergence.pricing_check_comparison.agree",
+  "se": "",
+  "grid": "1,600,000 antithetic paths per grid against pricing.json timestep_check",
+  "note": "read by a conditional sentence only: agree when |z| <= 2; false today",
+  "condition": "C19"
+ },
+ {
+  "text": "(condition C20)",
+  "file": "model_risk.json",
+  "key": "leverage.repricing_check_v2.passed",
+  "se": "",
+  "grid": "SLV runs of model_risk.json (leverage.repricing_check_v2.rule_text: pre-registered gate, tolerance + z_B x paired SE)",
+  "note": "read by a conditional sentence only; false today: eta 1.0, which sets the low end of the band, has 1 resolved point beyond tolerance + z_B x SE",
+  "condition": "C20"
+ },
+ {
+  "text": "(condition T1)",
+  "file": "teachers.json",
+  "key": "mode",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the condition of the section only; full today",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "(condition T1)",
+  "file": "teacher_anchors.json",
+  "key": "mode",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the condition of the section only; full today",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "(condition T1)",
+  "file": "teachers.json",
+  "key": "comparison.anchors_source.valuation_date",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the condition of the section only: the anchors the comparison was run on; 2026-10-23 today",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Eurex settlements of 23 October 2026 (take); valuation date of the anchors (limits)",
+  "file": "teacher_anchors.json",
+  "key": "valuation_date",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "also read by the condition of the section (T1)",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "over 1,246 of those quotes",
+  "file": "teacher_anchors.json",
+  "key": "eurex_fit.quotes.n_quotes",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "out-of-the-money Eurex quotes with expiry in eurex_fit.quotes.expiry_window_years, the selection of the Heston calibration",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "flat Black-Scholes misses by 7.45 vol points (RMSE)",
+  "file": "teacher_anchors.json",
+  "key": "eurex_fit.rmse_vol_points.bs_flat.overall",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "model minus market Black-76 implied volatility over the quotes whose model price inverts (eurex_fit.error_definition); a fit, not a Monte Carlo",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Merton misses by 1.23 vol points (RMSE)",
+  "file": "teacher_anchors.json",
+  "key": "eurex_fit.rmse_vol_points.merton.overall",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "model minus market Black-76 implied volatility over the quotes whose model price inverts (eurex_fit.error_definition); a fit, not a Monte Carlo",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Heston misses by 0.74 vol points (RMSE)",
+  "file": "teacher_anchors.json",
+  "key": "eurex_fit.rmse_vol_points.heston.overall",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "model minus market Black-76 implied volatility over the quotes whose model price inverts (eurex_fit.error_definition); a fit, not a Monte Carlo",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Bates misses by 0.38 vol points (RMSE)",
+  "file": "teacher_anchors.json",
+  "key": "eurex_fit.rmse_vol_points.bates.overall",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "model minus market Black-76 implied volatility over the quotes whose model price inverts (eurex_fit.error_definition); a fit, not a Monte Carlo",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "(condition T4: 'as some parameters of the Bates fit are' / 'as one parameter of the Bates fit is' in the Limits paragraph)",
+  "file": "teacher_anchors.json",
+  "key": "eurex_fit.bates.calibration.at_bounds[*]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the parameters of the Bates fit that end on a bound of their calibration (names such as 'lam (upper)'); read only through |len in a condition, never printed",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T4 (the clause 'a fitted parameter that ends on a bound of its calibration is set by that bound, not by the quotes' always stands; it is followed by ', as some parameters of the Bates fit are' when the list holds more than one name, ', as one parameter of the Bates fit is' when it holds one, and by nothing when it is empty)"
+ },
+ {
+  "text": "(assertion)",
+  "file": "teachers.json",
+  "key": "comparison.rule",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "asserted equal to \"variance\" by the template: the column groups and the base-scenario selector rest on it",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "(assertion)",
+  "file": "teachers.json",
+  "key": "comparison_atm.rule",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "asserted equal to \"atm\" by the template: the column groups and the base-scenario selector rest on it",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "(assertion)",
+  "file": "teachers.json",
+  "key": "comparison.base_scenario",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "asserted equal to \"base\" by the template: the column groups and the base-scenario selector rest on it",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "(selector)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].name",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the template reads the base scenario as comparison.scenarios[name=\"base\"]: a scenario moved to another index fails the build",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "sets the model value at 98% of notional (small print)",
+  "file": "teachers.json",
+  "key": "comparison.target_price",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "base scenario: volatility 25%",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].bs.sigma",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "a definition of the scenario grid of scripts/train_teachers.py, not a result",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "base scenario: correlation 0.50",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].bs.rho",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "a definition of the scenario grid of scripts/train_teachers.py, not a result",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "base scenario: rate 2.0%",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].bs.rate",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "a definition of the scenario grid of scripts/train_teachers.py, not a result",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "base scenario: dividend yield 2.5%",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].bs.div",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "a definition of the scenario grid of scripts/train_teachers.py, not a result",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "base scenario: protection barrier 60%",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].bs.barrier",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "a definition of the scenario grid of scripts/train_teachers.py, not a result",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "base scenario: maturity 5",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].bs.maturity",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "a definition of the scenario grid of scripts/train_teachers.py, not a result",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "worst stock below 10% (column head)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.bs.worst_of_at_maturity.levels[1]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the level of the parallel lists levels / probability_below that the column reads; asserted 0.1 for bs",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "Black-Scholes row: worst stock below 10% at maturity 0.02% (SE 0.001 pp)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.bs.worst_of_at_maturity.probability_below[1]",
+  "se": "comparison.scenarios[0].teachers.bs.worst_of_at_maturity.probability_below_se_total[1]",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "over all paths, early redemptions included: the law of the model, not of the note (comparison.quantities.worst_of_at_maturity)",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)'); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "(condition T3)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.merton.worst_of_at_maturity.levels[1]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the check of T3 only",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "Merton row: worst stock below 10% at maturity 1.10% (SE 0.006 pp)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.merton.worst_of_at_maturity.probability_below[1]",
+  "se": "comparison.scenarios[0].teachers.merton.worst_of_at_maturity.probability_below_se_total[1]",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "over all paths, early redemptions included: the law of the model, not of the note (comparison.quantities.worst_of_at_maturity)",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)'); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "(condition T3)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.heston.worst_of_at_maturity.levels[1]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the check of T3 only",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "Heston row: worst stock below 10% at maturity 2.72% (SE 0.008 pp)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.heston.worst_of_at_maturity.probability_below[1]",
+  "se": "comparison.scenarios[0].teachers.heston.worst_of_at_maturity.probability_below_se_total[1]",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "over all paths, early redemptions included: the law of the model, not of the note (comparison.quantities.worst_of_at_maturity)",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)'); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "(condition T3)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.bates.worst_of_at_maturity.levels[1]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the check of T3 only",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "Bates row: worst stock below 10% at maturity 3.25% (SE 0.009 pp)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.bates.worst_of_at_maturity.probability_below[1]",
+  "se": "comparison.scenarios[0].teachers.bates.worst_of_at_maturity.probability_below_se_total[1]",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "over all paths, early redemptions included: the law of the model, not of the note (comparison.quantities.worst_of_at_maturity)",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)'); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "(condition T3)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.cev.worst_of_at_maturity.levels[1]",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "read by the check of T3 only",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "CEV row: worst stock below 10% at maturity 3.16% (SE 0.013 pp)",
+  "file": "teachers.json",
+  "key": "comparison.scenarios[0].teachers.cev.worst_of_at_maturity.probability_below[1]",
+  "se": "comparison.scenarios[0].teachers.cev.worst_of_at_maturity.probability_below_se_total[1]",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "over all paths, early redemptions included: the law of the model, not of the note (comparison.quantities.worst_of_at_maturity)",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)'); T3 (the row's worst_of_at_maturity.levels[1] must equal the Black-Scholes one, else the sentinel @@WORST_OF_LEVEL@@ fails the build; the Black-Scholes level is asserted equal to 0.1)"
+ },
+ {
+  "text": "(selector)",
+  "file": "teachers.json",
+  "key": "summary[0].teacher",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the template reads this row as summary[teacher=\"bs\"]: a row moved to another index fails the build; summary[5] (regime) is never allowlisted",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Black-Scholes row: network price error 3.6 bp",
+  "file": "teachers.json",
+  "key": "summary[0].price_rmse_noise_adjusted_all_bp",
+  "se": "",
+  "grid": "published surrogate test set, 512 out-of-sample points (surrogate.json accuracy_bp.all.price)",
+  "note": "source reference_bs.leaves.price_rmse_noise_adjusted_all_bp.value; RMSE net of label noise, no standard error",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Black-Scholes row, same average variance: fair coupon 19.20% (SE 1.2 bp)",
+  "file": "teachers.json",
+  "key": "summary[0].fair_coupon_base",
+  "se": "summary[0].fair_coupon_base_se",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.bs.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Black-Scholes row, same at-the-money vol: fair coupon 19.22% (SE 1.2 bp)",
+  "file": "teachers.json",
+  "key": "summary[0].fair_coupon_base_atm_rule",
+  "se": "summary[0].fair_coupon_base_atm_rule_se",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.bs.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "(selector)",
+  "file": "teachers.json",
+  "key": "summary[1].teacher",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the template reads this row as summary[teacher=\"merton\"]: a row moved to another index fails the build; summary[5] (regime) is never allowlisted",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Merton row: network price error 7.5 bp",
+  "file": "teachers.json",
+  "key": "summary[1].price_rmse_noise_adjusted_all_bp",
+  "se": "",
+  "grid": "teachers.merton.test_set: 512 out-of-sample points x 1,000,000 paths per point",
+  "note": "source teachers.merton.accuracy_bp.all.price.rmse_noise_adjusted; RMSE net of label noise, no standard error",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Merton row, same average variance: fair coupon 9.61% (SE 1.0 bp)",
+  "file": "teachers.json",
+  "key": "summary[1].fair_coupon_base",
+  "se": "summary[1].fair_coupon_base_se",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.merton.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Merton row, same average variance: gap -959.5 bp p.a. (SE 1.6)",
+  "file": "teachers.json",
+  "key": "summary[1].coupon_gap_to_bs_base_bp",
+  "se": "summary[1].coupon_gap_to_bs_base_se_bp",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.merton.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Merton row, same at-the-money vol: fair coupon 16.60% (SE 2.3 bp)",
+  "file": "teachers.json",
+  "key": "summary[1].fair_coupon_base_atm_rule",
+  "se": "summary[1].fair_coupon_base_atm_rule_se",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.merton.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Merton row, same at-the-money vol: gap -262.1 bp p.a. (SE 2.6)",
+  "file": "teachers.json",
+  "key": "summary[1].coupon_gap_to_bs_base_atm_rule_bp",
+  "se": "summary[1].coupon_gap_to_bs_base_atm_rule_se_bp",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.merton.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "(selector)",
+  "file": "teachers.json",
+  "key": "summary[2].teacher",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the template reads this row as summary[teacher=\"heston\"]: a row moved to another index fails the build; summary[5] (regime) is never allowlisted",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Heston row: network price error 8.1 bp",
+  "file": "teachers.json",
+  "key": "summary[2].price_rmse_noise_adjusted_all_bp",
+  "se": "",
+  "grid": "teachers.heston.test_set: 512 out-of-sample points x 1,000,000 paths per point",
+  "note": "source teachers.heston.accuracy_bp.all.price.rmse_noise_adjusted; RMSE net of label noise, no standard error",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Heston row, same average variance: fair coupon 11.65% (SE 1.0 bp)",
+  "file": "teachers.json",
+  "key": "summary[2].fair_coupon_base",
+  "se": "summary[2].fair_coupon_base_se",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.heston.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Heston row, same average variance: gap -755.0 bp p.a. (SE 1.6)",
+  "file": "teachers.json",
+  "key": "summary[2].coupon_gap_to_bs_base_bp",
+  "se": "summary[2].coupon_gap_to_bs_base_se_bp",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.heston.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Heston row, same at-the-money vol: fair coupon 15.30% (SE 1.6 bp)",
+  "file": "teachers.json",
+  "key": "summary[2].fair_coupon_base_atm_rule",
+  "se": "summary[2].fair_coupon_base_atm_rule_se",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.heston.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Heston row, same at-the-money vol: gap -392.2 bp p.a. (SE 2.0)",
+  "file": "teachers.json",
+  "key": "summary[2].coupon_gap_to_bs_base_atm_rule_bp",
+  "se": "summary[2].coupon_gap_to_bs_base_atm_rule_se_bp",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.heston.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "(selector)",
+  "file": "teachers.json",
+  "key": "summary[3].teacher",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the template reads this row as summary[teacher=\"bates\"]: a row moved to another index fails the build; summary[5] (regime) is never allowlisted",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "Bates row: network price error 12.2 bp",
+  "file": "teachers.json",
+  "key": "summary[3].price_rmse_noise_adjusted_all_bp",
+  "se": "",
+  "grid": "teachers.bates.test_set: 512 out-of-sample points x 1,000,000 paths per point",
+  "note": "source teachers.bates.accuracy_bp.all.price.rmse_noise_adjusted; RMSE net of label noise, no standard error",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Bates row, same average variance: fair coupon 10.47% (SE 1.0 bp)",
+  "file": "teachers.json",
+  "key": "summary[3].fair_coupon_base",
+  "se": "summary[3].fair_coupon_base_se",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.bates.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Bates row, same average variance: gap -873.4 bp p.a. (SE 1.6)",
+  "file": "teachers.json",
+  "key": "summary[3].coupon_gap_to_bs_base_bp",
+  "se": "summary[3].coupon_gap_to_bs_base_se_bp",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.bates.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Bates row, same at-the-money vol: fair coupon 15.08% (SE 1.8 bp)",
+  "file": "teachers.json",
+  "key": "summary[3].fair_coupon_base_atm_rule",
+  "se": "summary[3].fair_coupon_base_atm_rule_se",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.bates.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "Bates row, same at-the-money vol: gap -413.6 bp p.a. (SE 2.2)",
+  "file": "teachers.json",
+  "key": "summary[3].coupon_gap_to_bs_base_atm_rule_bp",
+  "se": "summary[3].coupon_gap_to_bs_base_atm_rule_se_bp",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.bates.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "(selector)",
+  "file": "teachers.json",
+  "key": "summary[4].teacher",
+  "se": "",
+  "grid": "no Monte Carlo (data-derived or definition)",
+  "note": "the template reads this row as summary[teacher=\"cev\"]: a row moved to another index fails the build; summary[5] (regime) is never allowlisted",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure)"
+ },
+ {
+  "text": "CEV row: network price error 5.1 bp",
+  "file": "teachers.json",
+  "key": "summary[4].price_rmse_noise_adjusted_all_bp",
+  "se": "",
+  "grid": "teachers.cev.test_set: 512 out-of-sample points x 1,000,000 paths per point",
+  "note": "source teachers.cev.accuracy_bp.all.price.rmse_noise_adjusted; RMSE net of label noise, no standard error",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "CEV row, same average variance: fair coupon 14.46% (SE 1.5 bp)",
+  "file": "teachers.json",
+  "key": "summary[4].fair_coupon_base",
+  "se": "summary[4].fair_coupon_base_se",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.cev.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "CEV row, same average variance: gap -474.6 bp p.a. (SE 1.9)",
+  "file": "teachers.json",
+  "key": "summary[4].coupon_gap_to_bs_base_bp",
+  "se": "summary[4].coupon_gap_to_bs_base_se_bp",
+  "grid": "teachers.json comparison (rule variance, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison.scenarios[name=\"base\"].teachers.cev.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "CEV row, same at-the-money vol: fair coupon 18.93% (SE 2.0 bp)",
+  "file": "teachers.json",
+  "key": "summary[4].fair_coupon_base_atm_rule",
+  "se": "summary[4].fair_coupon_base_atm_rule_se",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.cev.fair_coupon",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ },
+ {
+  "text": "CEV row, same at-the-money vol: gap -28.6 bp p.a. (SE 2.3)",
+  "file": "teachers.json",
+  "key": "summary[4].coupon_gap_to_bs_base_atm_rule_bp",
+  "se": "summary[4].coupon_gap_to_bs_base_atm_rule_se_bp",
+  "grid": "teachers.json comparison_atm (rule atm, base scenario): 4,000,000 antithetic paths per run, float32 on mps, one seed per entry (comparison.seed_rule); exact sampling at the annual dates or the teacher's own scheme (summary[*].scheme_kind)",
+  "note": "source comparison_atm.scenarios[name=\"base\"].teachers.cev.coupon_gap_to_bs_bp; teacher minus the Black-Scholes run of the same rule",
+  "condition": "T1 (the section shows figures only when teachers.json and teacher_anchors.json are both in mode full and teachers.json comparison.anchors_source.valuation_date equals teacher_anchors.json valuation_date; otherwise a heading and one sentence, no figure); T2 (null guard: the cell reads 'not available', and a missing standard error '(SE not available)')"
+ }
+]

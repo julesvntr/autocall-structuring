@@ -1,0 +1,993 @@
+{
+  "accuracy_bp": {
+    "all": {
+      "A": {
+        "bias": 1.8062027952561701,
+        "mae": 5.4224552808814455,
+        "max_abs": 30.99749030261778,
+        "n": 512,
+        "p99_abs": 20.92669535981926,
+        "rms_label_se": 3.0517860008770317,
+        "rmse": 7.219638886271126,
+        "rmse_noise_adjusted": 6.542918909249079
+      },
+      "K": {
+        "bias": 1.1025712982402838,
+        "mae": 22.59127631749496,
+        "max_abs": 170.67929034471518,
+        "n": 512,
+        "p99_abs": 85.28824704552918,
+        "rms_label_se": 13.270539480849491,
+        "rmse": 30.743472381786827,
+        "rmse_noise_adjusted": 27.731820639418977
+      },
+      "coupon_98": {
+        "bias": -1.3530902450862117,
+        "mae": 7.317146243180468,
+        "max_abs": 80.53055036357115,
+        "n": 512,
+        "p99_abs": 47.77192705497606,
+        "rms_label_se": 5.114909716718616,
+        "rmse": 11.673009542367701,
+        "rmse_noise_adjusted": 10.492704625882924
+      },
+      "price": {
+        "bias": 1.8616969972272681,
+        "mae": 6.312426099327913,
+        "max_abs": 37.97983694175514,
+        "n": 512,
+        "p99_abs": 24.22309048669447,
+        "rms_label_se": 3.840276397276227,
+        "rmse": 8.430337580055141,
+        "rmse_noise_adjusted": 7.504856354802076
+      }
+    },
+    "boundary": {
+      "A": {
+        "bias": 1.8120326913315412,
+        "mae": 5.616890401503298,
+        "max_abs": 30.99749030261778,
+        "n": 455,
+        "p99_abs": 21.91416711911139,
+        "rms_label_se": 3.041410088588925,
+        "rmse": 7.488866275970605,
+        "rmse_noise_adjusted": 6.843459853933488
+      },
+      "K": {
+        "bias": 1.184542234207306,
+        "mae": 23.380398512852107,
+        "max_abs": 170.67929034471518,
+        "n": 455,
+        "p99_abs": 89.72680307269084,
+        "rms_label_se": 13.235651384677736,
+        "rmse": 31.75704284999529,
+        "rmse_noise_adjusted": 28.8674090108502
+      },
+      "coupon_98": {
+        "bias": -1.3469617618062064,
+        "mae": 7.723257046759332,
+        "max_abs": 80.53055036357115,
+        "n": 455,
+        "p99_abs": 48.65400882561808,
+        "rms_label_se": 5.191676082037255,
+        "rmse": 12.245694699874484,
+        "rmse_noise_adjusted": 11.09069601701067
+      },
+      "price": {
+        "bias": 1.849445325746814,
+        "mae": 6.562171468373095,
+        "max_abs": 37.97983694175514,
+        "n": 455,
+        "p99_abs": 24.6763402431862,
+        "rms_label_se": 3.819241652404006,
+        "rmse": 8.748379488041772,
+        "rmse_noise_adjusted": 7.8706757567144345
+      }
+    },
+    "boundary_rule": "an input within 10% of its range from an edge of the domain (for the maturity: its two end values)",
+    "by_maturity": {
+      "2": {
+        "A": {
+          "n": 73,
+          "rmse": 8.310736225062671,
+          "rmse_noise_adjusted": 7.8867664319034745
+        },
+        "K": {
+          "n": 73,
+          "rmse": 24.539257592784605,
+          "rmse_noise_adjusted": 23.475048927156106
+        },
+        "coupon_98": {
+          "n": 73,
+          "rmse": 14.222296588336722,
+          "rmse_noise_adjusted": 13.126413207523559
+        },
+        "price": {
+          "n": 73,
+          "rmse": 9.13905365084146,
+          "rmse_noise_adjusted": 8.605695761606203
+        }
+      },
+      "3": {
+        "A": {
+          "n": 74,
+          "rmse": 6.51693621237359,
+          "rmse_noise_adjusted": 5.861185313870052
+        },
+        "K": {
+          "n": 74,
+          "rmse": 25.420900416876073,
+          "rmse_noise_adjusted": 23.59937283967905
+        },
+        "coupon_98": {
+          "n": 74,
+          "rmse": 14.97224917016285,
+          "rmse_noise_adjusted": 13.928517584361673
+        },
+        "price": {
+          "n": 74,
+          "rmse": 7.713761749837322,
+          "rmse_noise_adjusted": 6.90794675555715
+        }
+      },
+      "4": {
+        "A": {
+          "n": 72,
+          "rmse": 6.837965577113263,
+          "rmse_noise_adjusted": 6.162540546125155
+        },
+        "K": {
+          "n": 72,
+          "rmse": 21.59476398257188,
+          "rmse_noise_adjusted": 18.387858247426678
+        },
+        "coupon_98": {
+          "n": 72,
+          "rmse": 9.357753116317129,
+          "rmse_noise_adjusted": 7.857086695598349
+        },
+        "price": {
+          "n": 72,
+          "rmse": 7.66602747002461,
+          "rmse_noise_adjusted": 6.734847871453291
+        }
+      },
+      "5": {
+        "A": {
+          "n": 73,
+          "rmse": 6.471049159649054,
+          "rmse_noise_adjusted": 5.683766309394476
+        },
+        "K": {
+          "n": 73,
+          "rmse": 24.808977059395318,
+          "rmse_noise_adjusted": 21.073915810450682
+        },
+        "coupon_98": {
+          "n": 73,
+          "rmse": 12.546895486306795,
+          "rmse_noise_adjusted": 11.251115241749739
+        },
+        "price": {
+          "n": 73,
+          "rmse": 7.214350131508094,
+          "rmse_noise_adjusted": 6.021011539410383
+        }
+      },
+      "6": {
+        "A": {
+          "n": 74,
+          "rmse": 6.833625701723139,
+          "rmse_noise_adjusted": 6.054734295019462
+        },
+        "K": {
+          "n": 74,
+          "rmse": 30.680857228033464,
+          "rmse_noise_adjusted": 27.000969834644973
+        },
+        "coupon_98": {
+          "n": 74,
+          "rmse": 7.397335318369289,
+          "rmse_noise_adjusted": 5.686461434362268
+        },
+        "price": {
+          "n": 74,
+          "rmse": 8.782658036276384,
+          "rmse_noise_adjusted": 7.804372392284789
+        }
+      },
+      "7": {
+        "A": {
+          "n": 72,
+          "rmse": 7.501413133278118,
+          "rmse_noise_adjusted": 6.746261909382523
+        },
+        "K": {
+          "n": 72,
+          "rmse": 38.1284918585332,
+          "rmse_noise_adjusted": 34.491770275078025
+        },
+        "coupon_98": {
+          "n": 72,
+          "rmse": 12.499220988594606,
+          "rmse_noise_adjusted": 11.543625486294147
+        },
+        "price": {
+          "n": 72,
+          "rmse": 8.59149517668264,
+          "rmse_noise_adjusted": 7.513977727056131
+        }
+      },
+      "8": {
+        "A": {
+          "n": 74,
+          "rmse": 7.859974900712625,
+          "rmse_noise_adjusted": 7.121971685726805
+        },
+        "K": {
+          "n": 74,
+          "rmse": 43.3881257892361,
+          "rmse_noise_adjusted": 39.582767720130136
+        },
+        "coupon_98": {
+          "n": 74,
+          "rmse": 8.475302808444454,
+          "rmse_noise_adjusted": 7.130312098732175
+        },
+        "price": {
+          "n": 74,
+          "rmse": 9.610351169279873,
+          "rmse_noise_adjusted": 8.554490758822274
+        }
+      }
+    },
+    "fair_coupon_mc_range": [
+      -0.003937344764408763,
+      0.9371186723475797
+    ],
+    "interior": {
+      "A": {
+        "bias": 1.7596659055317176,
+        "mae": 3.870385458373669,
+        "max_abs": 8.581911759860672,
+        "n": 57,
+        "p99_abs": 8.390472131739246,
+        "rms_label_se": 3.1333797048026093,
+        "rmse": 4.529149869192779,
+        "rmse_noise_adjusted": 3.2703409857597547
+      },
+      "K": {
+        "bias": 0.4482418971000192,
+        "mae": 16.292143003679143,
+        "max_abs": 53.52312217235644,
+        "n": 57,
+        "p99_abs": 51.286281202603135,
+        "rms_label_se": 13.545811112948417,
+        "rmse": 20.96385132758169,
+        "rmse_noise_adjusted": 15.999814491964328
+      },
+      "coupon_98": {
+        "bias": -1.4020105940757268,
+        "mae": 4.075384565489539,
+        "max_abs": 13.607159001944868,
+        "n": 57,
+        "p99_abs": 12.484926953192671,
+        "rms_label_se": 4.454951071758583,
+        "rmse": 5.188098912990032,
+        "rmse_noise_adjusted": 2.6589060305331222
+      },
+      "price": {
+        "bias": 1.959495427465979,
+        "mae": 4.318844644669004,
+        "max_abs": 11.162838855432454,
+        "n": 57,
+        "p99_abs": 10.807980542517257,
+        "rms_label_se": 4.004225802199288,
+        "rmse": 5.24004082785053,
+        "rmse_noise_adjusted": 3.3799709469967243
+      }
+    },
+    "n_boundary": 455,
+    "n_interior": 57,
+    "n_outside": 128,
+    "n_outside_beyond_training_box": 120,
+    "outside": {
+      "A": {
+        "bias": 3.5616152521432087,
+        "mae": 35.47459027506805,
+        "max_abs": 462.4084954770097,
+        "n": 128,
+        "p99_abs": 326.0112631338288,
+        "rms_label_se": 3.335612037379256,
+        "rmse": 77.66177028379624,
+        "rmse_noise_adjusted": 77.59010411095753
+      },
+      "K": {
+        "bias": 10.169005923168669,
+        "mae": 227.03685619587083,
+        "max_abs": 6376.256178309915,
+        "n": 128,
+        "p99_abs": 2751.408563726451,
+        "rms_label_se": 12.716483510237707,
+        "rmse": 733.3494418703065,
+        "rmse_noise_adjusted": 733.239179898772
+      },
+      "coupon_98": {
+        "bias": 238.69676645502213,
+        "mae": 295.87035321727893,
+        "max_abs": 25068.4262046137,
+        "n": 128,
+        "p99_abs": 4819.321152964457,
+        "rms_label_se": 12.614478774444615,
+        "rmse": 2288.319340418488,
+        "rmse_noise_adjusted": 2288.2845711708483
+      },
+      "price": {
+        "bias": 1.6545512581423782,
+        "mae": 40.493451007469695,
+        "max_abs": 566.7938102946837,
+        "n": 128,
+        "p99_abs": 501.8207508089991,
+        "rms_label_se": 4.059495430213658,
+        "rmse": 93.94296709515655,
+        "rmse_noise_adjusted": 93.85521596317244
+      }
+    },
+    "outside_beyond_training_box": {
+      "A": {
+        "bias": 3.424476554597296,
+        "mae": 37.27669720595244,
+        "max_abs": 462.4084954770097,
+        "n": 120,
+        "p99_abs": 327.12333351837816,
+        "rms_label_se": 3.343731521466413,
+        "rmse": 80.13379028278779,
+        "rmse_noise_adjusted": 80.06399818019436
+      },
+      "K": {
+        "bias": 11.440552033995516,
+        "mae": 240.23776179382705,
+        "max_abs": 6376.256178309915,
+        "n": 120,
+        "p99_abs": 2779.142746880938,
+        "rms_label_se": 12.74554126076091,
+        "rmse": 757.340904334694,
+        "rmse_noise_adjusted": 757.233647269099
+      },
+      "coupon_98": {
+        "bias": 254.84653231729953,
+        "mae": 315.11962435868156,
+        "max_abs": 25068.4262046137,
+        "n": 120,
+        "p99_abs": 5271.7487060938465,
+        "rms_label_se": 12.922433518009125,
+        "rmse": 2363.365020072513,
+        "rmse_noise_adjusted": 2363.329691095663
+      },
+      "price": {
+        "bias": 1.532945931247896,
+        "mae": 42.777387426527675,
+        "max_abs": 566.7938102946837,
+        "n": 120,
+        "p99_abs": 515.8979750912717,
+        "rms_label_se": 4.066267090301486,
+        "rmse": 96.99751343349388,
+        "rmse_noise_adjusted": 96.91224424308395
+      }
+    },
+    "outside_rule": "points of a scrambled Sobol design over the domain widened by 25% of each range per side (within the hard limits) that lie outside the domain; those beyond the training box were not seen in training at all"
+  },
+  "architecture": {
+    "activation": "SiLU",
+    "depth": 4,
+    "inputs": "the teacher's features in column order, each correlation replaced by sqrt(1 - x), every column mapped affinely to [-1, 1] over the domain; the maturity enters as a number",
+    "n_inputs": 9,
+    "n_parameters": 200450,
+    "outputs": "[A, K], standardised with the training label mean and sd",
+    "width": 256
+  },
+  "assumptions": [
+    "jump dates are common to the three assets: one Poisson process of constant intensity lam, independent of the Brownian motions (a crash hits the three stocks on the same day)",
+    "log jump sizes are Gaussian, N(mu_j, sigma_j^2), independent from one jump date to the next; across the assets they have the pairwise correlation rho of the Brownian motions",
+    "rho is the correlation of the log-returns given the jump dates; these being common, a mean jump different from zero moves the three assets together on top of it",
+    "constant diffusive volatility: no volatility clustering, the smile comes from the jumps alone",
+    "the three assets share the volatility, the jump parameters and the dividend yield, with one equal pairwise correlation (stylised family)",
+    "flat continuously compounded rate, used for the drift and for the discounting",
+    "exact sampling at the annual observation dates, no time stepping: the note is observed once a year and nothing is monitored in between"
+  ],
+  "domain": {
+    "barrier": [
+      0.4,
+      0.8
+    ],
+    "div": [
+      0.0,
+      0.05
+    ],
+    "lam": [
+      0.0,
+      0.5
+    ],
+    "maturity": [
+      2,
+      8
+    ],
+    "mu_j": [
+      -0.8,
+      0.0
+    ],
+    "rate": [
+      -0.01,
+      0.05
+    ],
+    "rho": [
+      0.0,
+      1.0
+    ],
+    "sigma": [
+      0.08,
+      0.4
+    ],
+    "sigma_j": [
+      0.0,
+      0.5
+    ]
+  },
+  "features": [
+    "sigma",
+    "rho",
+    "rate",
+    "div",
+    "barrier",
+    "lam",
+    "mu_j",
+    "sigma_j",
+    "maturity"
+  ],
+  "generated_by": "scripts/train_teachers.py",
+  "hard_limits": {
+    "barrier": [
+      null,
+      null
+    ],
+    "div": [
+      null,
+      null
+    ],
+    "lam": [
+      0.0,
+      null
+    ],
+    "maturity": [
+      null,
+      null
+    ],
+    "mu_j": [
+      null,
+      null
+    ],
+    "rate": [
+      null,
+      null
+    ],
+    "rho": [
+      -0.5,
+      1.0
+    ],
+    "sigma": [
+      0.0,
+      null
+    ],
+    "sigma_j": [
+      0.0,
+      null
+    ]
+  },
+  "integer_features": [
+    "maturity"
+  ],
+  "label": "Jump-diffusion (Merton)",
+  "mode": "full",
+  "n_inputs": 9,
+  "name": "merton",
+  "nested_bs_check": {
+    "A_difference_bp": [
+      4.630405093540846,
+      -0.802512041691017,
+      1.5261310140934903,
+      -5.281055540756752,
+      0.8905852173235473,
+      -0.30697487578890126,
+      0.5150324729363831,
+      -5.511051501824182
+    ],
+    "A_z": [
+      1.5933306887626137,
+      -1.1711689742661342,
+      1.1679502775210264,
+      -1.4201165155447855,
+      0.23014203548280743,
+      -0.28331869724805164,
+      0.14299814201434613,
+      -1.6684026937420062
+    ],
+    "K_difference_bp": [
+      4.613247348193017,
+      -19.257117932804935,
+      10.790016180939332,
+      -20.370253742725275,
+      33.02359563847057,
+      -6.265355257792926,
+      42.85565713837869,
+      -8.732973501108798
+    ],
+    "K_z": [
+      0.2212220480266007,
+      -1.5666980119661709,
+      0.7295384901569041,
+      -1.1010647063792511,
+      1.6972994511982835,
+      -0.6428606108993591,
+      1.705505666467108,
+      -0.3485749331441114
+    ],
+    "bs_device": "cpu",
+    "bs_dtype": "float64",
+    "bs_features": [
+      "sigma",
+      "rho",
+      "rate",
+      "div",
+      "barrier",
+      "maturity"
+    ],
+    "bs_points": [
+      [
+        0.30204735160805285,
+        0.6503571467474103,
+        0.013243828192353249,
+        0.023739509936422112,
+        0.7370503824204206,
+        6.0
+      ],
+      [
+        0.1212457615416497,
+        0.37156194262206554,
+        0.04506948756054044,
+        0.026038715057075026,
+        0.5944898787885905,
+        3.0
+      ],
+      [
+        0.20925519787706434,
+        0.8497457578778267,
+        0.002505578082054854,
+        0.00570102003403008,
+        0.4075697768479586,
+        3.0
+      ],
+      [
+        0.38939107130281625,
+        0.12859443109482527,
+        0.03418109174817801,
+        0.044124506926164035,
+        0.6735799338668584,
+        8.0
+      ],
+      [
+        0.25838863458484407,
+        0.021632427349686623,
+        0.010800676532089713,
+        0.0074806926306337125,
+        0.45020116940140725,
+        5.0
+      ],
+      [
+        0.17072080867365003,
+        0.5122059099376202,
+        0.02165721669793129,
+        0.037142997886985545,
+        0.5382932208478451,
+        2.0
+      ],
+      [
+        0.34058508519083264,
+        0.47846303042024374,
+        -0.006534747388213873,
+        0.013078876398503782,
+        0.780167280137539,
+        8.0
+      ],
+      [
+        0.3419905306305736,
+        0.7668990651145577,
+        0.0269827314093709,
+        0.00989013626240194,
+        0.5723565295338631,
+        8.0
+      ]
+    ],
+    "max_abs_z": 1.705505666467108,
+    "n_points": 8,
+    "network_error_bp": {
+      "A": {
+        "bias": 0.3119391546323875,
+        "mae": 3.8738862060160724,
+        "max_abs": 7.4680551457989575,
+        "n": 8,
+        "p99_abs": 7.428818259712227,
+        "rms_label_se": 2.0079794580922834,
+        "rmse": 4.471282029548221,
+        "rmse_noise_adjusted": 3.995044615976182
+      },
+      "K": {
+        "bias": 15.70667403295062,
+        "mae": 27.937242344421573,
+        "max_abs": 62.91980719943524,
+        "n": 8,
+        "p99_abs": 61.82070871987823,
+        "rms_label_se": 13.413866522792091,
+        "rmse": 34.46540759563233,
+        "rmse_noise_adjusted": 31.74795277875076
+      },
+      "coupon_98": {
+        "bias": -2.2349489356914827,
+        "mae": 4.6141342589740635,
+        "max_abs": 8.922045911670118,
+        "n": 8,
+        "p99_abs": 8.86992886699048,
+        "rms_label_se": 4.417289704802148,
+        "rmse": 5.540317212279835,
+        "rmse_noise_adjusted": 3.3440494129921516
+      },
+      "price": {
+        "bias": 1.5684730772684046,
+        "mae": 4.394081532402369,
+        "max_abs": 7.590131757620328,
+        "n": 8,
+        "p99_abs": 7.550905457639022,
+        "rms_label_se": 2.495282278985792,
+        "rmse": 5.058053879717648,
+        "rmse_noise_adjusted": 4.399713104090564
+      }
+    },
+    "network_note": "the teacher's network at these points against the Black-Scholes legs (price at a coupon of 8%); the Black-Scholes limit sits on an edge of the teacher's domain",
+    "paths_per_point": 1000000,
+    "quantity": "teacher leg at its Black-Scholes limit minus the Black-Scholes leg, in combined standard errors (independent random numbers)",
+    "teacher_device": "mps",
+    "teacher_dtype": "float32",
+    "teacher_points": [
+      [
+        0.30204735160805285,
+        0.6503571467474103,
+        0.013243828192353249,
+        0.023739509936422112,
+        0.7370503824204206,
+        0.0,
+        -0.4,
+        0.25,
+        6.0
+      ],
+      [
+        0.1212457615416497,
+        0.37156194262206554,
+        0.04506948756054044,
+        0.026038715057075026,
+        0.5944898787885905,
+        0.0,
+        -0.4,
+        0.25,
+        3.0
+      ],
+      [
+        0.20925519787706434,
+        0.8497457578778267,
+        0.002505578082054854,
+        0.00570102003403008,
+        0.4075697768479586,
+        0.0,
+        -0.4,
+        0.25,
+        3.0
+      ],
+      [
+        0.38939107130281625,
+        0.12859443109482527,
+        0.03418109174817801,
+        0.044124506926164035,
+        0.6735799338668584,
+        0.0,
+        -0.4,
+        0.25,
+        8.0
+      ],
+      [
+        0.25838863458484407,
+        0.021632427349686623,
+        0.010800676532089713,
+        0.0074806926306337125,
+        0.45020116940140725,
+        0.0,
+        -0.4,
+        0.25,
+        5.0
+      ],
+      [
+        0.17072080867365003,
+        0.5122059099376202,
+        0.02165721669793129,
+        0.037142997886985545,
+        0.5382932208478451,
+        0.0,
+        -0.4,
+        0.25,
+        2.0
+      ],
+      [
+        0.34058508519083264,
+        0.47846303042024374,
+        -0.006534747388213873,
+        0.013078876398503782,
+        0.780167280137539,
+        0.0,
+        -0.4,
+        0.25,
+        8.0
+      ],
+      [
+        0.3419905306305736,
+        0.7668990651145577,
+        0.0269827314093709,
+        0.00989013626240194,
+        0.5723565295338631,
+        0.0,
+        -0.4,
+        0.25,
+        8.0
+      ]
+    ]
+  },
+  "reused_model": false,
+  "scheme": {
+    "kind": "exact"
+  },
+  "scheme_check": {
+    "applies": false,
+    "reason": "scheme 'exact': sampled at the annual dates without time stepping, no discretisation error"
+  },
+  "seeds": {
+    "comparison_atm_paths": 1090000,
+    "comparison_paths": 1070000,
+    "fit": 1000003,
+    "nested_bs_paths": 1040000,
+    "nested_design": 1000007,
+    "nested_paths": 1030000,
+    "outside_coupons": 1000006,
+    "outside_design": 1000005,
+    "outside_paths": 1020000,
+    "preflight_paths": 1080000,
+    "scheme_paths": 1060000,
+    "speed_paths": 1050000,
+    "test_coupons": 1000004,
+    "test_design": 1002026,
+    "test_paths": 1010000,
+    "train_design": 1000001,
+    "train_paths": 1000100
+  },
+  "speed": {
+    "coupon": 0.08,
+    "hardware": {
+      "cpu": "Apple M4",
+      "logical_cores": 10,
+      "mps_available": true,
+      "numpy": "2.5.4",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "torch": "2.14.1",
+      "torch_cpu_threads": 4
+    },
+    "load_average_1m_after": 1.60546875,
+    "load_average_1m_before": 1.60546875,
+    "mc_dtype": "float64",
+    "mc_matched_cap": 20000000,
+    "mc_matched_capped": false,
+    "mc_matched_cpu_float64_seconds": 0.03464012499898672,
+    "mc_matched_paths": 261844,
+    "mc_matched_price_se_bp": 8.351199956349678,
+    "mc_matched_rule": "test_paths x mean(test price SE^2) / (noise-adjusted price RMSE)^2, at most mc_matched_cap (scripts/train_surrogate.py: matched_paths)",
+    "mc_repeats": 7,
+    "nn_dtype": "float32",
+    "nn_single_cpu_seconds": 3.604100493248552e-05,
+    "nn_single_repeats": 210,
+    "speedup_mc_matched_cpu_over_nn_single_cpu": 961.130941378493,
+    "timing_point": {
+      "barrier": 0.6,
+      "div": 0.025,
+      "lam": 0.06548581718327323,
+      "maturity": 5,
+      "mu_j": -0.6902933214889021,
+      "rate": 0.02,
+      "rho": 0.0014599204408790034,
+      "sigma": 0.14218727727268174,
+      "sigma_j": 0.41130710941025495
+    },
+    "timing_point_source": "the teacher's anchor of the base scenario under the rule 'variance' (comparison.base_scenario)",
+    "timing_rule": "best (minimum) of N repeats after a warm-up call"
+  },
+  "test_set": {
+    "antithetic": true,
+    "coupon": "uniform in [0, 0.2] per point for the price error",
+    "design": "scrambled Sobol over the domain (seed independent of training); the outside points are described in accuracy_bp.outside_rule",
+    "device": "mps",
+    "dtype": "float32",
+    "dtype_check": {
+      "A_float32_minus_float64_bp": [
+        -0.00023800086457193004,
+        0.0001346578804017895,
+        5.4641680069522636e-06,
+        0.0001155100881611304
+      ],
+      "K_float32_minus_float64_bp": [
+        -0.0007854673311769034,
+        8.558070141440055e-05,
+        -3.6661992330877524e-05,
+        0.00017720064082737963
+      ],
+      "device_check": {
+        "A_z": [
+          -1.3182119619587198,
+          0.9375610218689376,
+          0.3199236447647394,
+          0.6015791148089774
+        ],
+        "K_z": [
+          -0.0791179756718939,
+          -1.0679712668690804,
+          -0.1199440308792436,
+          0.05513460090759434
+        ],
+        "device": "mps",
+        "max_abs_z": 1.3182119619587198,
+        "quantity": "test-set leg minus the float64 CPU leg at the same point, in combined standard errors (independent random numbers)"
+      },
+      "label_se_A_bp": [
+        2.0066545919182737,
+        3.5171659577382854,
+        3.4799872843007225,
+        3.6079683123572304
+      ],
+      "label_se_K_bp": [
+        16.264655015539113,
+        9.509388167054958,
+        12.675715323601953,
+        14.203210263761742
+      ],
+      "max_abs_A_bp": 0.00023800086457193004,
+      "max_abs_K_bp": 0.0007854673311769034,
+      "n_points": 4,
+      "paths_per_point": 1000000,
+      "points": "the first test points, rounded to float32; float64 and float32 runs on the CPU with the same random numbers (drawn in float64, cast to float32), seeds of the test set"
+    },
+    "n_outside_points": 128,
+    "n_points": 512,
+    "outside_seconds": 5.8122352920036064,
+    "pair_sums": "float64 on the CPU",
+    "paths_per_point": 1000000,
+    "reused_cache": false,
+    "seconds": 23.403569125002832,
+    "seed": "seed + point index, independent across points"
+  },
+  "timings_seconds": {
+    "accuracy": 0.0028920420008944348,
+    "dtype_check": 1.2558359159884276,
+    "nested_bs_check": 1.6066608330002055,
+    "reused_not_in_total": {},
+    "scheme_check": 1.5666999388486147e-05,
+    "speed": 0.36508395899727475,
+    "test_set_mc": 29.21580441700644,
+    "total": 261.06392483299715,
+    "training_stage": 228.58544662500208
+  },
+  "training": {
+    "antithetic_pairs_per_draw": 128,
+    "best_epoch": 106,
+    "best_val_loss": 0.025935612618923187,
+    "config": {
+      "batch_size": 8192,
+      "lr": 0.002,
+      "max_epochs": 110,
+      "max_seconds": 3600.0,
+      "min_lr": 1e-05,
+      "seed": 1000003,
+      "stop_patience": 20,
+      "val_fraction": 0.05
+    },
+    "config_changes_from_published_run": {
+      "max_seconds": {
+        "here": 3600.0,
+        "published": 330.0
+      },
+      "seed": {
+        "here": 1000003,
+        "published": 0
+      }
+    },
+    "design": "scrambled Sobol over the training box, one dimension per feature, T = lowest maturity + floor(u x number of maturities)",
+    "device": "mps",
+    "differential_labels": false,
+    "epochs_run": 110,
+    "label_batches": "one generator per maturity T, seeded train_paths + T: the draws of a maturity are simulated together, to that maturity",
+    "label_device": "mps",
+    "label_dtype": "float32",
+    "label_noise_se": {
+      "A_bp": 194.0611788082375,
+      "K_bp": 822.8702704952136
+    },
+    "label_seconds": 24.819310249993578,
+    "loss": "MSE on standardised [A, K], equal weights",
+    "n_draws": 2097152,
+    "n_train": 1992294,
+    "n_val": 104858,
+    "optimizer": "Adam",
+    "paths_per_draw": 256,
+    "stop_reason": "max_epochs",
+    "train_seconds": 201.54992525000125,
+    "val_label_noise_floor_standardised": {
+      "A": 0.019954487845780213,
+      "K": 0.03167058784934235
+    },
+    "val_mse_standardised": {
+      "A": 0.020041147246956825,
+      "K": 0.0318300761282444
+    },
+    "val_note": "the validation labels are as noisy as the training ones: their MSE is read against the label-noise floor beside it, and the error of the network is measured on the high-accuracy test set instead"
+  },
+  "training_box": {
+    "barrier": [
+      0.38,
+      0.8200000000000001
+    ],
+    "div": [
+      -0.0025000000000000005,
+      0.052500000000000005
+    ],
+    "lam": [
+      0.0,
+      0.525
+    ],
+    "maturity": [
+      2,
+      8
+    ],
+    "mu_j": [
+      -0.8400000000000001,
+      0.04000000000000001
+    ],
+    "rate": [
+      -0.013000000000000001,
+      0.053000000000000005
+    ],
+    "rho": [
+      -0.05,
+      1.0
+    ],
+    "sigma": [
+      0.064,
+      0.41600000000000004
+    ],
+    "sigma_j": [
+      0.0,
+      0.525
+    ]
+  },
+  "transforms": {
+    "barrier": "identity",
+    "div": "identity",
+    "lam": "identity",
+    "maturity": "identity",
+    "mu_j": "identity",
+    "rate": "identity",
+    "rho": "sqrt_one_minus",
+    "sigma": "identity",
+    "sigma_j": "identity"
+  }
+}

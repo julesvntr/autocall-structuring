@@ -1,0 +1,3187 @@
+{
+  "assumptions": [
+    "Sign convention: the bank is short the note; every bank exposure is minus the note sensitivity times EUR 10m of notional (autocall.analysis.risk.bank_exposure). Positive bank delta/vega = the bank gains when spot/vols rise. Hedge sizes are what the bank buys (> 0) or sells (< 0).",
+    "Coupon 0.06700: results/metrics/pricing.json: coupon_quoted.",
+    "Model local_vol on the market of 2026-10-23 (spot 6068.22); Monte Carlo n_paths 400000, steps_per_year 252, seed 20261023, antithetic True, batch size autocall.mc.DEFAULT_BATCH_SIZE; bumped runs share the paths (common random numbers) and standard errors are those of the paired path differences. The worst-of block uses multi-asset Black-Scholes with exact sampling at the observation dates (no time steps).",
+    "Spot bumps keep the barriers at the original fixing (y0 = 1 + h, sticky strike; the local vol is read at the same absolute level, so the vol surface is also fixed in strike); delta is per 1% of the current spot level, gamma per (1%)^2.",
+    "Vol bumps shift every quoted implied vol and refit the svi_theta surface with the ridge BUMP_SHAPE_ANCHOR (MarketSnapshot.bumped); the local vol is re-tabulated. Bucketed vol bumps shift only the quotes whose expiry lies in the bucket and refit the same way; they are indicative because the parametric surface leaks across buckets (measured).",
+    "Rate and dividend bumps are 10 bp of continuously compounded yield; under sticky moneyness the smile follows the forward (surface kept in k), under sticky strike the quotes keep strike and vol and the surface is refitted.",
+    "Dividend by year: the yield shift is applied to ln F between t_{i-1} and t_i only (-d clip(T - t_{i-1}, 0, 1)); F stays continuous and the five buckets sum to the parallel shift for T <= 5. Sticky moneyness, no refit. The check against the parallel bump is path-wise.",
+    "Theta: trading-desk convention over 0.01984 years (5 trading days): observation dates moved to t_i - dt, spot, curves and local vol unchanged as functions of time to maturity (the smile is not rolled along its forward variance, which would be the model's own calendar decay). It bypasses the AutocallSpec date grid by calling the local-vol simulator directly on the shifted dates; same seed and batch size, so the normals are common with the inception run. theta_1w.discount_unwind is the part due to discounting the same rolled cash flows with DF(t_i - dt) instead of DF(t_i) (path-wise, paired standard error); theta_1w_net_of_discount_unwind is the rest (option decay and forward drift). A desk offsets the unwind with the carry of the issue proceeds, which this theta does not include.",
+    "Significance: every bank exposure carries z = value / standard error and significant = |z| >= 2 (autocall.analysis.risk.significance); a reading names a side (long / short) without qualification only when the exposure is significant.",
+    "Hedge instruments: FESX index futures EUR 10 per index point, assumed to move one for one with the spot (front-month basis ignored); OESX options EUR 10 per index point; index dividend futures EUR 100 per dividend point (assumption), one annual expiry per year of the note; d(dividend points over T) = spot * T * dq, i.e. spot * dq per year (first order), so the parallel dividend exposure is hedged with the same number of contracts on each of the five annual expiries (a strip).",
+    "Vega hedge: Black-76 vega of a 5y ATM-forward straddle read from the fitted surface at k = 0; the straddle offsets the parallel vega only, not the bucket or spot profile of the exposure.",
+    "Contrast notes (protection barrier 50%, no autocall) carry their own coupon solved at the same 98% target model value on the same base paths (pricer.price_paths), so the profiles compare structures with the same model value at issue, all issued at par.",
+    "Worst-of basket TTE.PA, MC.PA, SAN.PA: multi-asset Black-Scholes with REALISED (not implied) vols and correlations of daily log returns over the last 5 calendar years of the Yahoo closes (window last_5y: returns 2021-10-25 to 2026-10-23, annualised with 252 days, the same numbers as sensitivity.json); worst_of.full_sample_window repeats the block on every return of the file (from 2000-01-04), flat 5y parity-implied zero rate for every stock, the index's implied 5y continuous dividend yield for every stock (no single-stock data), discounting at the flat rate. Correlation bump: +/-0.05 on every pairwise correlation; vol bump: +/-1 vol point per stock; dividend bump: +/-10 bp on all three yields and on each yield alone. A desk would mark implied vols and an implied correlation above the realised one.",
+    "Scenarios are instantaneous repricings at inception (no time passes); the 2008-like dividend cut scales the implied continuous yield q(T) by 0.7, which includes repo. crisis_2008_term_structure replaces the parallel vol shift by the change of the VSTOXX sub-indices between 2008-09-01..2008-09-12 and 2008-10-20..2008-11-28 (window means), linear between the nominal sub-index tenors and flat beyond 24 months, the same at every strike; without the VSTOXX file it is not computed. In it and in covid_2020_like, the 1-month point is V6I1 (it follows the first OESX expiry) except on a date within 5 TARGET business days of that expiry (the third Friday of the month, or the preceding TARGET business day when that Friday is a closing day; the expiry day itself included), where it is V2TX (the 30-day VSTOXX, interpolated): that close to its expiry V6I1 measures a few days of vol, not one month (risk.ONE_MONTH_EXPIRY_RULE; the dates switched are in each scenario's 1-month row).",
+    "Wall-clock timings (399 s in total) were measured on a shared machine (Apple M4) and are indicative only.",
+    "Bumped surfaces are checked for static arbitrage on the dense default grid; a failed check (reported per refit) means a marginal violation of the penalty grid, not a pricing error: the local vol is clipped.",
+    "pricing.json's Greeks block ran on the same Monte Carlo settings as this script (n_paths 400000, steps_per_year 252, seed 20261023, antithetic True): same paths and refits, so cross_check_pricing_json is a reproduction check, not an independent one (largest difference 0.0e+00 per unit of notional).",
+    "Crisis attribution (scenarios.crisis_2008_like, crisis_2008_term_structure, covid_2020_like): the unhedged P&L of the full scenario against each shock repriced alone on the same paths (spot at inception vol and dividends, vol at inception spot and dividends, dividend at inception spot and vol); the cross term is the residual, so the components add up to the total exactly (rounding, attribution.sum_minus_total_eur) and every component has the paired standard error of its path-wise vector. It splits an instantaneous repricing; it is not a P&L explain of a path.",
+    "covid_2020_like: spot -38.3% (SX5E peak 3,865.18 on 2020-02-19 to trough 2,385.82 on 2020-03-18, data/processed/sx5e_history.csv); every quoted implied vol shifted by the change of the VSTOXX sub-index of its tenor between those two dates (1-month point V2TX in place of V6I1 (expiry rule) +71.9 to V6I8 +21.7 vol points; linear in expiry between the sub-index tenors, flat beyond the longest, data/processed/vstoxx_term_structure.csv; the 1-month point is V6I1 (it follows the first OESX expiry) except on a date within 5 TARGET business days of that expiry (the third Friday of the month, or the preceding TARGET business day when that Friday is a closing day; the expiry day itself included), where it is V2TX (the 30-day VSTOXX, interpolated): that close to its expiry V6I1 measures a few days of vol, not one month; here 1 of 1 pre-shock date(s) and 1 of 1 stress date(s) are read from V2TX (2020-02-19, 2020-03-18)) then the surface refitted; dividend yield scaled year by year by 0.684, 0.842, 0.921, 0.960, 0.980 on the pre-shock market (year 1: realised SX5E dividend points 83.5 in 2020 against 122.1 in 2019, -31.6%, data/processed/sx5e_dividend_points.csv; years 2 to 5: that shock times 0.5 per further year, an ASSUMPTION), then the spot move applied through y0 = 1 + move, so the dividend amounts of year 1 fall by about 58% (spot and yield together); q(T) includes repo, so the scaling also scales the repo part (documented approximation). The spot move, the VSTOXX shifts and the year-1 dividend shock are measured from the processed files when the scenario is built; the only assumed number is the decay of the dividend shock after year 1 (0.5 per year, decay_is_assumption), not fitted to the realised years listed next to it for context (inputs.dividend.realised_points_by_year). The dividend futures strip is that of hedges_per_10m (contracts of the parallel dividend bump, path-wise, on each of the five annual expiries, EUR 100 per point), valued at first order on the change of each year's dividend points (spot x change of the implied yield) under the dividend cut alone, at constant spot (dividend_hedge.with_spot_move adds the move of the futures with the spot); 'without the current year' drops the first expiry (the first dividend season after the shock), the variant of a desk that leaves it unhedged. Instantaneous repricing at inception: rehedging through the gap, funding and basis are not in it (scenarios.not_captured)."
+  ],
+  "consistency_checks": {
+    "max_abs_profile_base_paths_minus_inception_paths": 0.0,
+    "profile_delta_at_100_minus_greeks": 0.0,
+    "profile_price_at_100_minus_greeks": 0.0,
+    "profile_vega_at_100_minus_greeks": 0.0,
+    "same_paths_and_refits_to_1e-12": true
+  },
+  "contrast_coupons": {
+    "barrier_50": {
+      "coupon": 0.0622727686403462,
+      "coupon_stderr": 0.00021840695676962935,
+      "expected_life_years": 2.17819
+    },
+    "no_autocall": {
+      "coupon": 0.05461254182056672,
+      "coupon_stderr": 9.618065543335144e-05,
+      "expected_life_years": 5.0
+    }
+  },
+  "coupon": {
+    "source": "results/metrics/pricing.json: coupon_quoted",
+    "stderr": null,
+    "value": 0.067
+  },
+  "cross_check_pricing_json": {
+    "all_same_sign": true,
+    "independent_runs": null,
+    "max_abs_difference_per_unit_notional": 0.0,
+    "max_abs_z": 0.0,
+    "note": "pricing.json's Greeks block was run with the same n_paths, steps per year, seed and antithetic layout as this script: the same paths and the same refits, so the numbers must agree to rounding (a reproduction check, not an independent one): largest difference 0.0e+00 per unit of notional.",
+    "pricing_json_mc": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "risk_mc": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "rows": {
+      "delta": {
+        "pricing_json_note_per_unit_notional": 0.005839366887625852,
+        "pricing_json_stderr": 5.3146022763043636e-05,
+        "risk_note_per_unit_notional": 0.005839366887625852,
+        "risk_stderr": 5.3146022763043636e-05,
+        "same_sign": true,
+        "z": 0.0
+      },
+      "dividend_sticky_moneyness": {
+        "pricing_json_note_per_unit_notional": -0.0006542577489371218,
+        "pricing_json_stderr": 1.8318102874532762e-05,
+        "risk_note_per_unit_notional": -0.0006542577489371218,
+        "risk_stderr": 1.8318102874532762e-05,
+        "same_sign": true,
+        "z": 0.0
+      },
+      "dividend_sticky_strike": {
+        "pricing_json_note_per_unit_notional": -0.0009554838640683346,
+        "pricing_json_stderr": 1.9521290513826833e-05,
+        "risk_note_per_unit_notional": -0.0009554838640683346,
+        "risk_stderr": 1.9521290513826833e-05,
+        "same_sign": true,
+        "z": 0.0
+      },
+      "gamma": {
+        "pricing_json_note_per_unit_notional": -0.0005520628266205888,
+        "pricing_json_stderr": 9.499330820133375e-05,
+        "risk_note_per_unit_notional": -0.0005520628266205888,
+        "risk_stderr": 9.499330820133375e-05,
+        "same_sign": true,
+        "z": 0.0
+      },
+      "rho_sticky_moneyness": {
+        "pricing_json_note_per_unit_notional": -0.0012101721850116328,
+        "pricing_json_stderr": 1.8362200351664524e-05,
+        "risk_note_per_unit_notional": -0.0012101721850116328,
+        "risk_stderr": 1.8362200351664524e-05,
+        "same_sign": true,
+        "z": 0.0
+      },
+      "rho_sticky_strike": {
+        "pricing_json_note_per_unit_notional": -0.0009090557913086905,
+        "pricing_json_stderr": 1.9562721012544692e-05,
+        "risk_note_per_unit_notional": -0.0009090557913086905,
+        "risk_stderr": 1.9562721012544692e-05,
+        "same_sign": true,
+        "z": 0.0
+      },
+      "vega": {
+        "pricing_json_note_per_unit_notional": -0.00644664807684024,
+        "pricing_json_stderr": 4.325990618458865e-05,
+        "risk_note_per_unit_notional": -0.00644664807684024,
+        "risk_stderr": 4.325990618458865e-05,
+        "same_sign": true,
+        "z": 0.0
+      }
+    },
+    "same_mc_settings": true
+  },
+  "exposures_inception": {
+    "bumps": {
+      "div": 0.001,
+      "rate": 0.001,
+      "spot": 0.01,
+      "vol": 0.01
+    },
+    "delta": {
+      "bank_eur_per_10m": -58393.66887625852,
+      "bank_stderr_eur_per_10m": 531.4602276304364,
+      "note_per_unit_notional": 0.005839366887625852,
+      "note_stderr": 5.3146022763043636e-05,
+      "significant": true,
+      "unit": "per +1% of spot, barriers at the original fixing (sticky strike)",
+      "z": -109.87401472469912
+    },
+    "dividend_by_year": [
+      {
+        "bank_eur_per_10m": 1820.362683072391,
+        "bank_eur_per_dividend_point": 299.982974096587,
+        "bank_stderr_eur_per_10m": 132.0955246723373,
+        "bank_stderr_eur_per_dividend_point": 21.768413912537333,
+        "bucket_years": [
+          0.0,
+          1.0
+        ],
+        "dividend_futures_contracts": -2.99982974096587,
+        "dividend_futures_contracts_stderr": 0.21768413912537332,
+        "dividend_points_per_10bp": 6.06822,
+        "note_per_unit_notional": -0.00018203626830723911,
+        "note_stderr": 1.3209552467233728e-05,
+        "significant": true,
+        "unit": "per 10 bp of continuous dividend yield applied in the bucket only, sticky moneyness",
+        "year": 1,
+        "z": 13.78065371698093
+      },
+      {
+        "bank_eur_per_10m": 1340.4630164457942,
+        "bank_eur_per_dividend_point": 220.8988824475372,
+        "bank_stderr_eur_per_10m": 79.8928506524217,
+        "bank_stderr_eur_per_dividend_point": 13.165780187999397,
+        "bucket_years": [
+          1.0,
+          2.0
+        ],
+        "dividend_futures_contracts": -2.208988824475372,
+        "dividend_futures_contracts_stderr": 0.13165780187999399,
+        "dividend_points_per_10bp": 6.06822,
+        "note_per_unit_notional": -0.00013404630164457943,
+        "note_stderr": 7.98928506524217e-06,
+        "significant": true,
+        "unit": "per 10 bp of continuous dividend yield applied in the bucket only, sticky moneyness",
+        "year": 2,
+        "z": 16.778259950662584
+      },
+      {
+        "bank_eur_per_10m": 1196.4302502464925,
+        "bank_eur_per_dividend_point": 197.1632950431086,
+        "bank_stderr_eur_per_10m": 63.20176662177903,
+        "bank_stderr_eur_per_dividend_point": 10.415206868205013,
+        "bucket_years": [
+          2.0,
+          3.0
+        ],
+        "dividend_futures_contracts": -1.971632950431086,
+        "dividend_futures_contracts_stderr": 0.10415206868205013,
+        "dividend_points_per_10bp": 6.06822,
+        "note_per_unit_notional": -0.00011964302502464924,
+        "note_stderr": 6.320176662177903e-06,
+        "significant": true,
+        "unit": "per 10 bp of continuous dividend yield applied in the bucket only, sticky moneyness",
+        "year": 3,
+        "z": 18.93032923282572
+      },
+      {
+        "bank_eur_per_10m": 1053.9222818944045,
+        "bank_eur_per_dividend_point": 173.67898360547318,
+        "bank_stderr_eur_per_10m": 53.835593658654425,
+        "bank_stderr_eur_per_dividend_point": 8.871727402542167,
+        "bucket_years": [
+          3.0,
+          4.0
+        ],
+        "dividend_futures_contracts": -1.7367898360547318,
+        "dividend_futures_contracts_stderr": 0.08871727402542166,
+        "dividend_points_per_10bp": 6.06822,
+        "note_per_unit_notional": -0.00010539222818944046,
+        "note_stderr": 5.383559365865443e-06,
+        "significant": true,
+        "unit": "per 10 bp of continuous dividend yield applied in the bucket only, sticky moneyness",
+        "year": 4,
+        "z": 19.576681713158365
+      },
+      {
+        "bank_eur_per_10m": 940.9257386093864,
+        "bank_eur_per_dividend_point": 155.0579475710153,
+        "bank_stderr_eur_per_10m": 49.79796921078158,
+        "bank_stderr_eur_per_dividend_point": 8.206355275646166,
+        "bucket_years": [
+          4.0,
+          5.0
+        ],
+        "dividend_futures_contracts": -1.550579475710153,
+        "dividend_futures_contracts_stderr": 0.08206355275646166,
+        "dividend_points_per_10bp": 6.06822,
+        "note_per_unit_notional": -9.409257386093863e-05,
+        "note_stderr": 4.979796921078158e-06,
+        "significant": true,
+        "unit": "per 10 bp of continuous dividend yield applied in the bucket only, sticky moneyness",
+        "year": 5,
+        "z": 18.89486164840774
+      }
+    ],
+    "dividend_by_year_check": {
+      "note": "The five bucket shifts add up to the parallel forward shift exactly for T <= 5 (ForwardShiftedMarket) while the parallel bump goes through MarketSnapshot.bumped: the residual is the second-order cross effect of 10 bp bumps plus Monte Carlo noise, path-wise.",
+      "parallel_by_hand": {
+        "bank_eur_per_10m": 6542.577489371219,
+        "bank_stderr_eur_per_10m": 183.1810287453276,
+        "note_per_unit_notional": -0.0006542577489371218,
+        "note_stderr": 1.8318102874532762e-05,
+        "significant": true,
+        "unit": "MarketSnapshot.bumped(div_shift=+/-10 bp), sticky moneyness, same paths as the buckets",
+        "z": 35.716457835091724
+      },
+      "parallel_by_hand_minus_pricer_greeks": 0.0,
+      "sum_minus_parallel_note": 1.904735191027506e-05,
+      "sum_minus_parallel_stderr": 2.5648249142769297e-05,
+      "within_2se": true,
+      "z": 0.7426375112097993
+    },
+    "dividend_by_year_sum": {
+      "bank_eur_per_10m": 6352.103970268469,
+      "bank_stderr_eur_per_10m": 315.0753916715848,
+      "note_per_unit_notional": -0.0006352103970268469,
+      "note_stderr": 3.150753916715848e-05,
+      "significant": true,
+      "unit": "sum of the five yearly buckets (path-wise); compare with dividend_sticky_moneyness",
+      "z": 20.16058422261524
+    },
+    "dividend_sticky_moneyness": {
+      "bank_eur_per_10m": 6542.577489371219,
+      "bank_stderr_eur_per_10m": 183.1810287453276,
+      "note_per_unit_notional": -0.0006542577489371218,
+      "note_stderr": 1.8318102874532762e-05,
+      "significant": true,
+      "unit": "per +10 bp of continuous dividend yield, smile follows the forward",
+      "z": 35.716457835091724
+    },
+    "dividend_sticky_strike": {
+      "bank_eur_per_10m": 9554.838640683345,
+      "bank_stderr_eur_per_10m": 195.21290513826833,
+      "note_per_unit_notional": -0.0009554838640683346,
+      "note_stderr": 1.9521290513826833e-05,
+      "significant": true,
+      "unit": "per +10 bp of continuous dividend yield, quotes keep strike and vol, surface refitted",
+      "z": 48.94573252683116
+    },
+    "gamma": {
+      "bank_eur_per_10m": 5520.6282662058875,
+      "bank_stderr_eur_per_10m": 949.9330820133375,
+      "note_per_unit_notional": -0.0005520628266205888,
+      "note_stderr": 9.499330820133375e-05,
+      "significant": true,
+      "unit": "per (1% of spot)^2: change of the per-1% delta for a +1% spot move",
+      "z": 5.811597017450094
+    },
+    "price": 0.9795823950480854,
+    "price_stderr": 0.0003518842941231235,
+    "refits": {
+      "div_strike_plus": {
+        "message": "`ftol` termination condition is satisfied.",
+        "min_durrleman_g": 0.044405460650579126,
+        "min_dw_dT": 0.009967642005130117,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 152,
+        "passed": true,
+        "rmse_vol_points": 0.14364834503735213
+      },
+      "rate_strike_plus": {
+        "message": "`gtol` termination condition is satisfied.",
+        "min_durrleman_g": 0.04247639128193058,
+        "min_dw_dT": 0.009909307008471372,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 5,
+        "passed": true,
+        "rmse_vol_points": 0.14306556623035008
+      },
+      "vol_minus": {
+        "message": "`gtol` termination condition is satisfied.",
+        "min_durrleman_g": 0.032548544287664544,
+        "min_dw_dT": 0.008044702371976999,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 6,
+        "passed": true,
+        "rmse_vol_points": 0.14575389248558543
+      },
+      "vol_plus": {
+        "message": "`ftol` termination condition is satisfied.",
+        "min_durrleman_g": 0.0591076190725046,
+        "min_dw_dT": 0.01227241071403662,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 269,
+        "passed": true,
+        "rmse_vol_points": 0.14440657113923686
+      }
+    },
+    "rho_sticky_moneyness": {
+      "bank_eur_per_10m": 12101.721850116328,
+      "bank_stderr_eur_per_10m": 183.62200351664524,
+      "note_per_unit_notional": -0.0012101721850116328,
+      "note_stderr": 1.8362200351664524e-05,
+      "significant": true,
+      "unit": "per +10 bp of continuously compounded zero rate, smile follows the forward",
+      "z": 65.90561925232078
+    },
+    "rho_sticky_strike": {
+      "bank_eur_per_10m": 9090.557913086905,
+      "bank_stderr_eur_per_10m": 195.62721012544694,
+      "note_per_unit_notional": -0.0009090557913086905,
+      "note_stderr": 1.9562721012544692e-05,
+      "significant": true,
+      "unit": "per +10 bp of zero rate, quotes keep strike and vol, surface refitted",
+      "z": 46.468780632599824
+    },
+    "theta_1w": {
+      "bank_eur_per_10m": -10501.431446899258,
+      "bank_eur_per_calendar_day": -1450.0606710238976,
+      "bank_stderr_eur_per_10m": 857.6150186266477,
+      "convention": "Trading-desk theta: the observation dates move to t_i - dt, the curves and the local vol are read as functions of time to maturity on today's market, the spot is unchanged; not the model's calendar-time decay (the smile is not rolled along its forward variance). Same seed and batch size as the inception run: the normals are common and the step stays 1/252 (252 * (1 - dt) is an integer), so the paired standard error is small.",
+      "discount_unwind": {
+        "bank_eur_per_10m": -6674.513510096684,
+        "bank_stderr_eur_per_10m": 2.4686560656622243,
+        "note_per_unit_notional": 0.0006674513510096684,
+        "note_stderr": 2.4686560656622245e-07,
+        "share_of_theta": {
+          "stderr": 0.05187921373850451,
+          "value": 0.6355813056388097
+        },
+        "significant": true,
+        "unit": "part of theta from discounting the rolled cash flows with DF(t_i - dt) instead of DF(t_i), path-wise on the same paths; a desk P&L offsets it with the interest earned on the issue proceeds, which this theta leaves out (no cash leg)",
+        "z": -2703.7032833110457
+      },
+      "horizon_years": 0.01984126984126984,
+      "note_per_unit_notional": 0.0010501431446899257,
+      "note_stderr": 8.576150186266477e-05,
+      "reading": "bank P&L over five trading days from the revaluation of the note it is short: -10,501 EUR (SE 858), of which -6,675 EUR (SE 2) is the discount unwind (the same cash flows discounted over five trading days less), which a desk P&L offsets with the interest earned on the issue proceeds (not in this theta: no cash leg), and -3,827 EUR (SE 857) the rest, the time decay of the knock-in put, the autocall and the coupon digitals plus the drift of the forwards: net of the unwind the bank pays time decay, the usual sign for a book that is long gamma and long vega",
+      "significant": true,
+      "unit": "value change over 0.01984 years (5 trading days), spot and market quotes unchanged in time to maturity",
+      "z": -12.244924842519495
+    },
+    "theta_1w_net_of_discount_unwind": {
+      "bank_eur_per_10m": -3826.917936802575,
+      "bank_stderr_eur_per_10m": 857.3349399634084,
+      "horizon_years": 0.01984126984126984,
+      "note_per_unit_notional": 0.0003826917936802575,
+      "note_stderr": 8.573349399634084e-05,
+      "significant": true,
+      "unit": "theta over 0.01984 years minus its discount unwind: the rolled paths discounted with the inception DF(t_i); the time decay of the knock-in put, the autocall and the coupon digitals plus the drift of the forwards over dt",
+      "z": -4.463737284480567
+    },
+    "vega": {
+      "bank_eur_per_10m": 64466.4807684024,
+      "bank_stderr_eur_per_10m": 432.5990618458865,
+      "note_per_unit_notional": -0.00644664807684024,
+      "note_stderr": 4.325990618458865e-05,
+      "significant": true,
+      "unit": "per +1 vol point parallel shift of the quoted implied vols, surface refitted",
+      "z": 149.0213143166006
+    }
+  },
+  "figures": [
+    "results/figures/risk_vega_profile.png",
+    "results/figures/risk_delta_profile.png",
+    "results/figures/risk_vega_buckets.png",
+    "results/figures/risk_scenario_pnl.png",
+    "results/figures/risk_crisis_attribution.png"
+  ],
+  "generated_by": "scripts/run_risk.py",
+  "generated_on": "2026-10-27",
+  "hedges_per_10m": {
+    "delta": {
+      "bank_delta_eur_per_index_point": -962.2866157828576,
+      "contracts": 96.22866157828575,
+      "contracts_stderr": 0.8758090966221337,
+      "index_points_per_1pct": 60.6822,
+      "instrument": "FESX EURO STOXX 50 index future, EUR 10 per index point, assumed to move one for one with the spot",
+      "reading": "the bank buys 96.2 FESX contracts: the note's delta is positive and the bank is short the note",
+      "spot": 6068.22
+    },
+    "dividend": {
+      "approximation": "d(dividend points over T) = spot * T * dq: spot * dq points per year for a parallel yield shift dq (first order, growth and compounding ignored); the parallel exposure is hedged by the same number of contracts on each of the five annual expiries (a strip)",
+      "by_year_contracts": [
+        -2.99982974096587,
+        -2.208988824475372,
+        -1.971632950431086,
+        -1.7367898360547318,
+        -1.550579475710153
+      ],
+      "by_year_contracts_stderr": [
+        0.21768413912537332,
+        0.13165780187999399,
+        0.10415206868205013,
+        0.08871727402542166,
+        0.08206355275646166
+      ],
+      "by_year_contracts_total": -10.467820827637214,
+      "by_year_total_minus_parallel_strip": 0.31388697031872326,
+      "instrument": "EURO STOXX 50 index dividend futures, EUR 100 per dividend point (assumption), one annual expiry per year of the note",
+      "parallel_contracts_per_year_stderr": 0.060373891765732816,
+      "parallel_sticky_moneyness": {
+        "bank_eur_per_dividend_point": 215.63415595911874,
+        "contracts_per_year": -2.1563415595911875,
+        "contracts_strip_total": -10.781707797955937,
+        "dividend_points_per_10bp": 30.341100000000004
+      },
+      "reading": "the bank sells 2.2 index dividend futures on each of the five annual expiries (10.8 contracts in the strip; the yearly buckets give 3.0, 2.2, 2.0, 1.7, 1.6 for years 1 to 5): the bank is long dividends (higher dividends lower the forward: fewer early redemptions and a dearer knock-in put, so the note the bank is short is worth less)"
+    },
+    "gamma": {
+      "contracts_change_per_1pct_spot_move": -9.097607315169666,
+      "reading": "how many futures the hedge must add (> 0) or shed (< 0) after the spot rises 1%: the bank is long gamma, so it sells futures after a rise and buys after a fall (the hedge earns the realised variance)",
+      "stderr": 1.5654229444768606
+    },
+    "vega": {
+      "discount_factor": 0.8451594649310119,
+      "implied_vol": 0.1774983973823922,
+      "index_units": -680.0279793781439,
+      "index_units_stderr": 4.563293395288424,
+      "instrument": "5y ATM-forward straddle on the index (Black-76 vega from the fitted surface, OESX EUR 10 per index point)",
+      "maturity_years": 5.0,
+      "notional_eur_at_spot": -4126559.3850220405,
+      "notional_eur_at_strike": -4360356.056460422,
+      "oesx_contracts": -68.00279793781439,
+      "reading": "the bank sells 68.0 OESX 5y ATM-forward straddles (EUR 10 per point): the bank is long parallel vega at inception",
+      "strike": 6412.024488239115,
+      "vega_eur_per_vol_point_per_index_unit": 94.79974754473221
+    }
+  },
+  "market": {
+    "atm_forward_vol_5y": 0.1774983973823922,
+    "df_5y": 0.8451594649310119,
+    "forward_5y": 6412.024488239115,
+    "implied_dividend_yield_5y": 0.02262404325307807,
+    "spot": 6068.22,
+    "valuation_date": "2026-10-23",
+    "zero_rate_5y": 0.03364599070697581
+  },
+  "mc": {
+    "antithetic": true,
+    "model": "local_vol",
+    "n_paths": 400000,
+    "seed": 20261023,
+    "steps_per_year": 252
+  },
+  "notional_eur": 10000000.0,
+  "profiles": {
+    "barrier_50": {
+      "bank_delta_eur_per_1pct": [
+        -57769.24245920846,
+        -64121.02900596495,
+        -67264.37375008325,
+        -68211.00583439782,
+        -66413.21249282802,
+        -54684.11746688468,
+        -30749.307619278792,
+        -14866.39986744212,
+        -6811.491244110084,
+        -4220.535504843252
+      ],
+      "bank_delta_sign_changes_at_spot_level": [],
+      "bank_delta_stderr": [
+        429.1812500925311,
+        450.7364135817867,
+        482.14812820245476,
+        517.4323184832108,
+        543.8772139661817,
+        533.9853495451405,
+        433.3203961521645,
+        320.84892842902224,
+        228.79904984533917,
+        185.37166668972765
+      ],
+      "bank_vega_eur_per_vol_point": [
+        51257.62812711437,
+        58642.735452798406,
+        62499.54314192729,
+        65808.5482547845,
+        65953.01099034838,
+        62033.43834200475,
+        52880.15753189181,
+        39251.466458671144,
+        23012.379143766237,
+        15313.012186797083
+      ],
+      "bank_vega_sign_changes_at_spot_level": [],
+      "bank_vega_stderr": [
+        407.1502219392139,
+        432.96354199963076,
+        446.64354411548277,
+        462.0972797377024,
+        466.7338382408688,
+        473.9406493239252,
+        483.0658378113657,
+        436.2208449079523,
+        345.4155479000585,
+        289.7556327863253
+      ],
+      "delta": [
+        0.0057769242459208454,
+        0.006412102900596495,
+        0.006726437375008325,
+        0.006821100583439782,
+        0.006641321249282803,
+        0.005468411746688468,
+        0.0030749307619278793,
+        0.001486639986744212,
+        0.0006811491244110084,
+        0.0004220535504843252
+      ],
+      "delta_stderr": [
+        4.291812500925311e-05,
+        4.507364135817867e-05,
+        4.8214812820245473e-05,
+        5.174323184832108e-05,
+        5.438772139661816e-05,
+        5.339853495451405e-05,
+        4.333203961521645e-05,
+        3.2084892842902225e-05,
+        2.2879904984533918e-05,
+        1.8537166668972764e-05
+      ],
+      "fesx_contracts_to_hedge": [
+        158.66608456078953,
+        150.95278353210887,
+        138.55869956528284,
+        124.89660309392907,
+        115.20453234934239,
+        90.11558161517658,
+        48.25971186856048,
+        22.271619965001147,
+        9.354048968931696,
+        5.350112179446933
+      ],
+      "price": [
+        0.6486729004082709,
+        0.742376455397051,
+        0.8305943147620087,
+        0.911445394895655,
+        0.9483182642194651,
+        0.9799999999999999,
+        1.0008409683626922,
+        1.0107430536797584,
+        1.0196628510395402,
+        1.0238730018084463
+      ],
+      "price_stderr": [
+        0.0003482870168588294,
+        0.0004944328300736018,
+        0.0005192622832077863,
+        0.000462754000399912,
+        0.0004077668653437728,
+        0.0003377058121736332,
+        0.0002708907572064399,
+        0.00022653194864294502,
+        0.00017351968581012661,
+        0.0001388351623852121
+      ],
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "coupon_rate": 0.0622727686403462,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.5
+      },
+      "spot_levels": [
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        0.95,
+        1.0,
+        1.05,
+        1.1,
+        1.2,
+        1.3
+      ],
+      "vega": [
+        -0.005125762812711437,
+        -0.005864273545279841,
+        -0.006249954314192729,
+        -0.00658085482547845,
+        -0.006595301099034839,
+        -0.006203343834200475,
+        -0.005288015753189181,
+        -0.003925146645867114,
+        -0.0023012379143766237,
+        -0.0015313012186797083
+      ],
+      "vega_stderr": [
+        4.071502219392139e-05,
+        4.3296354199963075e-05,
+        4.466435441154828e-05,
+        4.6209727973770245e-05,
+        4.667338382408688e-05,
+        4.739406493239252e-05,
+        4.830658378113657e-05,
+        4.362208449079523e-05,
+        3.454155479000585e-05,
+        2.897556327863253e-05
+      ]
+    },
+    "convention": "per spot level y0 (barriers at the original fixing): price, delta per 1% of the current spot (sticky strike), vega per 1 vol point parallel (refit); bank values in EUR per EUR 10m; the same paths price the three notes",
+    "no_autocall": {
+      "bank_delta_eur_per_1pct": [
+        -58923.01672622442,
+        -65791.36563694905,
+        -71384.7170669908,
+        -75042.4769969733,
+        -74539.59878876,
+        -66336.48700741708,
+        -45786.92152781796,
+        -28877.13921002511,
+        -16814.33772914291,
+        -11834.020489907492
+      ],
+      "bank_delta_sign_changes_at_spot_level": [],
+      "bank_delta_stderr": [
+        347.95579344595404,
+        351.09729967337057,
+        374.50862638072033,
+        405.0282729358852,
+        425.48495861929865,
+        416.7936075153659,
+        324.8796047087121,
+        259.7793942970958,
+        193.98609102066075,
+        163.6225564947479
+      ],
+      "bank_vega_eur_per_vol_point": [
+        58355.738473495345,
+        70233.70299032735,
+        81396.27892550912,
+        91432.7628627512,
+        96643.33654685343,
+        98300.036469743,
+        95274.30445742243,
+        85465.64655741396,
+        64550.653338164484,
+        53766.60050435408
+      ],
+      "bank_vega_sign_changes_at_spot_level": [],
+      "bank_vega_stderr": [
+        336.5737981320487,
+        367.67638866233324,
+        401.9750362283227,
+        435.7522856773931,
+        457.48779321643434,
+        474.1414206463784,
+        480.9576496429547,
+        465.72487373196617,
+        411.424009386198,
+        381.37928760421534
+      ],
+      "delta": [
+        0.005892301672622442,
+        0.006579136563694904,
+        0.007138471706699079,
+        0.00750424769969733,
+        0.007453959878876001,
+        0.0066336487007417075,
+        0.004578692152781796,
+        0.002887713921002511,
+        0.001681433772914291,
+        0.0011834020489907492
+      ],
+      "delta_stderr": [
+        3.4795579344595404e-05,
+        3.510972996733706e-05,
+        3.7450862638072034e-05,
+        4.050282729358852e-05,
+        4.2548495861929865e-05,
+        4.167936075153659e-05,
+        3.2487960470871214e-05,
+        2.597793942970958e-05,
+        1.9398609102066076e-05,
+        1.636225564947479e-05
+      ],
+      "fesx_contracts_to_hedge": [
+        161.83498270834065,
+        154.8850654650647,
+        147.04624475338483,
+        137.40525227601668,
+        129.3010727480477,
+        109.31786752526618,
+        71.86059821703103,
+        43.26135956901111,
+        23.09070552422142,
+        15.001256850516665
+      ],
+      "price": [
+        0.6284531977596266,
+        0.7243226016337698,
+        0.816124820810173,
+        0.9026445684355078,
+        0.9431910088529425,
+        0.98,
+        1.0076137300906454,
+        1.0244199859695013,
+        1.0431165497323205,
+        1.054540654593653
+      ],
+      "price_stderr": [
+        0.0002476449912297107,
+        0.0004097401219558957,
+        0.00046924203837742415,
+        0.00045223823858877394,
+        0.000418435016242414,
+        0.00037156307941575023,
+        0.0003264230600130807,
+        0.0002947573079350351,
+        0.0002532476680378622,
+        0.0002225112626573916
+      ],
+      "spec": {
+        "autocall_trigger": null,
+        "coupon_barrier": 0.8,
+        "coupon_rate": 0.05461254182056672,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6
+      },
+      "spot_levels": [
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        0.95,
+        1.0,
+        1.05,
+        1.1,
+        1.2,
+        1.3
+      ],
+      "vega": [
+        -0.0058355738473495344,
+        -0.007023370299032735,
+        -0.008139627892550912,
+        -0.00914327628627512,
+        -0.009664333654685343,
+        -0.009830003646974301,
+        -0.009527430445742243,
+        -0.008546564655741396,
+        -0.006455065333816449,
+        -0.005376660050435408
+      ],
+      "vega_stderr": [
+        3.365737981320487e-05,
+        3.676763886623332e-05,
+        4.0197503622832275e-05,
+        4.357522856773931e-05,
+        4.5748779321643436e-05,
+        4.7414142064637835e-05,
+        4.809576496429547e-05,
+        4.657248737319662e-05,
+        4.11424009386198e-05,
+        3.8137928760421534e-05
+      ]
+    },
+    "reference": {
+      "bank_delta_eur_per_1pct": [
+        -58860.93951133851,
+        -64630.58822683539,
+        -69603.08497590742,
+        -71534.5026728447,
+        -69460.88779189863,
+        -58393.66887625852,
+        -33377.57084453505,
+        -16529.561197695704,
+        -7686.083412201984,
+        -4580.650135178186
+      ],
+      "bank_delta_sign_changes_at_spot_level": [],
+      "bank_delta_stderr": [
+        400.88177450818574,
+        405.95633065418156,
+        449.50331207692017,
+        494.1814242548186,
+        524.9812576125771,
+        531.4602276304364,
+        438.60650144772245,
+        331.0638798138858,
+        239.02526660171523,
+        190.85716409930936
+      ],
+      "bank_vega_eur_per_vol_point": [
+        48324.25620734617,
+        56480.28948013447,
+        62417.469365943885,
+        66017.28631181174,
+        67417.54390648713,
+        64466.4807684024,
+        55532.905939605465,
+        42594.19266413081,
+        24685.414316055638,
+        16371.72899538739
+      ],
+      "bank_vega_sign_changes_at_spot_level": [],
+      "bank_vega_stderr": [
+        352.21661718372616,
+        372.9823262571228,
+        393.34950940719057,
+        403.4414922523937,
+        412.724632253957,
+        432.5990618458865,
+        458.5779161796442,
+        427.7656319558843,
+        337.9514028743117,
+        284.5110635754574
+      ],
+      "delta": [
+        0.005886093951133851,
+        0.006463058822683539,
+        0.006960308497590741,
+        0.007153450267284469,
+        0.006946088779189863,
+        0.005839366887625852,
+        0.0033377570844535047,
+        0.0016529561197695705,
+        0.0007686083412201984,
+        0.00045806501351781866
+      ],
+      "delta_stderr": [
+        4.008817745081857e-05,
+        4.0595633065418155e-05,
+        4.495033120769202e-05,
+        4.9418142425481856e-05,
+        5.249812576125771e-05,
+        5.3146022763043636e-05,
+        4.3860650144772244e-05,
+        3.3106387981388585e-05,
+        2.3902526660171524e-05,
+        1.9085716409930936e-05
+      ],
+      "fesx_contracts_to_hedge": [
+        161.66448456422285,
+        152.15238035638455,
+        143.37623919351023,
+        130.982035502347,
+        120.49122146440345,
+        96.22866157828575,
+        52.38465762460984,
+        24.763231748497915,
+        10.555104314227764,
+        5.8066072539560905
+      ],
+      "price": [
+        0.6386670069717134,
+        0.7338371861412937,
+        0.82413564637809,
+        0.9076457251993113,
+        0.9460804852959697,
+        0.9795823950480854,
+        1.001912815168974,
+        1.0127701245266025,
+        1.0227064107013701,
+        1.0275212035403307
+      ],
+      "price_stderr": [
+        0.0002999063721017851,
+        0.0004783375250755304,
+        0.0005204516017984939,
+        0.00047274036967200533,
+        0.00042056086903130894,
+        0.0003518842941231235,
+        0.00028483061385260836,
+        0.00023921980257461792,
+        0.00018415788587920968,
+        0.00014742416768795196
+      ],
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "coupon_rate": 0.067,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6
+      },
+      "spot_levels": [
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        0.95,
+        1.0,
+        1.05,
+        1.1,
+        1.2,
+        1.3
+      ],
+      "vega": [
+        -0.004832425620734617,
+        -0.005648028948013447,
+        -0.006241746936594388,
+        -0.0066017286311811745,
+        -0.006741754390648713,
+        -0.00644664807684024,
+        -0.005553290593960546,
+        -0.004259419266413081,
+        -0.0024685414316055637,
+        -0.001637172899538739
+      ],
+      "vega_stderr": [
+        3.5221661718372615e-05,
+        3.729823262571228e-05,
+        3.933495094071906e-05,
+        4.034414922523937e-05,
+        4.12724632253957e-05,
+        4.325990618458865e-05,
+        4.585779161796442e-05,
+        4.277656319558843e-05,
+        3.379514028743117e-05,
+        2.8451106357545742e-05
+      ]
+    },
+    "vega_peak_spot_level_reference": 0.95,
+    "vega_sign_changes_reference": [],
+    "vega_sign_explanation": "Bank vega (EUR per vol point per EUR 10m, bank short the note) by spot level in % of the initial fixing: 60%: 48,324 +/- 352; 70%: 56,480 +/- 373; 80%: 62,417 +/- 393; 90%: 66,017 +/- 403; 95%: 67,418 +/- 413; 100%: 64,466 +/- 433; 105%: 55,533 +/- 459; 110%: 42,594 +/- 428; 120%: 24,685 +/- 338; 130%: 16,372 +/- 285. Autocall trigger 100%, coupon barrier 80%, protection barrier 60%. Below the coupon barrier (60%, 70%): measured sign positive; the autocall and the coupons are out of reach and the note is a zero-coupon bond minus the European put struck at 100% that knocks in below the protection barrier; the bank, short the note, is long that put, hence long vega; deeper below the barrier the put is in the money and its vega falls again. Between the coupon barrier and the trigger (80%, 90%, 95%): measured sign positive; two opposite exposures: the bank is long the knock-in put (long vega) and short the out-of-the-money autocall and coupon digitals (short vega: more vol raises the holder's chance of being redeemed at par plus coupon); the net sign is that of the larger one, and the put, written on the whole notional, is the larger unless the digitals are close to the money and the put far away. At or above the trigger (100%, 105%, 110%, 120%, 130%): measured sign positive; the digitals are in the money: the holder's payoff is capped at par plus coupon and more vol only raises the chance of missing the call and the far tail of the put, so the bank is long vega; the exposure fades to zero as the spot rises because the first call becomes near certain and ends the note, put included (without an autocall the put stays alive five years and the vega does not fade: see the no-autocall profile). No sign change on the grid: the bank's vega keeps the sign of the knock-in put at every level from 60% to 130%, largest at 95% (67,418 +/- 413). Without the autocall the bank's vega at 130% is 53,767 +/- 381 against 16,372 +/- 285 for the reference note: the early redemption, not the barrier, is what removes the vega above the trigger. Consequence for hedging: the parallel vega at inception is a point on a profile that moves with the spot; the 5y straddle sized at inception offsets it only at the current level and has to be rebalanced as the spot moves toward the trigger (exposure rising) or away above it (exposure fading).",
+    "vega_sign_regions": [
+      {
+        "bank_vega_eur_per_vol_point": [
+          48324.25620734617,
+          56480.28948013447
+        ],
+        "bank_vega_stderr": [
+          352.21661718372616,
+          372.9823262571228
+        ],
+        "exposures": "the autocall and the coupons are out of reach and the note is a zero-coupon bond minus the European put struck at 100% that knocks in below the protection barrier; the bank, short the note, is long that put, hence long vega; deeper below the barrier the put is in the money and its vega falls again",
+        "measured_sign": "positive",
+        "region": "below the coupon barrier",
+        "spot_levels": [
+          0.6,
+          0.7
+        ]
+      },
+      {
+        "bank_vega_eur_per_vol_point": [
+          62417.469365943885,
+          66017.28631181174,
+          67417.54390648713
+        ],
+        "bank_vega_stderr": [
+          393.34950940719057,
+          403.4414922523937,
+          412.724632253957
+        ],
+        "exposures": "two opposite exposures: the bank is long the knock-in put (long vega) and short the out-of-the-money autocall and coupon digitals (short vega: more vol raises the holder's chance of being redeemed at par plus coupon); the net sign is that of the larger one, and the put, written on the whole notional, is the larger unless the digitals are close to the money and the put far away",
+        "measured_sign": "positive",
+        "region": "between the coupon barrier and the trigger",
+        "spot_levels": [
+          0.8,
+          0.9,
+          0.95
+        ]
+      },
+      {
+        "bank_vega_eur_per_vol_point": [
+          64466.4807684024,
+          55532.905939605465,
+          42594.19266413081,
+          24685.414316055638,
+          16371.72899538739
+        ],
+        "bank_vega_stderr": [
+          432.5990618458865,
+          458.5779161796442,
+          427.7656319558843,
+          337.9514028743117,
+          284.5110635754574
+        ],
+        "exposures": "the digitals are in the money: the holder's payoff is capped at par plus coupon and more vol only raises the chance of missing the call and the far tail of the put, so the bank is long vega; the exposure fades to zero as the spot rises because the first call becomes near certain and ends the note, put included (without an autocall the put stays alive five years and the vega does not fade: see the no-autocall profile)",
+        "measured_sign": "positive",
+        "region": "at or above the trigger",
+        "spot_levels": [
+          1.0,
+          1.05,
+          1.1,
+          1.2,
+          1.3
+        ]
+      }
+    ],
+    "vega_within_2se_of_zero_at_reference": []
+  },
+  "provenance": {
+    "code_dirty": true,
+    "generated_at": "2026-10-27T07:23:21+00:00",
+    "git_commit": "5e894b2286cf7a7fc2552a318c1c14e0795d4da6",
+    "inputs": {},
+    "uv_lock_sha256": "c9d267f0bc3cd51b8d59a152a7c184fec1889c996b005ee9ca6df84a9d14abae",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "scenarios": {
+    "convention": "Instantaneous repricing at inception under local vol: spot moved with the barriers at the original fixing (y0 = 1 + move, sticky strike), quoted implied vols shifted in parallel and the surface refitted, hedge = index futures sized on the inception delta (EUR 10 per point, one for one with the spot). P&L in EUR per EUR 10m of notes sold, bank short the note; standard errors from the paired path differences (common random numbers).",
+    "covid_2020_like": {
+      "attribution": {
+        "cross": {
+          "eur": -779290.321720425,
+          "stderr": 6509.084509720872
+        },
+        "definition": "unhedged bank P&L of the scenario split by shock, each shock repriced alone on the same random numbers (paired standard errors): spot (-38.3%, forwards scaled with the spot) with vol and dividends at their inception values; vol (the VSTOXX term-structure shift of the same two dates, surface refitted) at the inception spot; dividend (implied yield scaled year by year) at the inception spot and vol. cross = total - spot - vol - dividend, the interaction of the shocks, so the four components add up to the total (sum_minus_total_eur is rounding). The futures hedge sized on the inception delta belongs to the spot move: spot_net_of_futures and total_delta_hedged",
+        "dividend": {
+          "eur": -22053.465613305863,
+          "stderr": 572.8189076512652
+        },
+        "futures_hedge": {
+          "eur": -2234960.803605053,
+          "stderr": 20341.122595774643
+        },
+        "spot": {
+          "eur": 3240915.7191485595,
+          "stderr": 3833.256140163084
+        },
+        "spot_net_of_futures": {
+          "eur": 1005954.9155435067,
+          "stderr": 20826.768232481732
+        },
+        "sum_minus_total_eur": 0.0,
+        "sum_of_components_eur": 4097492.855294103,
+        "total": {
+          "eur": 4097492.855294103,
+          "stderr": 4121.768178393296
+        },
+        "total_delta_hedged": {
+          "eur": 1862532.051689049,
+          "stderr": 21481.893715539503
+        },
+        "vol": {
+          "eur": 1657920.9234792744,
+          "stderr": 5098.354138875419
+        }
+      },
+      "computed": true,
+      "definition": "spot -38.3% (SX5E peak 3,865.18 on 2020-02-19 to trough 2,385.82 on 2020-03-18, data/processed/sx5e_history.csv); every quoted implied vol shifted by the change of the VSTOXX sub-index of its tenor between those two dates (1-month point V2TX in place of V6I1 (expiry rule) +71.9 to V6I8 +21.7 vol points; linear in expiry between the sub-index tenors, flat beyond the longest, data/processed/vstoxx_term_structure.csv; the 1-month point is V6I1 (it follows the first OESX expiry) except on a date within 5 TARGET business days of that expiry (the third Friday of the month, or the preceding TARGET business day when that Friday is a closing day; the expiry day itself included), where it is V2TX (the 30-day VSTOXX, interpolated): that close to its expiry V6I1 measures a few days of vol, not one month; here 1 of 1 pre-shock date(s) and 1 of 1 stress date(s) are read from V2TX (2020-02-19, 2020-03-18)) then the surface refitted; dividend yield scaled year by year by 0.684, 0.842, 0.921, 0.960, 0.980 on the pre-shock market (year 1: realised SX5E dividend points 83.5 in 2020 against 122.1 in 2019, -31.6%, data/processed/sx5e_dividend_points.csv; years 2 to 5: that shock times 0.5 per further year, an ASSUMPTION), then the spot move applied through y0 = 1 + move, so the dividend amounts of year 1 fall by about 58% (spot and yield together); q(T) includes repo, so the scaling also scales the repo part (documented approximation)",
+      "delta_and_dividend_hedged_ex_current_year_eur": 1871973.7427800556,
+      "delta_and_dividend_hedged_ex_current_year_stderr": 21389.07069642273,
+      "delta_and_dividend_hedged_full_strip_eur": 1882237.564344155,
+      "delta_and_dividend_hedged_full_strip_stderr": 21291.429621698917,
+      "delta_hedged_eur": 1862532.051689049,
+      "delta_hedged_stderr": 21481.893715539503,
+      "dividend_hedge": {
+        "contracts_ex_current_year": -8.62536623836475,
+        "contracts_full_strip": -10.781707797955937,
+        "contracts_per_expiry": -2.1563415595911875,
+        "contracts_per_expiry_pathwise_minus_published": 0.0,
+        "contracts_per_expiry_published": -2.1563415595911875,
+        "convention": "first order, as the hedge sizing: under the dividend cut alone (constant spot, the shock of dividend_leg_eur) the change of year k's dividend points is spot x (change of the implied yield integral over year k) = D_k x (scale_k - 1) with D_k = spot x (Q(t_k) - Q(t_{k-1})) at the pre-shock spot. dividend_hedge_pnl_* and delta_and_dividend_hedged_* use that change: the move of the futures with the spot is left out, which matches, up to a cross term, a book whose FESX hedge also offsets the strip's own delta (the FESX count of hedges_per_10m is sized on the note alone); with_spot_move values the strip with the spot move as well. The strip without the current year is the same contracts on years 2 to 5: the variant of a desk that leaves the current dividend year unhedged",
+        "instrument": "index dividend futures, EUR 100 per dividend point, the strip of hedges_per_10m.dividend: the same contracts on each of the five annual expiries",
+        "points_change_ex_current_year": -43.78569363935104,
+        "points_change_full_strip": -91.38400439140837,
+        "with_spot_move": {
+          "delta_and_dividend_hedged_ex_current_year_eur": 1912584.5755154474,
+          "delta_and_dividend_hedged_ex_current_year_stderr": 21023.068819983982,
+          "delta_and_dividend_hedged_full_strip_eur": 1931348.5147577801,
+          "delta_and_dividend_hedged_full_strip_stderr": 20872.721938744708,
+          "dividend_hedge_pnl_ex_current_year_eur": 50052.52382639821,
+          "dividend_hedge_pnl_ex_current_year_stderr": 1401.3854357422076,
+          "dividend_hedge_pnl_full_strip_eur": 68816.46306873094,
+          "dividend_hedge_pnl_full_strip_stderr": 1926.7437825572438,
+          "points_change_by_year": [
+            -87.01747252828585,
+            -76.6573952854606,
+            -64.72103174827784,
+            -46.16914091022179,
+            -44.570222504263015
+          ],
+          "points_change_ex_current_year": -232.11779044822322,
+          "points_change_full_strip": -319.1352629765091,
+          "reading": "the strip valued with the spot move as well: each year's dividend points move by D_k x ((1 + spot_move) x scale_k - 1), as the forwards of the note repricing do (constant yield under the spot move), so the strip also earns on the fall of the spot; delta_and_dividend_hedged_* here add it to the note hedged with the FESX count of hedges_per_10m, which is sized on the note alone. Neither convention is what dividend futures did in 2020 (not measured here)"
+        }
+      },
+      "dividend_hedge_pnl_ex_current_year": 9441.691091006016,
+      "dividend_hedge_pnl_ex_current_year_stderr": 264.3512728669715,
+      "dividend_hedge_pnl_full_strip": 19705.512655105747,
+      "dividend_hedge_pnl_full_strip_stderr": 551.720799024614,
+      "dividend_leg_eur": -22053.465613305863,
+      "dividend_leg_net_of_ex_current_year_eur": -12611.774522299847,
+      "dividend_leg_net_of_ex_current_year_stderr": 547.5249331861977,
+      "dividend_leg_net_of_full_strip_eur": -2347.9529582001205,
+      "dividend_leg_net_of_full_strip_stderr": 653.8545985324122,
+      "dividend_leg_stderr": 572.8189076512652,
+      "forward_5y_after": 4017.9391560141153,
+      "forward_5y_after_over_spot_after": 1.0726896422694927,
+      "forward_5y_before": 6412.024488239115,
+      "forward_5y_before_over_spot_before": 1.0566565629194582,
+      "futures_pnl_eur": -2234960.803605053,
+      "futures_pnl_stderr": 20341.122595774643,
+      "inputs": {
+        "dividend": {
+          "base_year": 2019,
+          "decay_is_assumption": true,
+          "decay_per_year": 0.5,
+          "implied_dividend_points_by_year_at_inception": [
+            150.5902503166278,
+            159.60599078364334,
+            149.985289688429,
+            113.40201090828012,
+            112.85481704898662
+          ],
+          "points_base_year": 122.09000000000003,
+          "points_change_by_year_at_constant_spot": [
+            -47.59831075205732,
+            -25.223995349090053,
+            -11.851773955845045,
+            -4.480489394043881,
+            -2.2294349403720566
+          ],
+          "points_shock_year": 83.49999999999994,
+          "realised_context": "measured for context only; the decay of the shock after year 1 is not fitted to these values",
+          "realised_points_by_year": {
+            "2016": 118.47,
+            "2017": 116.56,
+            "2018": 123.32,
+            "2019": 122.09000000000003,
+            "2020": 83.49999999999994,
+            "2021": 107.01999999999998,
+            "2022": 125.0100000000001,
+            "2023": 141.89,
+            "2024": 160.76999999999998,
+            "2025": 167.57999999999993
+          },
+          "realised_vs_base_year": {
+            "2016": -0.029650258006388985,
+            "2017": -0.045294454910312254,
+            "2018": 0.010074535178965949,
+            "2019": 0.0,
+            "2020": -0.31607830289131034,
+            "2021": -0.12343353263985624,
+            "2022": 0.0239167827012865,
+            "2023": 0.16217544434433573,
+            "2024": 0.31681546400196536,
+            "2025": 0.3725939880416076
+          },
+          "scale_by_year": [
+            0.6839216971086897,
+            0.8419608485543448,
+            0.9209804242771724,
+            0.9604902121385862,
+            0.9802451060692932
+          ],
+          "shock_by_year": [
+            -0.31607830289131034,
+            -0.15803915144565517,
+            -0.07901957572282758,
+            -0.03950978786141379,
+            -0.019754893930706896
+          ],
+          "shock_year": 2020,
+          "source": "data/processed/sx5e_dividend_points.csv",
+          "year_1_shock": -0.31607830289131034,
+          "year_convention": "year k is the k-th twelve months after the shock date (the observation grid of the note); the current year is year 1, the first dividend season after the shock"
+        },
+        "spot": {
+          "n_closes": 42,
+          "peak": 3865.18,
+          "peak_date": "2020-02-19",
+          "source": "data/processed/sx5e_history.csv",
+          "spot_move": -0.3827402604794602,
+          "trough": 2385.82,
+          "trough_date": "2020-03-18",
+          "window": [
+            "2020-02-01",
+            "2020-03-31"
+          ]
+        },
+        "vol": {
+          "dates": [
+            "2020-02-19",
+            "2020-03-18"
+          ],
+          "extrapolation": "linear in expiry between the nominal sub-index tenors, flat beyond the longest (V6I8, 24 months): the 5y of the note takes that change; the same at every strike of an expiry",
+          "one_month_rule": {
+            "max_target_business_days": 5,
+            "replacement": "V2TX",
+            "sub_index": "V6I1"
+          },
+          "quotes": {
+            "fitted_change_by_bucket": [
+              {
+                "bucket_years": [
+                  0.0,
+                  1.5
+                ],
+                "max_abs_change_vol_points": 73.05452411376064,
+                "mean_change_vol_points": 51.46307590235535,
+                "n_quotes": 1247
+              },
+              {
+                "bucket_years": [
+                  1.5,
+                  3.0
+                ],
+                "max_abs_change_vol_points": 24.78671435581594,
+                "mean_change_vol_points": 22.337678704448773,
+                "n_quotes": 336
+              },
+              {
+                "bucket_years": [
+                  3.0,
+                  6.0
+                ],
+                "max_abs_change_vol_points": 22.063655808202075,
+                "mean_change_vol_points": 21.72169034186561,
+                "n_quotes": 268
+              },
+              {
+                "bucket_years": [
+                  6.0,
+                  10.0
+                ],
+                "max_abs_change_vol_points": 21.981736902328464,
+                "mean_change_vol_points": 21.708448709600262,
+                "n_quotes": 255
+              }
+            ],
+            "max_abs_fitted_minus_target_vol_points": 2.885658348586844,
+            "refit_nfev": 2675,
+            "refit_rmse_vol_points": 0.4474777555569307,
+            "target_shift_by_bucket": [
+              {
+                "bucket_years": [
+                  0.0,
+                  1.5
+                ],
+                "max_abs_change_vol_points": 72.00954849315067,
+                "mean_change_vol_points": 51.469811973942946,
+                "n_quotes": 1247
+              },
+              {
+                "bucket_years": [
+                  1.5,
+                  3.0
+                ],
+                "max_abs_change_vol_points": 24.246701095890412,
+                "mean_change_vol_points": 22.329582739726032,
+                "n_quotes": 336
+              },
+              {
+                "bucket_years": [
+                  3.0,
+                  6.0
+                ],
+                "max_abs_change_vol_points": 21.727099999999997,
+                "mean_change_vol_points": 21.727100000000004,
+                "n_quotes": 268
+              },
+              {
+                "bucket_years": [
+                  6.0,
+                  10.0
+                ],
+                "max_abs_change_vol_points": 21.727099999999997,
+                "mean_change_vol_points": 21.727100000000004,
+                "n_quotes": 255
+              }
+            ]
+          },
+          "refit": {
+            "message": "`ftol` termination condition is satisfied.",
+            "min_durrleman_g": 0.30574780059816037,
+            "min_dw_dT": 1.2722559896049963e-12,
+            "n_butterfly_violations": 0,
+            "n_calendar_violations": 0,
+            "nfev": 2675,
+            "passed": true,
+            "rmse_vol_points": 0.4474777555569307
+          },
+          "shift_at_5y_vol_points": 21.727099999999997,
+          "shift_by_tenor": [
+            {
+              "dates_replaced": [
+                "2020-02-19",
+                "2020-03-18"
+              ],
+              "max_target_business_days_to_expiry": 5,
+              "n_days_pre": 1,
+              "n_days_pre_replaced": 1,
+              "n_days_stress": 1,
+              "n_days_stress_replaced": 1,
+              "pre_mean_vol_points": 12.8829,
+              "replacement_near_expiry": "V2TX",
+              "shift_vol_points": 71.91399999999999,
+              "stress_mean_vol_points": 84.7969,
+              "sub_index": "V6I1",
+              "tenor_years": 0.08333333333333333
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 12.8734,
+              "shift_vol_points": 72.02759999999999,
+              "stress_mean_vol_points": 84.901,
+              "sub_index": "V6I2",
+              "tenor_years": 0.16666666666666666
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 13.4678,
+              "shift_vol_points": 64.5527,
+              "stress_mean_vol_points": 78.0205,
+              "sub_index": "V6I3",
+              "tenor_years": 0.25
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 14.949,
+              "shift_vol_points": 56.6156,
+              "stress_mean_vol_points": 71.5646,
+              "sub_index": "V6I4",
+              "tenor_years": 0.5
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 15.9246,
+              "shift_vol_points": 42.951100000000004,
+              "stress_mean_vol_points": 58.8757,
+              "sub_index": "V6I5",
+              "tenor_years": 0.75
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 16.6464,
+              "shift_vol_points": 34.1802,
+              "stress_mean_vol_points": 50.8266,
+              "sub_index": "V6I6",
+              "tenor_years": 1.0
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 17.2253,
+              "shift_vol_points": 25.3195,
+              "stress_mean_vol_points": 42.5448,
+              "sub_index": "V6I7",
+              "tenor_years": 1.5
+            },
+            {
+              "n_days_pre": 1,
+              "n_days_stress": 1,
+              "pre_mean_vol_points": 17.6673,
+              "shift_vol_points": 21.727099999999997,
+              "stress_mean_vol_points": 39.3944,
+              "sub_index": "V6I8",
+              "tenor_years": 2.0
+            }
+          ],
+          "short_end_check": {
+            "nominal_tenor_shift_vol_points": 94.5774,
+            "reading": "V2TX (30 days, interpolated) moved +71.9 vol points between 2020-02-19 and 2020-03-18; the scenario's 1-month point moved +71.9 under the expiry rule (ONE_MONTH_EXPIRY_RULE: V2TX in place of V6I1 within 5 TARGET business days of the first OESX expiry, here on 2020-02-19, 2020-03-18); V6I1 read at its nominal 1-month tenor on both dates would have moved +94.6 (nominal_tenor_shift_vol_points), the reading the rule replaces",
+            "shortest_minus_v2tx_shift_vol_points": 0.0,
+            "shortest_sub_index": "V6I1",
+            "shortest_sub_index_shift_vol_points": 71.91399999999999,
+            "shortest_sub_index_tenor_years": 0.08333333333333333,
+            "v2tx_pre_vol_points": 12.8829,
+            "v2tx_shift_vol_points": 71.91399999999999,
+            "v2tx_stress_vol_points": 84.7969
+          },
+          "source": "data/processed/vstoxx_term_structure.csv"
+        }
+      },
+      "note_price": 0.5698331095186752,
+      "note_price_stderr": 0.0002611474184889056,
+      "reading": "bank P&L unhedged +4,097,493 +/- 4,122 EUR, delta-hedged +1,862,532 +/- 21,482 EUR per EUR 10m, instantaneous repricing at inception; attribution of the unhedged P&L: spot +3,240,916, vol +1,657,921, dividend -22,053, cross -779,290 EUR. The dividend leg alone is -22,053 +/- 573 EUR (the dividend cut costs the bank that much: it is long dividends through the note it is short); the strip of 2.16 dividend futures sold on each of the 5 expiries earns +19,706 +/- 552 EUR, +9,442 +/- 264 EUR without the current year, under the dividend cut alone, leaving the leg at -2,348 and -12,612 EUR; with the spot move as well (dividend_hedge.with_spot_move) the strip earns +68,816 +/- 1,927 and +50,053 +/- 1,401 EUR. Not in this repricing: rehedging through the gap, funding and basis, the path (scenarios.not_captured).",
+      "shift_at_5y_vol_points": 21.727099999999997,
+      "spot_after": 3745.66789655333,
+      "spot_move": -0.3827402604794602,
+      "unhedged_eur": 4097492.855294103,
+      "unhedged_stderr": 4121.768178393296
+    },
+    "crisis_2008_like": {
+      "attribution": {
+        "cross": {
+          "eur": -505543.3148173597,
+          "stderr": 6031.13710880315
+        },
+        "definition": "unhedged bank P&L of the scenario split by shock, each shock repriced alone on the same random numbers (paired standard errors): spot (-40%, forwards scaled with the spot) with vol and dividends at their inception values; vol (every quoted implied vol +25 vol points, surface refitted) at the inception spot; dividend (implied yield x0.7) at the inception spot and vol. cross = total - spot - vol - dividend, the interaction of the shocks, so the four components add up to the total (sum_minus_total_eur is rounding). The futures hedge sized on the inception delta belongs to the spot move: spot_net_of_futures and total_delta_hedged",
+        "dividend": {
+          "eur": -41265.16144683466,
+          "stderr": 674.7030376514574
+        },
+        "futures_hedge": {
+          "eur": -2335746.755050341,
+          "stderr": 21258.40910521745
+        },
+        "spot": {
+          "eur": 3409153.880763721,
+          "stderr": 3646.246195095449
+        },
+        "spot_net_of_futures": {
+          "eur": 1073407.1257133805,
+          "stderr": 21804.29195933828
+        },
+        "sum_minus_total_eur": 0.0,
+        "sum_of_components_eur": 4375205.107048321,
+        "total": {
+          "eur": 4375205.107048321,
+          "stderr": 4118.535576693003
+        },
+        "total_delta_hedged": {
+          "eur": 2039458.3519979795,
+          "stderr": 22466.982010706444
+        },
+        "vol": {
+          "eur": 1512859.702548794,
+          "stderr": 4284.252975681416
+        }
+      },
+      "definition": "spot -40%, every quoted implied vol +25 vol points then refit, dividend yield cut by 30%: the implied continuous yield q(T) scaled by 0.7 on the pre-shock market (F' = S DF^-0.3 (F/S)^0.7 with S the pre-shock spot, surface kept in k), then the spot move applied through y0 = 1 + move, so the forward after the shock is (1 + move) F' (forward_5y_after) and the dividend amounts fall by about 58% (spot and yield together); q(T) includes repo, so the cut also scales the repo part (documented approximation)",
+      "delta_hedged_eur": 2039458.3519979795,
+      "delta_hedged_stderr": 22466.982010706444,
+      "dividend_scale": 0.7,
+      "forward_5y_after": 3980.0146292483837,
+      "forward_5y_after_over_spot_after": 1.093130722916106,
+      "forward_5y_before": 6412.024488239115,
+      "forward_5y_before_over_spot_before": 1.0566565629194582,
+      "futures_pnl_eur": -2335746.755050341,
+      "futures_pnl_stderr": 21258.40910521745,
+      "note_price": 0.5420618843432535,
+      "note_price_stderr": 0.00024530876170755116,
+      "spot_after": 3640.9320000000002,
+      "spot_move": -0.4,
+      "unhedged_eur": 4375205.107048321,
+      "unhedged_stderr": 4118.535576693003,
+      "vol_move_vol_points": 25.0
+    },
+    "crisis_2008_term_structure": {
+      "attribution": {
+        "cross": {
+          "eur": -438740.45215601753,
+          "stderr": 5087.823504553572
+        },
+        "definition": "unhedged bank P&L of the scenario split by shock, each shock repriced alone on the same random numbers (paired standard errors): spot (-40%, forwards scaled with the spot) with vol and dividends at their inception values; vol (the 2008 VSTOXX term-structure shift, surface refitted) at the inception spot; dividend (implied yield x0.7) at the inception spot and vol. cross = total - spot - vol - dividend, the interaction of the shocks, so the four components add up to the total (sum_minus_total_eur is rounding). The futures hedge sized on the inception delta belongs to the spot move: spot_net_of_futures and total_delta_hedged",
+        "dividend": {
+          "eur": -41265.16144683466,
+          "stderr": 674.7030376514574
+        },
+        "futures_hedge": {
+          "eur": -2335746.755050341,
+          "stderr": 21258.40910521745
+        },
+        "spot": {
+          "eur": 3409153.880763721,
+          "stderr": 3646.246195095449
+        },
+        "spot_net_of_futures": {
+          "eur": 1073407.1257133805,
+          "stderr": 21804.29195933828
+        },
+        "sum_minus_total_eur": 0.0,
+        "sum_of_components_eur": 3833377.010534228,
+        "total": {
+          "eur": 3833377.010534228,
+          "stderr": 3805.75376501076
+        },
+        "total_delta_hedged": {
+          "eur": 1497630.255483887,
+          "stderr": 22188.001369920632
+        },
+        "vol": {
+          "eur": 904228.7433733587,
+          "stderr": 4246.832119108689
+        }
+      },
+      "computed": true,
+      "definition": "spot -40% and dividend yield x0.7 as in crisis_2008_like; every quoted implied vol shifted by the change of the VSTOXX sub-index at its expiry between the mean over 2008-09-01..2008-09-12 and the mean over 2008-10-20..2008-11-28 (data/processed/vstoxx_term_structure.csv), then the surface refitted; the 1-month point is V6I1 (it follows the first OESX expiry) except on a date within 5 TARGET business days of that expiry (the third Friday of the month, or the preceding TARGET business day when that Friday is a closing day; the expiry day itself included), where it is V2TX (the 30-day VSTOXX, interpolated): that close to its expiry V6I1 measures a few days of vol, not one month; here 1 of 10 pre-shock date(s) and 6 of 28 stress date(s) are read from V2TX (2008-09-12, 2008-11-14, 2008-11-17, 2008-11-18, 2008-11-19, 2008-11-20, 2008-11-21)",
+      "delta_hedged_eur": 1497630.255483887,
+      "delta_hedged_stderr": 22188.001369920632,
+      "dividend_scale": 0.7,
+      "extrapolation": "linear in expiry between the nominal sub-index tenors (0.0833333y to 2y, historical_terms.VOL_TENOR_MONTHS), flat outside them: every expiry beyond 2y, the 5y of the note included, takes the V6I8 change (+11.8 vol points); the shift is the same at every strike of an expiry (the sub-indices are variance-swap style, one number per expiry), so the skew steepening of a crash is not in it",
+      "forward_5y_after": 3980.0146292483837,
+      "forward_5y_after_over_spot_after": 1.093130722916106,
+      "forward_5y_before": 6412.024488239115,
+      "forward_5y_before_over_spot_before": 1.0566565629194582,
+      "futures_pnl_eur": -2335746.755050341,
+      "futures_pnl_stderr": 21258.40910521745,
+      "note_price": 0.5962446939946626,
+      "note_price_stderr": 0.0002475021688092587,
+      "one_month_rule": {
+        "max_target_business_days": 5,
+        "replacement": "V2TX",
+        "sub_index": "V6I1"
+      },
+      "pnl_minus_parallel_eur": -541828.0965140925,
+      "pnl_minus_parallel_significant": true,
+      "pnl_minus_parallel_stderr": 2957.7691479190166,
+      "pnl_minus_parallel_z": -183.18809528975711,
+      "quotes": {
+        "fitted_change_by_bucket": [
+          {
+            "bucket_years": [
+              0.0,
+              1.5
+            ],
+            "max_abs_change_vol_points": 38.146178327462046,
+            "mean_change_vol_points": 26.97778031559275,
+            "n_quotes": 1247
+          },
+          {
+            "bucket_years": [
+              1.5,
+              3.0
+            ],
+            "max_abs_change_vol_points": 16.707552041860353,
+            "mean_change_vol_points": 13.309855985645285,
+            "n_quotes": 336
+          },
+          {
+            "bucket_years": [
+              3.0,
+              6.0
+            ],
+            "max_abs_change_vol_points": 11.851047735869782,
+            "mean_change_vol_points": 11.760871518464212,
+            "n_quotes": 268
+          },
+          {
+            "bucket_years": [
+              6.0,
+              10.0
+            ],
+            "max_abs_change_vol_points": 11.906640598983726,
+            "mean_change_vol_points": 11.748920910404872,
+            "n_quotes": 255
+          }
+        ],
+        "max_abs_fitted_minus_target_vol_points": 1.5129627660625502,
+        "refit_nfev": 2101,
+        "refit_rmse_vol_points": 0.45056897926492373,
+        "target_shift_by_bucket": [
+          {
+            "bucket_years": [
+              0.0,
+              1.5
+            ],
+            "max_abs_change_vol_points": 37.693445714285716,
+            "mean_change_vol_points": 26.988440613042858,
+            "n_quotes": 1247
+          },
+          {
+            "bucket_years": [
+              1.5,
+              3.0
+            ],
+            "max_abs_change_vol_points": 17.722403196347027,
+            "mean_change_vol_points": 13.18914370515329,
+            "n_quotes": 336
+          },
+          {
+            "bucket_years": [
+              3.0,
+              6.0
+            ],
+            "max_abs_change_vol_points": 11.764500000000002,
+            "mean_change_vol_points": 11.7645,
+            "n_quotes": 268
+          },
+          {
+            "bucket_years": [
+              6.0,
+              10.0
+            ],
+            "max_abs_change_vol_points": 11.764500000000002,
+            "mean_change_vol_points": 11.764500000000002,
+            "n_quotes": 255
+          }
+        ]
+      },
+      "reading": "bank P&L unhedged +3,833,377 +/- 3,806 EUR, delta-hedged +1,497,630 +/- 22,188 EUR per EUR 10m, against +4,375,205 and +2,039,458 EUR with the parallel +25 vol points: difference -541,828 +/- 2,958 EUR (paired paths). The 2008 move was largest at the short end (V6I1 +37.7 vol points) and +11.8 vol points at 5y after the flat extrapolation; the vega of the shocked note by expiry is not measured here (vega_by_maturity_bucket is at inception).",
+      "refit": {
+        "message": "`ftol` termination condition is satisfied.",
+        "min_durrleman_g": 0.2636948418288516,
+        "min_dw_dT": 8.023996398524061e-13,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 2101,
+        "passed": true,
+        "rmse_vol_points": 0.45056897926492373
+      },
+      "shift_at_5y_vol_points": 11.764500000000002,
+      "shift_by_tenor": [
+        {
+          "dates_replaced": [
+            "2008-09-12",
+            "2008-11-14",
+            "2008-11-17",
+            "2008-11-18",
+            "2008-11-19",
+            "2008-11-20",
+            "2008-11-21"
+          ],
+          "max_target_business_days_to_expiry": 5,
+          "n_days_pre": 10,
+          "n_days_pre_replaced": 1,
+          "n_days_stress": 28,
+          "n_days_stress_replaced": 6,
+          "pre_mean_vol_points": 26.820340000000005,
+          "replacement_near_expiry": "V2TX",
+          "shift_vol_points": 37.693445714285716,
+          "stress_mean_vol_points": 64.51378571428572,
+          "sub_index": "V6I1",
+          "tenor_years": 0.08333333333333333
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 25.077360000000002,
+          "shift_vol_points": 36.496553333333324,
+          "stress_mean_vol_points": 61.57391333333332,
+          "sub_index": "V6I2",
+          "tenor_years": 0.16666666666666666
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 24.284930000000003,
+          "shift_vol_points": 31.197609999999997,
+          "stress_mean_vol_points": 55.48254,
+          "sub_index": "V6I3",
+          "tenor_years": 0.25
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 24.88118,
+          "shift_vol_points": 29.399946666666658,
+          "stress_mean_vol_points": 54.28112666666666,
+          "sub_index": "V6I4",
+          "tenor_years": 0.5
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 24.90013,
+          "shift_vol_points": 24.314346666666662,
+          "stress_mean_vol_points": 49.21447666666666,
+          "sub_index": "V6I5",
+          "tenor_years": 0.75
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 25.10894,
+          "shift_vol_points": 16.948813333333337,
+          "stress_mean_vol_points": 42.05775333333334,
+          "sub_index": "V6I6",
+          "tenor_years": 1.0
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 25.39469,
+          "shift_vol_points": 20.259166666666662,
+          "stress_mean_vol_points": 45.65385666666666,
+          "sub_index": "V6I7",
+          "tenor_years": 1.5
+        },
+        {
+          "n_days_pre": 10,
+          "n_days_stress": 30,
+          "pre_mean_vol_points": 24.540789999999998,
+          "shift_vol_points": 11.764500000000002,
+          "stress_mean_vol_points": 36.30529,
+          "sub_index": "V6I8",
+          "tenor_years": 2.0
+        }
+      ],
+      "spot_after": 3640.9320000000002,
+      "spot_move": -0.4,
+      "unhedged_eur": 3833377.010534228,
+      "unhedged_stderr": 3805.75376501076,
+      "vstoxx_windows": {
+        "columns": [
+          "V6I1",
+          "V6I2",
+          "V6I3",
+          "V6I4",
+          "V6I5",
+          "V6I6",
+          "V6I7",
+          "V6I8"
+        ],
+        "min_days": 5,
+        "pre": [
+          "2008-09-01",
+          "2008-09-12"
+        ],
+        "stress": [
+          "2008-10-20",
+          "2008-11-28"
+        ]
+      }
+    },
+    "grid": {
+      "delta_hedged_eur_per_10m": [
+        [
+          402503.4117426314,
+          50208.38806891981,
+          -219687.5217590559,
+          -324172.04286391207,
+          102763.06037694337,
+          677081.0820214134
+        ],
+        [
+          705642.0227801626,
+          386594.10917478346,
+          135430.0097251567,
+          0.0,
+          252059.3939774164,
+          736633.2209923259
+        ],
+        [
+          973342.6212408275,
+          683746.4540152939,
+          454981.4991881282,
+          320016.6435208833,
+          483228.3054664437,
+          885470.2984292356
+        ],
+        [
+          1226388.0138604322,
+          966088.2653200172,
+          758536.6121039129,
+          634056.9335253818,
+          755108.1234421465,
+          1090221.1382316903
+        ]
+      ],
+      "delta_hedged_stderr": [
+        [
+          16137.169354449976,
+          10585.249925436547,
+          5139.42636535285,
+          1595.8942699104098,
+          5103.7952515658535,
+          10080.961736240846
+        ],
+        [
+          16219.922174887333,
+          10656.474539654075,
+          5124.208495194371,
+          0.0,
+          4859.194220713251,
+          9985.835872465517
+        ],
+        [
+          16346.044045822371,
+          10810.695843222196,
+          5365.482939970698,
+          1501.3162929731764,
+          4915.89891858603,
+          9996.24382997445
+        ],
+        [
+          16481.809533619868,
+          11000.44392617019,
+          5694.1627564146365,
+          2409.206895138306,
+          5395.445788381096,
+          10221.26617988576
+        ]
+      ],
+      "spot_moves": [
+        -0.3,
+        -0.2,
+        -0.1,
+        0.0,
+        0.1,
+        0.2
+      ],
+      "unhedged_eur_per_10m": [
+        [
+          2154313.478030387,
+          1218081.7655940903,
+          364249.1670035294,
+          -324172.04286391207,
+          -481173.62838564184,
+          -490792.2955037572
+        ],
+        [
+          2457452.0890679187,
+          1554467.486699954,
+          719366.698487742,
+          0.0,
+          -331877.29478516884,
+          -431240.1565328445
+        ],
+        [
+          2725152.687528583,
+          1851619.8315404644,
+          1038918.1879507134,
+          320016.6435208833,
+          -100708.38329614155,
+          -282403.0790959349
+        ],
+        [
+          2978198.080148188,
+          2133961.642845188,
+          1342473.3008664981,
+          634056.9335253818,
+          171171.43467956127,
+          -77652.23929348013
+        ]
+      ],
+      "unhedged_stderr": [
+        [
+          4583.021729625495,
+          4197.11991804303,
+          2740.0710483832845,
+          1595.8942699104098,
+          2874.9130833359195,
+          3012.399186333972
+        ],
+        [
+          4503.628733197709,
+          4294.354432449377,
+          3061.722746666041,
+          0.0,
+          2246.3719776681896,
+          2789.2571380355503
+        ],
+        [
+          4513.409676684662,
+          4473.984508813976,
+          3519.8220462202107,
+          1501.3162929731764,
+          1593.2904204327103,
+          2271.7021549999376
+        ],
+        [
+          4503.112500180741,
+          4636.887355508781,
+          3956.35641256478,
+          2409.206895138306,
+          1610.1127305032396,
+          1867.9868285949767
+        ]
+      ],
+      "vol_moves_vol_points": [
+        -5.0,
+        0.0,
+        5.0,
+        10.0
+      ]
+    },
+    "not_captured": "An instantaneous jump: no path between inception and the scenario, so no rehedging P&L (the gamma of the book changes sign near the protection barrier as maturity approaches, which is where autocall books lost money in 2008 through dynamic hedging), no funding or counterparty effects, no bid-offer on the hedges, and the vol shift of the grid and of crisis_2008_like is parallel (a crash steepens the skew and inverts the term structure: crisis_2008_term_structure applies the 2008 VSTOXX term-structure change, still the same at every strike). covid_2020_like is also one instantaneous repricing at inception, of one note struck before the shock, under the measured 2020 spot, vol and dividend shocks. It leaves out what the 2020 losses of issuers are commonly attributed to (not measured or sourced here): rehedging through the March gap (the path), the dividend exposure accumulated by a book of seasoned notes rather than one new note, the dividend hedges a desk actually held, funding and basis. Its dividend leg is the note repriced under the dividend cut alone; the decay of that cut after year 1 is an assumption; the dividend futures P&L is first order (spot x the change of the implied yield, as the hedge sizing) on the strip of hedges_per_10m, not on what a desk held, at constant spot (dividend_hedge.with_spot_move adds the move of the futures with the spot); the year-1 cut is applied to a full year of dividends at inception (a 2020 issue struck before the season); the VSTOXX sub-indices sit at their nominal tenors except the 1-month point, which follows the expiry rule (risk.ONE_MONTH_EXPIRY_RULE: V2TX in place of V6I1 within 5 TARGET business days of the first OESX expiry; inputs.vol.short_end_check); the longer sub-indices keep their nominal tenor whatever the days left to their own expiry. The attributions (spot, vol, dividend, cross) split the instantaneous P&L only.",
+    "refits": {
+      "+10vp": {
+        "message": "`ftol` termination condition is satisfied.",
+        "min_durrleman_g": 0.20274001721042703,
+        "min_dw_dT": 0.0421722758082089,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 1090,
+        "passed": true,
+        "rmse_vol_points": 0.20766723584221872
+      },
+      "+25vp": {
+        "message": "`ftol` termination condition is satisfied.",
+        "min_durrleman_g": 0.25604373153827253,
+        "min_dw_dT": 0.11124907286294713,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 2384,
+        "passed": true,
+        "rmse_vol_points": 0.3021687989901108
+      },
+      "+5vp": {
+        "message": "`ftol` termination condition is satisfied.",
+        "min_durrleman_g": 0.1392499038546932,
+        "min_dw_dT": 0.024057214492955618,
+        "n_butterfly_violations": 0,
+        "n_calendar_violations": 0,
+        "nfev": 672,
+        "passed": true,
+        "rmse_vol_points": 0.16844505052240652
+      },
+      "-5vp": {
+        "message": "`gtol` termination condition is satisfied.",
+        "min_durrleman_g": -8.032646047674563e-05,
+        "min_dw_dT": 0.002797345052040847,
+        "n_butterfly_violations": 1,
+        "n_calendar_violations": 0,
+        "nfev": 38,
+        "passed": false,
+        "rmse_vol_points": 0.17263063835881617
+      }
+    },
+    "table": [
+      {
+        "delta_hedged_eur": 402503.4117426314,
+        "delta_hedged_stderr": 16137.169354449976,
+        "futures_pnl_eur": -1751810.0662877557,
+        "futures_pnl_stderr": 15943.806828913088,
+        "note_price": 0.7641510472450468,
+        "note_price_stderr": 0.0005002492596705954,
+        "spot_move": -0.3,
+        "unhedged_eur": 2154313.478030387,
+        "unhedged_stderr": 4583.021729625495,
+        "vol_move_vol_points": -5.0
+      },
+      {
+        "delta_hedged_eur": 50208.38806891981,
+        "delta_hedged_stderr": 10585.249925436547,
+        "futures_pnl_eur": -1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 0.8577742184886764,
+        "note_price_stderr": 0.0005200257450542423,
+        "spot_move": -0.2,
+        "unhedged_eur": 1218081.7655940903,
+        "unhedged_stderr": 4197.11991804303,
+        "vol_move_vol_points": -5.0
+      },
+      {
+        "delta_hedged_eur": -219687.5217590559,
+        "delta_hedged_stderr": 5139.42636535285,
+        "futures_pnl_eur": -583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 0.9431574783477326,
+        "note_price_stderr": 0.00044096777213357394,
+        "spot_move": -0.1,
+        "unhedged_eur": 364249.1670035294,
+        "unhedged_stderr": 2740.0710483832845,
+        "vol_move_vol_points": -5.0
+      },
+      {
+        "delta_hedged_eur": -324172.04286391207,
+        "delta_hedged_stderr": 1595.8942699104098,
+        "futures_pnl_eur": 0.0,
+        "futures_pnl_stderr": 0.0,
+        "note_price": 1.0119995993344766,
+        "note_price_stderr": 0.00027380438024153503,
+        "spot_move": 0.0,
+        "unhedged_eur": -324172.04286391207,
+        "unhedged_stderr": 1595.8942699104098,
+        "vol_move_vol_points": -5.0
+      },
+      {
+        "delta_hedged_eur": 102763.06037694337,
+        "delta_hedged_stderr": 5103.7952515658535,
+        "futures_pnl_eur": 583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 1.0276997578866498,
+        "note_price_stderr": 0.00017978835483751412,
+        "spot_move": 0.1,
+        "unhedged_eur": -481173.62838564184,
+        "unhedged_stderr": 2874.9130833359195,
+        "vol_move_vol_points": -5.0
+      },
+      {
+        "delta_hedged_eur": 677081.0820214134,
+        "delta_hedged_stderr": 10080.961736240846,
+        "futures_pnl_eur": 1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 1.0286616245984612,
+        "note_price_stderr": 0.00016351685456548752,
+        "spot_move": 0.2,
+        "unhedged_eur": -490792.2955037572,
+        "unhedged_stderr": 3012.399186333972,
+        "vol_move_vol_points": -5.0
+      },
+      {
+        "delta_hedged_eur": 705642.0227801626,
+        "delta_hedged_stderr": 16219.922174887333,
+        "futures_pnl_eur": -1751810.0662877557,
+        "futures_pnl_stderr": 15943.806828913088,
+        "note_price": 0.7338371861412937,
+        "note_price_stderr": 0.0004783375250755304,
+        "spot_move": -0.3,
+        "unhedged_eur": 2457452.0890679187,
+        "unhedged_stderr": 4503.628733197709,
+        "vol_move_vol_points": 0.0
+      },
+      {
+        "delta_hedged_eur": 386594.10917478346,
+        "delta_hedged_stderr": 10656.474539654075,
+        "futures_pnl_eur": -1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 0.82413564637809,
+        "note_price_stderr": 0.0005204516017984939,
+        "spot_move": -0.2,
+        "unhedged_eur": 1554467.486699954,
+        "unhedged_stderr": 4294.354432449377,
+        "vol_move_vol_points": 0.0
+      },
+      {
+        "delta_hedged_eur": 135430.0097251567,
+        "delta_hedged_stderr": 5124.208495194371,
+        "futures_pnl_eur": -583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 0.9076457251993113,
+        "note_price_stderr": 0.00047274036967200533,
+        "spot_move": -0.1,
+        "unhedged_eur": 719366.698487742,
+        "unhedged_stderr": 3061.722746666041,
+        "vol_move_vol_points": 0.0
+      },
+      {
+        "delta_hedged_eur": 0.0,
+        "delta_hedged_stderr": 0.0,
+        "futures_pnl_eur": 0.0,
+        "futures_pnl_stderr": 0.0,
+        "note_price": 0.9795823950480854,
+        "note_price_stderr": 0.0003518842941231235,
+        "spot_move": 0.0,
+        "unhedged_eur": 0.0,
+        "unhedged_stderr": 0.0,
+        "vol_move_vol_points": 0.0
+      },
+      {
+        "delta_hedged_eur": 252059.3939774164,
+        "delta_hedged_stderr": 4859.194220713251,
+        "futures_pnl_eur": 583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 1.0127701245266025,
+        "note_price_stderr": 0.00023921980257461792,
+        "spot_move": 0.1,
+        "unhedged_eur": -331877.29478516884,
+        "unhedged_stderr": 2246.3719776681896,
+        "vol_move_vol_points": 0.0
+      },
+      {
+        "delta_hedged_eur": 736633.2209923259,
+        "delta_hedged_stderr": 9985.835872465517,
+        "futures_pnl_eur": 1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 1.0227064107013701,
+        "note_price_stderr": 0.00018415788587920968,
+        "spot_move": 0.2,
+        "unhedged_eur": -431240.1565328445,
+        "unhedged_stderr": 2789.2571380355503,
+        "vol_move_vol_points": 0.0
+      },
+      {
+        "delta_hedged_eur": 973342.6212408275,
+        "delta_hedged_stderr": 16346.044045822371,
+        "futures_pnl_eur": -1751810.0662877557,
+        "futures_pnl_stderr": 15943.806828913088,
+        "note_price": 0.7070671262952272,
+        "note_price_stderr": 0.000462551677209649,
+        "spot_move": -0.3,
+        "unhedged_eur": 2725152.687528583,
+        "unhedged_stderr": 4513.409676684662,
+        "vol_move_vol_points": 5.0
+      },
+      {
+        "delta_hedged_eur": 683746.4540152939,
+        "delta_hedged_stderr": 10810.695843222196,
+        "futures_pnl_eur": -1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 0.7944204118940391,
+        "note_price_stderr": 0.0005229258336539844,
+        "spot_move": -0.2,
+        "unhedged_eur": 1851619.8315404644,
+        "unhedged_stderr": 4473.984508813976,
+        "vol_move_vol_points": 5.0
+      },
+      {
+        "delta_hedged_eur": 454981.4991881282,
+        "delta_hedged_stderr": 5365.482939970698,
+        "futures_pnl_eur": -583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 0.8756905762530142,
+        "note_price_stderr": 0.000499690901226836,
+        "spot_move": -0.1,
+        "unhedged_eur": 1038918.1879507134,
+        "unhedged_stderr": 3519.8220462202107,
+        "vol_move_vol_points": 5.0
+      },
+      {
+        "delta_hedged_eur": 320016.6435208833,
+        "delta_hedged_stderr": 1501.3162929731764,
+        "futures_pnl_eur": 0.0,
+        "futures_pnl_stderr": 0.0,
+        "note_price": 0.9475807306959972,
+        "note_price_stderr": 0.00041234803368949037,
+        "spot_move": 0.0,
+        "unhedged_eur": 320016.6435208833,
+        "unhedged_stderr": 1501.3162929731764,
+        "vol_move_vol_points": 5.0
+      },
+      {
+        "delta_hedged_eur": 483228.3054664437,
+        "delta_hedged_stderr": 4915.89891858603,
+        "futures_pnl_eur": 583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 0.9896532333776998,
+        "note_price_stderr": 0.0003155409180027745,
+        "spot_move": 0.1,
+        "unhedged_eur": -100708.38329614155,
+        "unhedged_stderr": 1593.2904204327103,
+        "vol_move_vol_points": 5.0
+      },
+      {
+        "delta_hedged_eur": 885470.2984292356,
+        "delta_hedged_stderr": 9996.24382997445,
+        "futures_pnl_eur": 1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 1.007822702957679,
+        "note_price_stderr": 0.0002510980129095672,
+        "spot_move": 0.2,
+        "unhedged_eur": -282403.0790959349,
+        "unhedged_stderr": 2271.7021549999376,
+        "vol_move_vol_points": 5.0
+      },
+      {
+        "delta_hedged_eur": 1226388.0138604322,
+        "delta_hedged_stderr": 16481.809533619868,
+        "futures_pnl_eur": -1751810.0662877557,
+        "futures_pnl_stderr": 15943.806828913088,
+        "note_price": 0.6817625870332668,
+        "note_price_stderr": 0.0004427608714804897,
+        "spot_move": -0.3,
+        "unhedged_eur": 2978198.080148188,
+        "unhedged_stderr": 4503.112500180741,
+        "vol_move_vol_points": 10.0
+      },
+      {
+        "delta_hedged_eur": 966088.2653200172,
+        "delta_hedged_stderr": 11000.44392617019,
+        "futures_pnl_eur": -1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 0.7661862307635665,
+        "note_price_stderr": 0.0005207276412416849,
+        "spot_move": -0.2,
+        "unhedged_eur": 2133961.642845188,
+        "unhedged_stderr": 4636.887355508781,
+        "vol_move_vol_points": 10.0
+      },
+      {
+        "delta_hedged_eur": 758536.6121039129,
+        "delta_hedged_stderr": 5694.1627564146365,
+        "futures_pnl_eur": -583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 0.8453350649614357,
+        "note_price_stderr": 0.0005189002919415059,
+        "spot_move": -0.1,
+        "unhedged_eur": 1342473.3008664981,
+        "unhedged_stderr": 3956.35641256478,
+        "vol_move_vol_points": 10.0
+      },
+      {
+        "delta_hedged_eur": 634056.9335253818,
+        "delta_hedged_stderr": 2409.206895138306,
+        "futures_pnl_eur": 0.0,
+        "futures_pnl_stderr": 0.0,
+        "note_price": 0.9161767016955474,
+        "note_price_stderr": 0.0004586806592184044,
+        "spot_move": 0.0,
+        "unhedged_eur": 634056.9335253818,
+        "unhedged_stderr": 2409.206895138306,
+        "vol_move_vol_points": 10.0
+      },
+      {
+        "delta_hedged_eur": 755108.1234421465,
+        "delta_hedged_stderr": 5395.445788381096,
+        "futures_pnl_eur": 583936.6887625853,
+        "futures_pnl_stderr": 5314.602276304363,
+        "note_price": 0.9624652515801294,
+        "note_price_stderr": 0.00038097162378569326,
+        "spot_move": 0.1,
+        "unhedged_eur": 171171.43467956127,
+        "unhedged_stderr": 1610.1127305032396,
+        "vol_move_vol_points": 10.0
+      },
+      {
+        "delta_hedged_eur": 1090221.1382316903,
+        "delta_hedged_stderr": 10221.26617988576,
+        "futures_pnl_eur": 1167873.3775251706,
+        "futures_pnl_stderr": 10629.204552608726,
+        "note_price": 0.9873476189774336,
+        "note_price_stderr": 0.0003188538491210613,
+        "spot_move": 0.2,
+        "unhedged_eur": -77652.23929348013,
+        "unhedged_stderr": 1867.9868285949767,
+        "vol_move_vol_points": 10.0
+      }
+    ]
+  },
+  "sign_convention": "bank exposure = -(note sensitivity) x EUR 10m; positive = the bank gains when the risk factor rises",
+  "spec": {
+    "autocall_trigger": 1.0,
+    "coupon_barrier": 0.8,
+    "coupon_rate": 0.067,
+    "first_call_obs": 1,
+    "maturity_years": 5,
+    "memory": true,
+    "obs_per_year": 1,
+    "protection_barrier": 0.6
+  },
+  "timings_seconds": {
+    "greeks (pricer)": 15.83217045798665,
+    "refit 2008 term structure": 57.24037045898149,
+    "refit covid term structure": 73.80589299998246,
+    "refit div_shift sticky strike": 4.181137458013836,
+    "refit rate_shift sticky strike": 4.208542125998065,
+    "refit vol +1 vp": 7.28888933302369,
+    "refit vol +10 vp": 29.346660499984864,
+    "refit vol +25 vp": 65.36392279202119,
+    "refit vol +5 vp": 18.23559179197764,
+    "refit vol -1 vp": 0.2311924999812618,
+    "refit vol -5 vp": 1.125679916003719,
+    "refit vol bucket": 12.722156958188862,
+    "simulate": 100.09478570433566,
+    "total": 398.96451804199023,
+    "worst-of (BS basket)": 3.1825312079745345
+  },
+  "vega_by_maturity_bucket": {
+    "buckets": [
+      {
+        "bucket_years": [
+          0.0,
+          1.5
+        ],
+        "central": {
+          "bank_eur_per_10m": 18858.75226384662,
+          "bank_stderr_eur_per_10m": 677.2814050664851,
+          "note_per_unit_notional": -0.001885875226384662,
+          "note_stderr": 6.772814050664851e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, central difference (+1 / -1), surface refitted",
+          "z": 27.844780799784925
+        },
+        "forward_plus_1": {
+          "bank_eur_per_10m": 18442.936970286886,
+          "bank_stderr_eur_per_10m": 973.7155462125081,
+          "note_per_unit_notional": -0.0018442936970286888,
+          "note_stderr": 9.737155462125081e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, one-sided (+1 minus base)",
+          "z": 18.940785162591844
+        },
+        "leakage_minus_1": {
+          "bucket_years": [
+            0.0,
+            1.5
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 1.1040074312883537,
+              "mean_change_vol_points": -0.9988657310058787,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 0.16258671591097285,
+              "mean_change_vol_points": -0.0020642961826438217,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 0.10247576254935886,
+              "mean_change_vol_points": -0.0006327786363919048,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 0.04178294823748707,
+              "mean_change_vol_points": 1.3117782912849327e-05,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.16258671591097285,
+          "mean_change_inside_vol_points": -0.9988657310058787,
+          "mean_change_outside_vol_points": -0.0010009815567853062,
+          "n_quotes_inside": 1247,
+          "n_quotes_outside": 859,
+          "refit_nfev": 6,
+          "refit_rmse_vol_points": 0.1446267401815516,
+          "shift_vol_points": -1.0
+        },
+        "leakage_plus_1": {
+          "bucket_years": [
+            0.0,
+            1.5
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 1.0790336910356302,
+              "mean_change_vol_points": 0.9986021659190675,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 0.18373331239235624,
+              "mean_change_vol_points": 0.002635796930790709,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 0.14364883041593224,
+              "mean_change_vol_points": 0.00111650137724275,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 0.029085621254357208,
+              "mean_change_vol_points": -0.0015712674817578475,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.18373331239235624,
+          "mean_change_inside_vol_points": 0.9986021659190675,
+          "mean_change_outside_vol_points": 0.0009128951455162794,
+          "n_quotes_inside": 1247,
+          "n_quotes_outside": 859,
+          "refit_nfev": 167,
+          "refit_rmse_vol_points": 0.1462994033784406,
+          "shift_vol_points": 1.0
+        },
+        "refit_minus_1": {
+          "min_durrleman_g": 0.03325196635759828,
+          "min_dw_dT": 0.008115822990884024,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        },
+        "refit_plus_1": {
+          "min_durrleman_g": 0.05665053552651053,
+          "min_dw_dT": 0.004115976520985588,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        }
+      },
+      {
+        "bucket_years": [
+          1.5,
+          3.0
+        ],
+        "central": {
+          "bank_eur_per_10m": 17293.46076394861,
+          "bank_stderr_eur_per_10m": 968.2942919173363,
+          "note_per_unit_notional": -0.001729346076394861,
+          "note_stderr": 9.682942919173363e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, central difference (+1 / -1), surface refitted",
+          "z": 17.859715696253385
+        },
+        "forward_plus_1": {
+          "bank_eur_per_10m": 17985.255369308918,
+          "bank_stderr_eur_per_10m": 1273.40440938639,
+          "note_per_unit_notional": -0.0017985255369308917,
+          "note_stderr": 0.000127340440938639,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, one-sided (+1 minus base)",
+          "z": 14.12375772907477
+        },
+        "leakage_minus_1": {
+          "bucket_years": [
+            1.5,
+            3.0
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 0.07983357674828384,
+              "mean_change_vol_points": -0.0008754846349892553,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 1.1261202834280892,
+              "mean_change_vol_points": -0.9958805686308774,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 0.08182421524671468,
+              "mean_change_vol_points": -0.0006196446955886978,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 0.02946142354164072,
+              "mean_change_vol_points": -0.0005842006343306075,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.08182421524671468,
+          "mean_change_inside_vol_points": -0.9958805686308774,
+          "mean_change_outside_vol_points": -0.0007947826440698741,
+          "n_quotes_inside": 336,
+          "n_quotes_outside": 1770,
+          "refit_nfev": 33,
+          "refit_rmse_vol_points": 0.14997032697154805,
+          "shift_vol_points": -1.0
+        },
+        "leakage_plus_1": {
+          "bucket_years": [
+            1.5,
+            3.0
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 0.0893017039715116,
+              "mean_change_vol_points": 0.0005509971833437296,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 1.0958931266863148,
+              "mean_change_vol_points": 0.9881618724591393,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 0.17949452437763525,
+              "mean_change_vol_points": 0.046328323199224974,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 0.0548144818134505,
+              "mean_change_vol_points": 3.207188763163766e-05,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.17949452437763525,
+          "mean_change_inside_vol_points": 0.9881618724591393,
+          "mean_change_outside_vol_points": 0.00740749290190282,
+          "n_quotes_inside": 336,
+          "n_quotes_outside": 1770,
+          "refit_nfev": 41,
+          "refit_rmse_vol_points": 0.1436037365126295,
+          "shift_vol_points": 1.0
+        },
+        "refit_minus_1": {
+          "min_durrleman_g": 0.042344374501250476,
+          "min_dw_dT": 0.0030649336558768673,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        },
+        "refit_plus_1": {
+          "min_durrleman_g": 0.04403592261612116,
+          "min_dw_dT": 1.673888759476528e-11,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        }
+      },
+      {
+        "bucket_years": [
+          3.0,
+          6.0
+        ],
+        "central": {
+          "bank_eur_per_10m": 30389.728537591753,
+          "bank_stderr_eur_per_10m": 793.5625090549237,
+          "note_per_unit_notional": -0.0030389728537591754,
+          "note_stderr": 7.935625090549236e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, central difference (+1 / -1), surface refitted",
+          "z": 38.29531787456006
+        },
+        "forward_plus_1": {
+          "bank_eur_per_10m": 30846.027137654597,
+          "bank_stderr_eur_per_10m": 775.982621939268,
+          "note_per_unit_notional": -0.0030846027137654596,
+          "note_stderr": 7.75982621939268e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, one-sided (+1 minus base)",
+          "z": 39.75092516964735
+        },
+        "leakage_minus_1": {
+          "bucket_years": [
+            3.0,
+            6.0
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 0.03497788970696358,
+              "mean_change_vol_points": -0.0002892618773153445,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 0.14667024671951578,
+              "mean_change_vol_points": -0.0113250352704097,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 1.1083789928102883,
+              "mean_change_vol_points": -0.9405142872591455,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 0.03615505877685443,
+              "mean_change_vol_points": -0.0008511372912257872,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.14667024671951578,
+          "mean_change_inside_vol_points": -0.9405142872591455,
+          "mean_change_outside_vol_points": -0.00238463624653562,
+          "n_quotes_inside": 268,
+          "n_quotes_outside": 1838,
+          "refit_nfev": 24,
+          "refit_rmse_vol_points": 0.15047526663167266,
+          "shift_vol_points": -1.0
+        },
+        "leakage_plus_1": {
+          "bucket_years": [
+            3.0,
+            6.0
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 0.04582653119279412,
+              "mean_change_vol_points": 0.00010643433623987572,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 0.04943682903730262,
+              "mean_change_vol_points": 0.000468020118381494,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 1.1016093737099053,
+              "mean_change_vol_points": 0.9975649331147384,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 0.028814000408278195,
+              "mean_change_vol_points": 0.00017482413362719906,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.04943682903730262,
+          "mean_change_inside_vol_points": 0.9975649331147384,
+          "mean_change_outside_vol_points": 0.00018202313990328767,
+          "n_quotes_inside": 268,
+          "n_quotes_outside": 1838,
+          "refit_nfev": 49,
+          "refit_rmse_vol_points": 0.14325905451838336,
+          "shift_vol_points": 1.0
+        },
+        "refit_minus_1": {
+          "min_durrleman_g": 0.04411264911789935,
+          "min_dw_dT": 6.0535250332632e-13,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        },
+        "refit_plus_1": {
+          "min_durrleman_g": 0.04260373867805323,
+          "min_dw_dT": 0.005446857102658697,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        }
+      },
+      {
+        "bucket_years": [
+          6.0,
+          10.0
+        ],
+        "central": {
+          "bank_eur_per_10m": -2790.079043097059,
+          "bank_stderr_eur_per_10m": 175.96858712293152,
+          "note_per_unit_notional": 0.0002790079043097059,
+          "note_stderr": 1.7596858712293152e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, central difference (+1 / -1), surface refitted",
+          "z": -15.855551770429981
+        },
+        "forward_plus_1": {
+          "bank_eur_per_10m": -2560.764938185828,
+          "bank_stderr_eur_per_10m": 216.30209732098766,
+          "note_per_unit_notional": 0.0002560764938185828,
+          "note_stderr": 2.1630209732098765e-05,
+          "significant": true,
+          "unit": "per +1 vol point on the quotes of the bucket, one-sided (+1 minus base)",
+          "z": -11.838835452370617
+        },
+        "leakage_minus_1": {
+          "bucket_years": [
+            6.0,
+            10.0
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 0.027923600936444193,
+              "mean_change_vol_points": 7.129046539227117e-05,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 0.016656021368238738,
+              "mean_change_vol_points": -0.00019279505777187515,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 0.025287644682314703,
+              "mean_change_vol_points": -0.0001341627522108859,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 1.036376747857834,
+              "mean_change_vol_points": -0.9987457923795406,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.027923600936444193,
+          "mean_change_inside_vol_points": -0.9987457923795406,
+          "mean_change_outside_vol_points": -6.394136499030427e-06,
+          "n_quotes_inside": 255,
+          "n_quotes_outside": 1851,
+          "refit_nfev": 6,
+          "refit_rmse_vol_points": 0.13993451611082472,
+          "shift_vol_points": -1.0
+        },
+        "leakage_plus_1": {
+          "bucket_years": [
+            6.0,
+            10.0
+          ],
+          "change_by_bucket": [
+            {
+              "bucket_years": [
+                0.0,
+                1.5
+              ],
+              "max_abs_change_vol_points": 0.06808905296636636,
+              "mean_change_vol_points": -0.0005123518053631957,
+              "n_quotes": 1247
+            },
+            {
+              "bucket_years": [
+                1.5,
+                3.0
+              ],
+              "max_abs_change_vol_points": 0.050311692792448515,
+              "mean_change_vol_points": 0.0004347691086542191,
+              "n_quotes": 336
+            },
+            {
+              "bucket_years": [
+                3.0,
+                6.0
+              ],
+              "max_abs_change_vol_points": 0.06873795700065577,
+              "mean_change_vol_points": 0.0006161867936148085,
+              "n_quotes": 268
+            },
+            {
+              "bucket_years": [
+                6.0,
+                10.0
+              ],
+              "max_abs_change_vol_points": 1.0381969551550074,
+              "mean_change_vol_points": 0.9966280934901987,
+              "n_quotes": 255
+            }
+          ],
+          "max_abs_change_outside_vol_points": 0.06873795700065577,
+          "mean_change_inside_vol_points": 0.9966280934901987,
+          "mean_change_outside_vol_points": -0.00017702983257229538,
+          "n_quotes_inside": 255,
+          "n_quotes_outside": 1851,
+          "refit_nfev": 149,
+          "refit_rmse_vol_points": 0.14852811278558703,
+          "shift_vol_points": 1.0
+        },
+        "refit_minus_1": {
+          "min_durrleman_g": 0.042781092423488556,
+          "min_dw_dT": 0.004042856732169327,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        },
+        "refit_plus_1": {
+          "min_durrleman_g": 0.047018046300643365,
+          "min_dw_dT": 0.010154845259048346,
+          "n_butterfly_violations": 0,
+          "n_calendar_violations": 0,
+          "passed": true
+        }
+      }
+    ],
+    "leakage_matrix_vol_points": {
+      "buckets_years": [
+        [
+          0.0,
+          1.5
+        ],
+        [
+          1.5,
+          3.0
+        ],
+        [
+          3.0,
+          6.0
+        ],
+        [
+          6.0,
+          10.0
+        ]
+      ],
+      "columns": "mean change of the refitted vol at the quotes of each bucket, in vol points (diagonal = how much of the bump the fit takes)",
+      "rows": "bumped bucket (+1 vol point on its quotes)",
+      "values": [
+        [
+          0.9986021659190675,
+          0.002635796930790709,
+          0.00111650137724275,
+          -0.0015712674817578475
+        ],
+        [
+          0.0005509971833437296,
+          0.9881618724591393,
+          0.046328323199224974,
+          3.207188763163766e-05
+        ],
+        [
+          0.00010643433623987572,
+          0.000468020118381494,
+          0.9975649331147384,
+          0.00017482413362719906
+        ],
+        [
+          -0.0005123518053631957,
+          0.0004347691086542191,
+          0.0006161867936148085,
+          0.9966280934901987
+        ]
+      ]
+    },
+    "note": "Indicative: the svi_theta surface is parametric in theta(T) and shape parameters shared across maturities, so a bump of one bucket's quotes moves the fitted surface outside the bucket (leakage reported as the mean and largest change at the quotes outside the bucket and per bucket, in vol points) and the bucket vegas need not add up to the parallel vega exactly.",
+    "parallel": {
+      "bank_eur_per_10m": 64466.4807684024,
+      "bank_stderr_eur_per_10m": 432.5990618458865,
+      "note_per_unit_notional": -0.00644664807684024,
+      "note_stderr": 4.325990618458865e-05,
+      "significant": true,
+      "unit": "per +1 vol point parallel shift of the quoted implied vols, surface refitted",
+      "z": 149.0213143166006
+    },
+    "resolution": "the [6, 10) bucket lies entirely beyond the note's last observation (5y), so its -2,790 +/- 176 EUR is pure leakage of the parametric refit into the local vol before maturity (the local vol depends on the time derivative of the surface, which the shared shape parameters move even where the quotes barely change); it measures the resolution of this bucket decomposition",
+    "sum_minus_parallel": {
+      "bank_eur_per_10m": -714.618246112476,
+      "note_per_unit_notional": 7.14618246112476e-05,
+      "note_stderr": 6.055227782401635e-05,
+      "unit": "sum of the bucket central differences minus the parallel central difference, path-wise on the shared paths",
+      "within_2se": true,
+      "z": 1.1801674054102105
+    },
+    "sum_of_buckets_central": {
+      "bank_eur_per_10m": 63751.862522289935,
+      "bank_stderr_eur_per_10m": 592.2902095279613,
+      "note_per_unit_notional": -0.0063751862522289935,
+      "note_stderr": 5.922902095279614e-05,
+      "significant": true,
+      "unit": "sum of the four bucket vegas (central), path-wise",
+      "z": 107.63619167890413
+    }
+  },
+  "worst_of": {
+    "bank_long_each_stock_vega_confirmed": true,
+    "bank_short_correlation_confirmed": true,
+    "basket": [
+      "TTE.PA",
+      "MC.PA",
+      "SAN.PA"
+    ],
+    "correlation_per_plus_0_05_parallel": {
+      "bank_eur": -118322.40177746315,
+      "bank_stderr": 1237.7465626508026,
+      "note_per_unit_notional": 0.011832240177746315,
+      "note_stderr": 0.00012377465626508025,
+      "shift": 0.05,
+      "significant": true,
+      "z": -95.59501544812181
+    },
+    "coupon": 0.24573843660054528,
+    "coupon_stderr": 0.0004922754375894686,
+    "coupon_vs_sensitivity_json": {
+      "difference": 0.0,
+      "identical_to_1e-12": true,
+      "note": "same inputs, seed and sampler: the worst-of coupon of sensitivity.json must be reproduced exactly",
+      "risk_coupon": 0.24573843660054528,
+      "sensitivity_json_coupon": 0.24573843660054528,
+      "sensitivity_json_coupon_stderr": 0.0004922754375894686,
+      "sensitivity_json_row": "worst_of|window|last_5y"
+    },
+    "dividend_per_10bp_all_stocks": {
+      "bank_eur": 46984.38072409303,
+      "bank_stderr": 584.5756967528453,
+      "note_per_unit_notional": -0.0046984380724093035,
+      "note_stderr": 5.845756967528453e-05,
+      "shift": 0.001,
+      "significant": true,
+      "z": 80.37347598451004
+    },
+    "dividend_per_10bp_by_stock": {
+      "MC.PA": {
+        "bank_eur": 16716.19570568615,
+        "bank_stderr": 334.12444825720684,
+        "note_per_unit_notional": -0.0016716195705686152,
+        "note_stderr": 3.341244482572068e-05,
+        "significant": true,
+        "z": 50.029849036422895
+      },
+      "SAN.PA": {
+        "bank_eur": 15429.737681626784,
+        "bank_stderr": 343.2531205640349,
+        "note_per_unit_notional": -0.0015429737681626784,
+        "note_stderr": 3.4325312056403484e-05,
+        "significant": true,
+        "z": 44.95148552844204
+      },
+      "TTE.PA": {
+        "bank_eur": 14849.949282620832,
+        "bank_stderr": 337.08253640651,
+        "note_per_unit_notional": -0.0014849949282620832,
+        "note_stderr": 3.3708253640651e-05,
+        "significant": true,
+        "z": 44.054341826573605
+      }
+    },
+    "dividend_shift": 0.001,
+    "end_probability": [
+      0.1383,
+      0.0679075,
+      0.0419425,
+      0.02902,
+      0.72283
+    ],
+    "expected_life_years": 4.1301725,
+    "explanation": "The worst-of note pays on the lowest of the three performances. When pairwise correlations rise the three stocks move together, the dispersion between them falls and the worst performer is closer to the average: the autocall and the coupons are reached more often and the knock-in put on the worst-of is worth less, so the note is worth more to the investor (positive correlation sensitivity of the note). The bank is short the note and therefore short correlation: it loses when correlation rises. Measured: -118,322 +/- 1,238 EUR per EUR 10m for +0.05 on every pairwise correlation (sign confirmed beyond two standard errors). Each single-stock vol pushes the same way as the index vol on the index note at inception: a higher vol widens the dispersion, lowers the worst-of and raises the knock-in put the bank is long, so the bank is long each stock's vega (all three confirmed beyond two standard errors). Dividends: every stock carries the index's implied 5y yield (no single-stock data); +10 bp on all three yields moves the bank by +46,984 +/- 585 EUR per EUR 10m (the bank is long dividends: higher dividends lower the forwards). Window: these numbers use the last 5 years of returns (mean pairwise correlation 0.17); full_sample_window repeats them on the returns from 2000-01-04 (mean correlation 0.42): coupon 23.34% +/- 4.6 bp against 24.57% +/- 4.9 bp, correlation exposure -121,998 +/- 1,185 EUR. WARNING: these correlations and vols are realised from daily closes, not market marks. A desk would mark implied single-stock vols (with skew) and an implied correlation above the realised one (correlation risk premium), which makes the worst-of coupon lower and the correlation exposure larger than shown here; the sign and the order of magnitude are the message, not the level.",
+    "full_sample_window": {
+      "correlation_per_plus_0_05_parallel": {
+        "bank_eur": -121998.4848620479,
+        "bank_stderr": 1185.416252100063,
+        "note_per_unit_notional": 0.012199848486204791,
+        "note_stderr": 0.0001185416252100063,
+        "shift": 0.05,
+        "significant": true,
+        "z": -102.91615678958128
+      },
+      "coupon": 0.2334089868385926,
+      "coupon_stderr": 0.00045641279136931216,
+      "coupon_vs_sensitivity_json": {
+        "difference": 0.0,
+        "identical_to_1e-12": true,
+        "note": "same inputs, seed and sampler: the worst-of coupon of sensitivity.json must be reproduced exactly",
+        "risk_coupon": 0.2334089868385926,
+        "sensitivity_json_coupon": 0.2334089868385926,
+        "sensitivity_json_coupon_stderr": 0.00045641279136931216,
+        "sensitivity_json_row": "worst_of|window|full_sample"
+      },
+      "dividend_per_10bp_all_stocks": {
+        "bank_eur": 37783.1040920986,
+        "bank_stderr": 514.5362131440634,
+        "note_per_unit_notional": -0.0037783104092098596,
+        "note_stderr": 5.145362131440633e-05,
+        "shift": 0.001,
+        "significant": true,
+        "z": 73.43137980750798
+      },
+      "dividend_per_10bp_by_stock": {
+        "MC.PA": {
+          "bank_eur": 13015.00680400154,
+          "bank_stderr": 288.981379415201,
+          "note_per_unit_notional": -0.001301500680400154,
+          "note_stderr": 2.88981379415201e-05,
+          "significant": true,
+          "z": 45.037527436333235
+        },
+        "SAN.PA": {
+          "bank_eur": 12827.574486946685,
+          "bank_stderr": 307.5889053139,
+          "note_per_unit_notional": -0.0012827574486946685,
+          "note_stderr": 3.075889053139e-05,
+          "significant": true,
+          "z": 41.703631910442006
+        },
+        "TTE.PA": {
+          "bank_eur": 11883.684655407094,
+          "bank_stderr": 293.1526544504584,
+          "note_per_unit_notional": -0.0011883684655407095,
+          "note_stderr": 2.931526544504584e-05,
+          "significant": true,
+          "z": 40.53753044700944
+        }
+      },
+      "dividend_shift": 0.001,
+      "end_probability": [
+        0.19356,
+        0.0824325,
+        0.0482025,
+        0.0323575,
+        0.6434475
+      ],
+      "expected_life_years": 3.8497,
+      "inputs": {
+        "correlation": [
+          [
+            1.0,
+            0.4766061415618844,
+            0.40367795412835056
+          ],
+          [
+            0.4766061415618844,
+            1.0,
+            0.3761896719207998
+          ],
+          [
+            0.40367795412835056,
+            0.3761896719207998,
+            1.0
+          ]
+        ],
+        "mean_pairwise_correlation": 0.4188245892036782,
+        "n_daily_returns": 6849,
+        "realised_window_returns": [
+          "2000-01-04",
+          "2026-10-23"
+        ],
+        "vols": {
+          "MC.PA": 0.30447977882483773,
+          "SAN.PA": 0.2617510448320464,
+          "TTE.PA": 0.2681595257754063
+        }
+      },
+      "price_at_coupon": 0.98,
+      "price_stderr": 0.0006357197600095303,
+      "vol_per_vol_point_by_stock": {
+        "MC.PA": {
+          "bank_eur": 73362.41211608922,
+          "bank_stderr": 579.493393762591,
+          "note_per_unit_notional": -0.0073362412116089225,
+          "note_stderr": 5.79493393762591e-05,
+          "significant": true,
+          "z": 126.59749516686398
+        },
+        "SAN.PA": {
+          "bank_eur": 71428.15104999514,
+          "bank_stderr": 601.8497272090042,
+          "note_per_unit_notional": -0.007142815104999515,
+          "note_stderr": 6.0184972720900415e-05,
+          "significant": true,
+          "z": 118.68103917107918
+        },
+        "TTE.PA": {
+          "bank_eur": 67118.523063315,
+          "bank_stderr": 582.8923456897708,
+          "note_per_unit_notional": -0.0067118523063315,
+          "note_stderr": 5.828923456897708e-05,
+          "significant": true,
+          "z": 115.14737422720779
+        }
+      },
+      "vol_shift": 0.01,
+      "window": "full_sample"
+    },
+    "inputs": {
+      "annualisation_trading_days": 252,
+      "correlation": [
+        [
+          1.0,
+          0.18414569170422546,
+          0.1411946048211518
+        ],
+        [
+          0.18414569170422546,
+          1.0,
+          0.18362647546147703
+        ],
+        [
+          0.1411946048211518,
+          0.18362647546147703,
+          1.0
+        ]
+      ],
+      "dividend_yield_each_stock_index_implied_5y": 0.02262404325307807,
+      "mean_pairwise_correlation": 0.16965559066228475,
+      "n_daily_returns": 1281,
+      "rate_flat_5y_zero": 0.03364599070697581,
+      "realised_window_returns": [
+        "2021-10-25",
+        "2026-10-23"
+      ],
+      "same_as_sensitivity_json_last_5y": {
+        "identical_to_1e-12": true,
+        "max_abs_corr_diff": 0.0,
+        "max_abs_vol_diff": 0.0,
+        "same_n_returns": true
+      },
+      "vols": {
+        "MC.PA": 0.2962235628618927,
+        "SAN.PA": 0.2406224579591885,
+        "TTE.PA": 0.24417747153344604
+      },
+      "warning": "REALISED, NOT IMPLIED: no single-stock option data in the snapshot; a desk marks implied vols and an implied correlation"
+    },
+    "mc": {
+      "antithetic": true,
+      "model": "flat_bs_basket",
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": "exact sampling at the observation dates"
+    },
+    "model": "multi-asset Black-Scholes, exact log-normal sampling at the observation dates (autocall.mc.simulate_bs_basket), flat rate and flat dividend yields",
+    "price_at_coupon": 0.9799999999999999,
+    "price_stderr": 0.0006922442673026685,
+    "target_price": 0.98,
+    "vol_per_vol_point_by_stock": {
+      "MC.PA": {
+        "bank_eur": 90301.99042018047,
+        "bank_stderr": 645.1819084143893,
+        "note_per_unit_notional": -0.009030199042018048,
+        "note_stderr": 6.451819084143893e-05,
+        "significant": true,
+        "z": 139.9636121882405
+      },
+      "SAN.PA": {
+        "bank_eur": 89462.40561134821,
+        "bank_stderr": 686.1373001099652,
+        "note_per_unit_notional": -0.00894624056113482,
+        "note_stderr": 6.861373001099652e-05,
+        "significant": true,
+        "z": 130.38557384507493
+      },
+      "TTE.PA": {
+        "bank_eur": 90204.926983466,
+        "bank_stderr": 689.6820657094116,
+        "note_per_unit_notional": -0.009020492698346599,
+        "note_stderr": 6.896820657094116e-05,
+        "significant": true,
+        "z": 130.79204385383082
+      }
+    },
+    "vol_shift": 0.01,
+    "window": "last_5y"
+  }
+}

@@ -1,0 +1,114 @@
+<!-- target: docs/fiche_produit.md -->
+# Fiche produit : Phoenix à effet mémoire sur l'indice EURO STOXX 50
+
+> **Avertissement : document illustratif, non contractuel, produit hypothétique.** Rédigé pour un projet personnel : ni offre, ni sollicitation, ni conseil en investissement. L'émetteur est hypothétique : aucun nom d'émetteur, logo, code ISIN ni LEI n'est associé à ce produit, et l'indice n'est cité qu'à titre d'illustration, sans licence de son administrateur. Chaque chiffre est lu dans `results/metrics/*.json`, marché du {{pricing:valuation_date|date:long:fr}} ; les chiffres Monte Carlo sont donnés avec leur erreur-type (ET).
+
+<!-- assert pricing:spec.maturity_years == 5 -->
+<!-- assert pricing:spec.obs_per_year == 1 -->
+<!-- assert pricing:spec.first_call_obs == 1 -->
+<!-- assert pricing:spec.trigger_step_down == 0.0 -->
+<!-- assert pricing:spec.memory == true -->
+<!-- assert pricing:observation_schedule.rows|len == 5 -->
+<!-- assert pricing:observation_schedule.payment_lag_business_days == 0 -->
+<!-- assert pricing:observation_schedule.business_day_convention == "following (the date moves forward to the next TARGET business day, never back, month end not preserved)" -->
+<!-- assert pricing:levels_in_index_points.rounding == "nearest 0.01 index point" -->
+<!-- assert pricing:model == "local_vol" -->
+<!-- assert pricing:target_price == 0.98 -->
+<!-- assert structuring:margin.base_target_price == 0.98 -->
+<!-- assert priips:crm_assumption.rank == "senior" -->
+<!-- assert pricing:coupon_quoted_rule == "coupon_solved rounded down to the nearest 5 bp" -->
+## Caractéristiques
+
+| Élément | Caractéristique |
+|---|---|
+| Émetteur | Émetteur hypothétique, dette senior non garantie (notation non précisée : voir l'indicateur de risque) |
+| Type de produit | Phoenix à effet mémoire (titre de créance autocallable), capital non garanti |
+| Sous-jacent | indice EURO STOXX 50 (SX5E), indice de prix : les dividendes ne sont pas versés à l'investisseur |
+| Devise, règlement | EUR, en numéraire |
+| Prix d'émission | le pair |
+| Date de constatation initiale | {{pricing:observation_schedule.strike_date|date:long:fr}} |
+| Niveau initial | {{pricing:levels_in_index_points.spot.points|num:2:fr}} points, cours de clôture de l'indice à la date de constatation initiale |
+| Durée maximale | {{pricing:spec.maturity_years}} ans : date d'observation finale le {{pricing:observation_schedule.rows[4].observation_date|date:long:fr}} |
+| Coupon conditionnel | {{pricing:coupon_quoted|pct:2:fr}} par an, avec effet mémoire |
+| Barrière de coupon | {{pricing:spec.coupon_barrier|pct:0:fr}} du niveau initial, soit {{pricing:levels_in_index_points.coupon_barrier.points|num:2:fr}} points |
+| Seuil de rappel anticipé automatique | {{pricing:spec.autocall_trigger|pct:0:fr}} du niveau initial, soit {{pricing:levels_in_index_points.trigger.points|num:2:fr}} points, constant, à chaque date d'observation annuelle sauf la dernière |
+| Barrière de protection | {{pricing:spec.protection_barrier|pct:0:fr}} du niveau initial, soit {{pricing:levels_in_index_points.protection_barrier.points|num:2:fr}} points, observée à la seule date d'observation finale (barrière européenne) |
+
+Les niveaux en points sont les pourcentages appliqués au niveau initial, arrondis au centième de point ; le modèle évalue les pourcentages.
+
+## Mécanisme, pour un titre souscrit au pair
+
+- **Rappel anticipé automatique.** À chaque date d'observation annuelle sauf la dernière, si l'indice clôture au niveau du seuil de rappel ou au-dessus, le produit est remboursé par anticipation : le pair, plus le coupon de l'année, plus les coupons non versés auparavant (effet mémoire).
+- **Coupon conditionnel à effet mémoire.** Sinon, si l'indice clôture au niveau de la barrière de coupon ou au-dessus, le coupon de l'année est versé avec les coupons non versés auparavant ; sous la barrière de coupon, aucun coupon n'est versé et le coupon manqué est mis en mémoire.
+- **Date d'observation finale.** Au niveau de la barrière de coupon ou au-dessus : le pair, plus le coupon et les coupons mis en mémoire. Sous la barrière de coupon mais au niveau de la barrière de protection ou au-dessus : le pair, sans coupon. Sous la barrière de protection : le pair multiplié par la performance finale de l'indice (niveau final divisé par le niveau initial) ; la perte en capital est égale à la baisse de l'indice et peut être totale.
+
+Le produit ne verse jamais plus que le pair et ses coupons : son taux de rendement interne (TRI) annuel ne peut dépasser le coupon, quelle que soit la hausse de l'indice.
+
+## Calendrier d'observation
+
+| Observation | Anniversaire de la date de constatation initiale | Date d'observation | Date de paiement | Seuil de rappel (points) | Barrière de coupon (points) | Barrière de protection (points) |
+|---|---|---|---|---|---|---|
+| {{pricing:observation_schedule.rows[0].k}} | {{pricing:observation_schedule.rows[0].anniversary|date:long:fr}} | {{pricing:observation_schedule.rows[0].observation_date|date:long:fr}} | {{pricing:observation_schedule.rows[0].payment_date|date:long:fr}} | {{pricing:observation_schedule.rows[0].autocall_trigger_level_points|num:2:fr}} | {{pricing:observation_schedule.rows[0].coupon_barrier_level_points|num:2:fr}} | sans objet |
+| {{pricing:observation_schedule.rows[1].k}} | {{pricing:observation_schedule.rows[1].anniversary|date:long:fr}} | {{pricing:observation_schedule.rows[1].observation_date|date:long:fr}} | {{pricing:observation_schedule.rows[1].payment_date|date:long:fr}} | {{pricing:observation_schedule.rows[1].autocall_trigger_level_points|num:2:fr}} | {{pricing:observation_schedule.rows[1].coupon_barrier_level_points|num:2:fr}} | sans objet |
+| {{pricing:observation_schedule.rows[2].k}} | {{pricing:observation_schedule.rows[2].anniversary|date:long:fr}} | {{pricing:observation_schedule.rows[2].observation_date|date:long:fr}} | {{pricing:observation_schedule.rows[2].payment_date|date:long:fr}} | {{pricing:observation_schedule.rows[2].autocall_trigger_level_points|num:2:fr}} | {{pricing:observation_schedule.rows[2].coupon_barrier_level_points|num:2:fr}} | sans objet |
+| {{pricing:observation_schedule.rows[3].k}} | {{pricing:observation_schedule.rows[3].anniversary|date:long:fr}} | {{pricing:observation_schedule.rows[3].observation_date|date:long:fr}} | {{pricing:observation_schedule.rows[3].payment_date|date:long:fr}} | {{pricing:observation_schedule.rows[3].autocall_trigger_level_points|num:2:fr}} | {{pricing:observation_schedule.rows[3].coupon_barrier_level_points|num:2:fr}} | sans objet |
+| {{pricing:observation_schedule.rows[4].k}} (finale) | {{pricing:observation_schedule.rows[4].anniversary|date:long:fr}} | {{pricing:observation_schedule.rows[4].observation_date|date:long:fr}} | {{pricing:observation_schedule.rows[4].payment_date|date:long:fr}} | sans objet | {{pricing:observation_schedule.rows[4].coupon_barrier_level_points|num:2:fr}} | {{pricing:observation_schedule.rows[4].protection_barrier_level_points|num:2:fr}} |
+
+Les dates d'observation sont les anniversaires de la date de constatation initiale, reportées au jour ouvré TARGET suivant lorsqu'elles tombent un week-end ou un jour de fermeture TARGET (et non selon le calendrier de cotation de l'indice). Le modèle observe à années entières après la constatation initiale et paie à la date d'observation : un décalage de paiement de {{pricing:observation_schedule.payment_lag_business_days}} jour ouvré est une hypothèse du modèle, alors qu'un titre réel paie quelques jours ouvrés plus tard.
+
+## Scénarios
+
+Coupon de {{client:settings.coupon_rate|pct:2:fr}}. Trajectoires types de l'indice, sans probabilité attachée (`client.json: scenario_table`) ; niveaux en pourcentage du niveau initial. TRI : taux annuel effectif pour un investisseur qui paie le pair à l'origine, hors frais, fiscalité et défaut de l'émetteur. La dernière colonne donne le TRI de l'indice de prix sur la même période et la même trajectoire, sans dividendes.
+
+| Scénario | Fin (année) | Coupons reçus | Remboursement | Total reçu | TRI du produit | TRI de l'indice de prix, même période |
+|---|---|---|---|---|---|---|
+| Rappel à la première observation : indice à {{client:scenario_table[name="called_at_1"].path[0]|pct:0:fr}} | {{client:scenario_table[name="called_at_1"].end_time_years|num:0:fr}} | {{client:scenario_table[name="called_at_1"].coupons_received|pct:2:fr}} | {{client:scenario_table[name="called_at_1"].redemption|pct:0:fr}} | {{client:scenario_table[name="called_at_1"].total_received|pct:2:fr}} | {{client:scenario_table[name="called_at_1"].irr|pct:2:fr}} | {{client:scenario_table[name="called_at_1"].index_price_irr_same_period|pct:2:fr}} |
+| Indice à {{client:scenario_table[name="called_at_2_after_missed_coupons"].path[0]|pct:0:fr}} à la première observation, {{client:scenario_table[name="called_at_2_after_missed_coupons"].path[1]|pct:0:fr}} à la deuxième : rappel, le coupon manqué est versé (effet mémoire) | {{client:scenario_table[name="called_at_2_after_missed_coupons"].end_time_years|num:0:fr}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].coupons_received|pct:2:fr}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].redemption|pct:0:fr}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].total_received|pct:2:fr}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].irr|pct:2:fr}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].index_price_irr_same_period|pct:2:fr}} |
+| Indice à {{client:scenario_table[name="maturity_band_80_100"].path[0]|pct:0:fr}} à chaque observation : jamais rappelé | {{client:scenario_table[name="maturity_band_80_100"].end_time_years|num:0:fr}} | {{client:scenario_table[name="maturity_band_80_100"].coupons_received|pct:2:fr}} | {{client:scenario_table[name="maturity_band_80_100"].redemption|pct:0:fr}} | {{client:scenario_table[name="maturity_band_80_100"].total_received|pct:2:fr}} | {{client:scenario_table[name="maturity_band_80_100"].irr|pct:2:fr}} | {{client:scenario_table[name="maturity_band_80_100"].index_price_irr_same_period|pct:2:fr}} |
+| Indice à {{client:scenario_table[name="maturity_band_60_80"].path[0]|pct:0:fr}} à chaque observation : jamais rappelé | {{client:scenario_table[name="maturity_band_60_80"].end_time_years|num:0:fr}} | {{client:scenario_table[name="maturity_band_60_80"].coupons_received|pct:2:fr}} | {{client:scenario_table[name="maturity_band_60_80"].redemption|pct:0:fr}} | {{client:scenario_table[name="maturity_band_60_80"].total_received|pct:2:fr}} | {{client:scenario_table[name="maturity_band_60_80"].irr|pct:2:fr}} | {{client:scenario_table[name="maturity_band_60_80"].index_price_irr_same_period|pct:2:fr}} |
+| Indice à {{client:scenario_table[name="maturity_below_protection_at_50"].path[0]|pct:0:fr}} à chaque observation : perte en capital | {{client:scenario_table[name="maturity_below_protection_at_50"].end_time_years|num:0:fr}} | {{client:scenario_table[name="maturity_below_protection_at_50"].coupons_received|pct:2:fr}} | {{client:scenario_table[name="maturity_below_protection_at_50"].redemption|pct:0:fr}} | {{client:scenario_table[name="maturity_below_protection_at_50"].total_received|pct:2:fr}} | {{client:scenario_table[name="maturity_below_protection_at_50"].irr|pct:2:fr}} | {{client:scenario_table[name="maturity_below_protection_at_50"].index_price_irr_same_period|pct:2:fr}} |
+| Indice à {{client:scenario_table[name="maturity_below_protection_at_30"].path[0]|pct:0:fr}} à chaque observation : perte en capital | {{client:scenario_table[name="maturity_below_protection_at_30"].end_time_years|num:0:fr}} | {{client:scenario_table[name="maturity_below_protection_at_30"].coupons_received|pct:2:fr}} | {{client:scenario_table[name="maturity_below_protection_at_30"].redemption|pct:0:fr}} | {{client:scenario_table[name="maturity_below_protection_at_30"].total_received|pct:2:fr}} | {{client:scenario_table[name="maturity_below_protection_at_30"].irr|pct:2:fr}} | {{client:scenario_table[name="maturity_below_protection_at_30"].index_price_irr_same_period|pct:2:fr}} |
+
+## Avantages et inconvénients
+
+Avantages (hors défaut ou mise en résolution de l'émetteur) :
+- un coupon conditionnel de {{pricing:coupon_quoted|pct:2:fr}} par an, versé dès que l'indice clôture au niveau de la barrière de coupon ou au-dessus, y compris s'il a baissé jusqu'à cette barrière ;
+- l'effet mémoire : un coupon manqué est rattrapé à la première date d'observation suivante où l'indice repasse au niveau de la barrière de coupon ;
+- le capital est remboursé au pair à l'échéance tant que l'indice ne clôture pas sous la barrière de protection à la date d'observation finale.
+
+Inconvénients :
+- une perte en capital, pouvant être totale, si l'indice clôture sous la barrière de protection à la date d'observation finale, et un risque de perte en capital en cours de vie : une revente avant l'échéance se fait à un prix qui peut être nettement inférieur au pair ;
+- un gain plafonné au coupon, sans les dividendes de l'indice ;
+- une durée de vie incertaine (rappel anticipé automatique) et le risque de crédit de l'émetteur.
+
+## Coûts et valeur du produit
+
+- **Valeur modèle à l'émission.** Au coupon de {{pricing:coupon_quoted|pct:2:fr}}, le produit vaut {{pricing:price_at_quoted|pct:2:fr}} du pair (ET {{pricing:price_at_quoted_stderr|pct:2:fr}}) sous volatilité locale calibrée sur les prix de règlement Eurex ({{pricing:mc.n_paths|int::fr}} trajectoires Monte Carlo), actualisé sur la courbe implicite de la parité call-put, sans spread de crédit de l'émetteur. Le coupon est résolu pour une valeur modèle de {{pricing:target_price|pct:0:fr}}, soit {{pricing:coupon_solved|pct:3:fr}} (ET {{pricing:coupon_solved_stderr|bp:1:fr}} pb), puis arrondi à l'inférieur sur la grille de cotation.
+- **Marge.** Le prix d'émission dépasse la valeur modèle de {{pricing:issuer_margin_at_quoted.value|pct:2:fr}} du pair (même ET) : la marge de l'émetteur, distribution comprise, incluse dans le prix et non prélevée en sus.
+- **Marge par année de durée de vie attendue.** Rapportée à la durée de vie attendue du produit sous le modèle de valorisation (probabilité risque-neutre, pas une prévision), {{structuring:margin.expected_life_years.value|num:2:fr}} ans (ET {{structuring:margin.expected_life_years.stderr|num:3:fr}}), la marge cible de {{structuring:margin.margin_per_year_of_expected_life[target_price=0.98].issuer_margin_to_par|pct:0:fr}} représente {{structuring:margin.margin_per_year_of_expected_life[target_price=0.98].value|pct:2:fr}} par an (ET {{structuring:margin.margin_per_year_of_expected_life[target_price=0.98].stderr|bp:2:fr}} pb) : une lecture linéaire, non actualisée (`structuring.json: margin`).
+
+## Indicateur de risque (estimation de type PRIIPs, pas un DIC)
+
+{% if priips:figures|len == 0 %}
+Non calculé à cette date : {{priips:unavailable_reason|text}} (motif en anglais, tel que l'écrit `scripts/run_priips.py`).
+{% elif priips:sri.value == null %}
+Aucun indicateur synthétique de risque n'est publié à cette date : {{priips:sri.reason|text}} (motif en anglais, tel que l'écrit `scripts/run_priips.py`). Classe de risque de marché {{priips:sri.mrm_class}} (volatilité équivalente à la VaR, VEV, {{priips:market_risk.vev|pct:2:fr}}, ET {{priips:market_risk.vev_se|pct:2:fr}}).
+{% else %}
+<!-- assert priips:rhp.years == 5.0 -->
+- **Indicateur synthétique de risque (SRI) estimé : {{priips:sri.value}}** sur une échelle de 1 à 7 ; estimation de type PRIIPs, pas un DIC réglementaire : ni initiateur, ni évaluation d'agence de notation, un seul calcul à une seule date. Classe de risque de marché {{priips:sri.mrm_class}} : volatilité équivalente à la VaR (VEV) {{priips:market_risk.vev|pct:2:fr}} (ET {{priips:market_risk.vev_se|pct:2:fr}}), à {{priips:market_risk.near_boundary.z_to_nearest_boundary|num:0:fr}} erreurs-types de la borne de classe la plus proche ({{priips:market_risk.near_boundary.nearest_boundary|pct:0:fr}}). Classe de risque de crédit {{priips:sri.crm}}, sous l'hypothèse d'un émetteur d'échelon de qualité de crédit {{priips:crm_assumption.credit_quality_step}}, dette senior non garantie.
+- **Le SRI dépend de la notation de l'émetteur.** SRI pour chaque échelon de qualité de crédit possible (échelon : SRI) : {% for q in priips:sri.by_credit_quality_step sep " ; " %}{{q:key}} : {{q:value}}{% endfor %}.
+- **Coûts.** Coûts d'entrée estimés à {{priips:costs.entry_cost.value|pct:2:fr}} (ET {{priips:costs.entry_cost.stderr|pct:2:fr}}), hors spread de crédit de l'émetteur (borne basse) ; réduction de rendement de {{priips:costs.riy_at_rhp.value|pct:2:fr}} par an sur une période de détention recommandée supposée égale à l'échéance, {{priips:rhp.years|num:0:fr}} ans, au titre du seul coût d'entrée (ni coût de sortie, ni coût récurrent). Elle étale le coût d'entrée sur toute cette période, jamais plus courte que la durée de vie attendue : c'est pourquoi elle diffère de la marge par année de durée de vie attendue donnée plus haut.
+{% endif %}
+
+Méthode : catégorie 3 de l'annexe II du règlement délégué (UE) 2017/653, lue dans la copie du FCA Handbook du texte britannique repris en droit interne ; le texte de l'UE modifié par le règlement délégué (UE) 2021/2268 n'a pas pu être consulté, et les différences avec ce texte ne sont pas vérifiées. Aucun scénario de performance au sens d'un DIC n'est publié (`priips.json: scenarios`). La classe peut changer d'une date à l'autre avec la fenêtre de rendements des cinq dernières années.
+
+## Principaux risques
+
+- **Perte en capital.** Sous la barrière de protection ({{pricing:spec.protection_barrier|pct:0:fr}} du niveau initial, {{pricing:levels_in_index_points.protection_barrier.points|num:2:fr}} points) à la date d'observation finale, l'investisseur subit toute la baisse de l'indice, jusqu'à la totalité du montant investi. Sous le modèle de valorisation, en probabilité risque-neutre et non en prévision, la probabilité d'une perte en capital est de {{pricing:decomposition.maturity.p_capital_loss.value|pct:2:fr}} (ET {{pricing:decomposition.maturity.p_capital_loss.stderr|pct:2:fr}}).
+- **Crédit de l'émetteur et renflouement interne (bail-in).** Le produit est une dette senior non garantie de l'émetteur : en cas de défaut ou de mise en résolution de l'émetteur, l'investisseur peut perdre tout ou partie du montant investi, quelle que soit l'évolution de l'indice ; si l'émetteur est un établissement de crédit ou une entreprise d'investissement de l'Union européenne, le cadre européen de redressement et de résolution des banques (BRRD) permet à l'autorité de résolution de déprécier la créance ou de la convertir en actions (bail-in). Le risque de crédit de l'émetteur n'est pas pris en compte dans la valeur modèle ci-dessus.
+- **Liquidité et écart sur le marché secondaire.** Aucun marché secondaire n'est modélisé. Avant l'échéance, le produit ne peut être cédé que si l'émetteur ou un teneur de marché le rachète, à un prix qui dépend de l'indice, de la volatilité, des taux et du crédit de l'émetteur, diminué d'un écart achat-vente non estimé ici ; ce prix peut être nettement inférieur au pair.
+- **Réinvestissement après un rappel anticipé.** Sous le modèle de valorisation (probabilité risque-neutre, pas une prévision), le produit est rappelé à la première observation avec une probabilité de {{pricing:decomposition.end_probability_by_observation[0].probability.value|pct:2:fr}} (ET {{pricing:decomposition.end_probability_by_observation[0].probability.stderr|pct:2:fr}}) ; après un rappel, l'investisseur doit réinvestir, éventuellement à un coupon plus faible.
+- **Absence de dividendes.** Le sous-jacent est un indice de prix : l'investisseur ne perçoit pas les dividendes des actions qui le composent, que perçoit un détenteur direct de ces actions.
+- **Gain plafonné.** Le rendement est plafonné au coupon : quelle que soit l'ampleur de la hausse de l'indice, l'investisseur ne reçoit que le pair plus le coupon et les coupons mis en mémoire, et le produit prend fin par anticipation si la hausse est constatée avant la date d'observation finale.
+
+Sources : `pricing.json` (caractéristiques, niveaux, calendrier, valeur modèle, marge), `client.json` (scénarios), `structuring.json` (marge par année de durée de vie attendue), `priips.json` (indicateur de risque). La version anglaise est `docs/term_sheet.md`.

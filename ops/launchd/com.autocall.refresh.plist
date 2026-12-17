@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Weekly refresh on a Mac (launchd user agent), through the wrapper ops/run_refresh.sh (network wait, retry
+  slots, health check, local notification on failure only). Installation, activation and the meaning of every
+  key: ops/README.md, section 3. NOT INSTALLED as of 2026-10-26: nothing loads this file until its owner runs
+  the commands of that section.
+  Paths are absolute: they name the repository where it is today, under ~/Desktop, a folder macOS protects
+  (TCC): a job started by launchd may be refused access there. ops/README.md, section 3, moves the repository
+  first and rewrites these paths with one sed command.
+  StartCalendarInterval fires Mondays, Tuesdays and Wednesdays at 07:30 local time: Monday is the refresh,
+  Tuesday and Wednesday are retries that do nothing after an ok run of less than 5 days. A slot missed while
+  the Mac slept runs at wake-up, one missed while it was powered off does not run at all.
+  Logs: ~/Library/Logs/autocall/ (outside the protected folder, so a refused start still leaves a trace;
+  the folder must exist before the first run).
+  Priority: ProcessType Standard with Nice 10 (LowPriorityIO kept). ProcessType Background (taskpolicy -b) throttles
+  CPU and I/O hard: the local-volatility Monte Carlo benchmark measured 5.7 to 6.1 s at normal priority against
+  17.7 to 28.5 s under that policy, which would stretch the weekly refresh several times over. Nice 10 still yields to
+  anything running in the foreground. To be confirmed at activation (ops/README.md, section 3).
+  Sleep: the wrapper keeps the Mac from idle sleep while the refresh runs (caffeinate -i); closing the lid still
+  sleeps it, and the run lock (results/.refresh.lock) keeps a suspended run alive for the checks (ops/README.md, section 3).
+  Backup: set AUTOCALL_BACKUP_DIR to an existing folder on another disk or volume, in the EnvironmentVariables dict of
+  the INSTALLED copy (it names a path of this Mac, so it is not set here), then bootout and bootstrap again; without it
+  the backup step prints a warning and exits 1 (ops/README.md, section 9). The optional ping URL is read from the
+  Keychain or ~/.config/autocall/ping_url by the wrapper, never from this file (ops/README.md, section 10).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.autocall.refresh</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/me/Projects/autocall-structuring/ops/run_refresh.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/me/Projects/autocall-structuring</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/me/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>HOME</key>
+    <string>/Users/me</string>
+    <key>UV</key>
+    <string>/Users/me/.local/bin/uv</string>
+    <key>UV_FROZEN</key>
+    <string>1</string>
+    <key>MPLBACKEND</key>
+    <string>Agg</string>
+  </dict>
+
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Weekday</key>
+      <integer>1</integer>
+      <key>Hour</key>
+      <integer>7</integer>
+      <key>Minute</key>
+      <integer>30</integer>
+    </dict>
+    <dict>
+      <key>Weekday</key>
+      <integer>2</integer>
+      <key>Hour</key>
+      <integer>7</integer>
+      <key>Minute</key>
+      <integer>30</integer>
+    </dict>
+    <dict>
+      <key>Weekday</key>
+      <integer>3</integer>
+      <key>Hour</key>
+      <integer>7</integer>
+      <key>Minute</key>
+      <integer>30</integer>
+    </dict>
+  </array>
+
+  <key>StandardOutPath</key>
+  <string>/Users/me/Library/Logs/autocall/refresh.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/me/Library/Logs/autocall/refresh.err.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Standard</string>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>

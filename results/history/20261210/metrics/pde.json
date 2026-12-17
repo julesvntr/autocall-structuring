@@ -1,0 +1,3476 @@
+{
+  "assumptions": [
+    "Same model as the Monte Carlo: Dupire local vol of the fitted surface of 2026-12-10, tabulated (LocalVolTable) exactly as the engine reads it, parity-implied discount and forward curves, issuer funding spread 0.",
+    "The PDE is solved in x = ln(S/F(t)) on [-4.5, 1.5] with frozen boundary rows; the truncation and the grid error are measured (pricing.grid_convergence, pricing.domain_check), not assumed.",
+    "PDE numbers carry no standard error: their error is the grid's; every Monte Carlo number next to them carries its own standard error, and differences use the Monte Carlo standard error only.",
+    "The Monte Carlo headline (pricing.json coupon_solved) stays the published coupon; the PDE cross-checks it.",
+    "Greeks: central finite differences with the bump sizes of autocall.analysis.pricer.DEFAULT_BUMPS; delta and gamma from one solve at spot ratios 1 +/- 0.01 (sticky strike, cubic interpolation in x); vega through MarketSnapshot.bumped (parallel shift of the quoted implied vols, surface refitted); rho and dividend sticky moneyness.",
+    "t_min variants are built in memory from the same surface; the recommendation is a gate for a later decision, the processed market file is not changed.",
+    "Gamma map: memory state 0 (the year-4 coupon paid), value in money of each date (present value divided by the discount factor of that date)."
+  ],
+  "figures": [
+    "results/figures/pde_vs_mc_timestep.png",
+    "results/figures/pde_gamma_map.png"
+  ],
+  "generated_by": "scripts/run_pde.py",
+  "greeks": {
+    "bumps": {
+      "div": 0.001,
+      "rate": 0.001,
+      "spot": 0.01,
+      "vol": 0.01
+    },
+    "coupon_rate": 0.0665,
+    "coupon_source": "results/metrics/pricing.json: coupon_quoted",
+    "delta_vs_mc_1008": {
+      "gamma": {
+        "mc_bank_eur_per_10m": 4397.066874895363,
+        "mc_bank_stderr_eur_per_10m": 600.0656169891824,
+        "pde_bank_eur_per_10m": 5057.359528439775,
+        "z": -1.1003674179124239
+      },
+      "load_average_1_5_15_after": [
+        3.02,
+        3.28,
+        3.44
+      ],
+      "load_average_1_5_15_before": [
+        2.44,
+        3.2,
+        3.42
+      ],
+      "mc": {
+        "antithetic": true,
+        "batch_size": "engine default",
+        "n_paths": 1000000,
+        "seed": 20261023,
+        "steps_per_year": 1008
+      },
+      "mc_bank_eur_per_10m": -56054.07613940544,
+      "mc_bank_stderr_eur_per_10m": 334.09735636472425,
+      "mc_minus_pde_bank_eur_per_10m": -144.5561053256606,
+      "method": "central differences y0 = 1 +/- 0.01 on common random numbers (same seed, n_paths, batch size), standard errors from paired antithetic averages; run once by this script",
+      "pde_bank_eur_per_10m": -55909.52003407978,
+      "price": {
+        "stderr": 0.00022286743528630043,
+        "value": 0.9795648848289771
+      },
+      "runtime_seconds": 25.28554979099863,
+      "within_2se": true,
+      "z": -0.43267659133421266
+    },
+    "exposures": {
+      "delta": {
+        "bank_eur_per_10m": -55909.52003407978,
+        "mc_252": {
+          "bank_eur_per_10m": -57269.72459770264,
+          "bank_stderr_eur_per_10m": 534.4681105173253,
+          "mc_minus_pde_bank_eur_per_10m": -1360.2045636228577,
+          "source": "results/metrics/risk.json: exposures_inception.delta",
+          "z": -2.544968608709472
+        },
+        "note_per_unit_notional": 0.0055909520034079785,
+        "unit": "per +1% of spot, barriers at the original fixing (sticky strike)"
+      },
+      "dividend": {
+        "bank_eur_per_10m": 6343.224741576781,
+        "mc_252": {
+          "bank_eur_per_10m": 6365.922770111783,
+          "bank_stderr_eur_per_10m": 184.47634440312348,
+          "mc_minus_pde_bank_eur_per_10m": 22.698028535002777,
+          "source": "results/metrics/risk.json: exposures_inception.dividend_sticky_moneyness",
+          "z": 0.12304032047275576
+        },
+        "note_per_unit_notional": -0.0006343224741576781,
+        "unit": "per +10 bp of continuous dividend yield, sticky moneyness"
+      },
+      "gamma": {
+        "bank_eur_per_10m": 5057.359528439775,
+        "mc_252": {
+          "bank_eur_per_10m": 5375.025422499225,
+          "bank_stderr_eur_per_10m": 956.4495988114272,
+          "mc_minus_pde_bank_eur_per_10m": 317.6658940594498,
+          "source": "results/metrics/risk.json: exposures_inception.gamma",
+          "z": 0.33213030195653886
+        },
+        "note_per_unit_notional": -0.0005057359528439775,
+        "unit": "per (1% of spot)^2: change of the per-1% delta for a +1% spot move"
+      },
+      "rho": {
+        "bank_eur_per_10m": 12286.69206933708,
+        "mc_252": {
+          "bank_eur_per_10m": 12300.766388893357,
+          "bank_stderr_eur_per_10m": 184.95034623287492,
+          "mc_minus_pde_bank_eur_per_10m": 14.07431955627726,
+          "source": "results/metrics/risk.json: exposures_inception.rho_sticky_moneyness",
+          "z": 0.07609782756803268
+        },
+        "note_per_unit_notional": -0.001228669206933708,
+        "unit": "per +10 bp of continuously compounded zero rate, smile follows the forward (sticky moneyness)"
+      },
+      "vega": {
+        "bank_eur_per_10m": 63303.25619455901,
+        "mc_252": {
+          "bank_eur_per_10m": 63741.47578742472,
+          "bank_stderr_eur_per_10m": 432.650140177988,
+          "mc_minus_pde_bank_eur_per_10m": 438.2195928657093,
+          "source": "results/metrics/risk.json: exposures_inception.vega",
+          "z": 1.012872878500467
+        },
+        "note_per_unit_notional": -0.006330325619455901,
+        "unit": "per +1 vol point parallel shift of the quoted implied vols, surface refitted"
+      }
+    },
+    "gamma_map": {
+      "coupon_rate": 0.0665,
+      "figure": "results/figures/pde_gamma_map.png",
+      "max_abs_bank_gamma": 127441.01129111063,
+      "memory_state": 0,
+      "spot_levels": [
+        0.4,
+        1.2,
+        161
+      ],
+      "table_bank_gamma": {
+        "4": {
+          "0.5": -168.1851612767016,
+          "0.6": 689.9685178252124,
+          "0.7": 1950.1434988966614,
+          "0.8": 2638.7012718043225,
+          "0.9": 2304.550568685837,
+          "1": 1445.840456810732,
+          "1.1": 691.0629375478372
+        },
+        "4.5": {
+          "0.5": -960.8816782746832,
+          "0.6": 994.6060845833493,
+          "0.7": 3591.4351671861855,
+          "0.8": 3369.398331105611,
+          "0.9": 1954.2382783233058,
+          "1": 901.8593430232258,
+          "1.1": 267.57470010130294
+        },
+        "4.9": {
+          "0.5": -4323.189247972259,
+          "0.6": 2910.8062859228844,
+          "0.7": 7944.837158432305,
+          "0.8": 274.99602628600076,
+          "0.9": 2419.2837960645975,
+          "1": 49.56244593623538,
+          "1.1": 0.03961394989815403
+        },
+        "4.99": {
+          "0.5": -1.603397232208259,
+          "0.6": 9462.113670201112,
+          "0.7": 3.396309378178586,
+          "0.8": 339.4750981278172,
+          "0.9": 1.570890268975944,
+          "1": 1.3322676295501878e-08,
+          "1.1": -1.1102230246251565e-08
+        }
+      },
+      "times_years_from_strike": [
+        4.0,
+        4.99,
+        100
+      ],
+      "unit": "bank EUR per (1% of the current spot level)^2 per EUR 10m, value in money of that date (alive note, coupon of year 4 paid: no missed period)"
+    },
+    "hedges_per_10m_pde": {
+      "bank_delta_eur_per_index_point": -913.4109687709082,
+      "fesx_contracts": 91.34109687709082,
+      "instrument": "FESX EURO STOXX 50 index future, EUR 10 per index point, assumed to move one for one with the spot",
+      "mc_252_contracts": 93.56330477196818,
+      "mc_252_contracts_stderr": 0.8731769371427444,
+      "mc_minus_pde_contracts": 2.222207894877357,
+      "mc_source": "results/metrics/risk.json: hedges_per_10m.delta",
+      "z": 2.544968608709459
+    },
+    "mc_comparison_note": "risk.json exposures come from 400,000 paths at 252 Euler steps per year: their difference to the PDE mixes Monte Carlo noise (the z) and the time-step bias of the Euler scheme; delta_vs_mc_1008 repeats the delta with four times finer steps",
+    "notional_eur": 10000000.0,
+    "price": 0.9797356002662299,
+    "profiles": {
+      "bank_delta_eur_per_1pct": [
+        -59112.061068561925,
+        -62515.37903787463,
+        -65503.19274855443,
+        -67996.85775454201,
+        -69881.50350518253,
+        -70971.36929875736,
+        -70887.50507236175,
+        -68323.62349834698,
+        -55909.52003407978,
+        -31631.79366520108,
+        -18279.42599146648,
+        -11937.352006449186,
+        -8266.741837500424,
+        -5929.182294299729,
+        -4365.751264543416,
+        -3284.3603780330354,
+        -2516.239200945902
+      ],
+      "bank_gamma_eur_per_1pct_squared": [
+        160.21865246629295,
+        208.29103917097137,
+        269.1382664543607,
+        348.0554068824304,
+        454.3542768620234,
+        608.1465074803116,
+        874.7828535826674,
+        1651.8327944303746,
+        5057.359528439775,
+        4461.3881670185765,
+        2079.0406870152547,
+        1189.5083939816864,
+        771.9605015243935,
+        530.5722949788816,
+        377.9217688038017,
+        276.56547916254937,
+        206.92899852514657
+      ],
+      "definition": "at spot level y (fraction of the initial fixing, barriers unchanged), delta per +1% of the current level and gamma per (1% of the current level)^2, from the one inception solve (no Monte Carlo noise)",
+      "fesx_contracts_to_hedge": [
+        160.9553105737279,
+        157.12814037686047,
+        152.8779630005621,
+        148.11806809071783,
+        142.70944325968173,
+        136.40953148978815,
+        128.6789891207366,
+        117.49726134866182,
+        91.34109687709082,
+        49.21698193809791,
+        27.148780570763826,
+        16.95862428861569,
+        11.25469130863517,
+        7.7493495063515905,
+        5.486508984693471,
+        3.9746372126001956,
+        2.9363265157121736
+      ],
+      "price": [
+        0.639110578745368,
+        0.6877952721510916,
+        0.7352457833897743,
+        0.7813204691777582,
+        0.8258439209066283,
+        0.8685846424351741,
+        0.9092015302022217,
+        0.9470336212029604,
+        0.9797356002662299,
+        1.0009694793067279,
+        1.0121274449973185,
+        1.0186920343984354,
+        1.0229259610965211,
+        1.0257884102905308,
+        1.0277866230785322,
+        1.0292173837088558,
+        1.0302638825852166
+      ],
+      "spot_levels": [
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        1.0,
+        1.05,
+        1.1,
+        1.15,
+        1.2,
+        1.25,
+        1.3,
+        1.35,
+        1.4
+      ]
+    },
+    "sign_convention": "bank exposure = -(note sensitivity) x EUR 10m; positive = the bank gains when the risk factor rises (risk.json)",
+    "timings_seconds": {
+      "base": 4.579997039400041e-07,
+      "dividend": 0.7237817920031375,
+      "load_average_1_5_15_after": [
+        2.44,
+        3.2,
+        3.42
+      ],
+      "load_average_1_5_15_before": [
+        2.57,
+        3.24,
+        3.43
+      ],
+      "rho": 0.7240859170051408,
+      "total": 6.883551999999327,
+      "vega": 5.435353499997291
+    }
+  },
+  "mc_headline_minus_pde_bp": {
+    "definition": "Monte Carlo headline coupon minus PDE coupon, bp; standard error of the Monte Carlo alone (the PDE has no sampling error)",
+    "mc_coupon_solved": 0.06664640674276556,
+    "mc_coupon_solved_stderr": 7.238127996994891e-05,
+    "mc_settings": {
+      "antithetic": true,
+      "coupon_stderr_bp": 0.7238127996994891,
+      "escalation": [
+        {
+          "coupon_stderr_bp": 0.7238127996994891,
+          "n_paths": 4000000,
+          "runtime_seconds": 8.712758499998017
+        }
+      ],
+      "escalation_rule": "adaptive path count: while the solved coupon's standard error exceeds 1 bp, the base solve is repeated on the same seed with n (se / target)^2 x 1.1 paths rounded up to 1,000,000 (at least 1,000,000 more), up to 16,000,000 paths; only the last attempt is used and every other block of this file runs on its path count; at the cap the file is published with its standard error and stderr_target_met false instead of failing (the attempts are listed in escalation)",
+      "max_paths": 16000000,
+      "n_paths": 4000000,
+      "n_paths_requested": 4000000,
+      "paths_escalated": false,
+      "runtime_note": "wall time of the 4,000,000-path local-vol simulation at 252 steps per year plus the pricer call, on a machine shared with other processes: indicative",
+      "runtime_seconds": 8.712758499998017,
+      "seed": 20261023,
+      "stderr_target_bp": 1.0,
+      "stderr_target_met": true,
+      "steps_per_year": 252
+    },
+    "pde_coupon": 0.06667196658149682,
+    "source": "results/metrics/pricing.json: coupon_solved, coupon_solved_stderr",
+    "stderr": 0.7238127996994891,
+    "value": -0.25559838731259443,
+    "within_2se": true,
+    "z": -0.353127752671289
+  },
+  "pricing": {
+    "coupon": 0.06667196658149682,
+    "coupon_definition": "annual coupon rate that makes the PDE value 0.98 (affine in the coupon: (target - A) / K)",
+    "coupon_quoted": 0.0665,
+    "domain_check": {
+      "reading": "same space step h, lower edge moved: the wing local vol is high far below the money (wing_local_vol: at or near the cap in the first year), so a domain cut closer to the money freezes the value where it still moves; change_bp of each row against the reference edge",
+      "rows": [
+        {
+          "change_bp": 0.5249084203282073,
+          "coupon": 0.06672445742352964,
+          "h": 0.002001000500250125,
+          "nx": 2000,
+          "x_hi": 1.5,
+          "x_lo": -2.5
+        },
+        {
+          "change_bp": 0.12514549484532456,
+          "coupon": 0.06668448113098135,
+          "h": 0.0020008892841262785,
+          "nx": 2250,
+          "x_hi": 1.5,
+          "x_lo": -3.0
+        },
+        {
+          "change_bp": 0.0,
+          "coupon": 0.06667196658149682,
+          "h": 0.0020006668889629878,
+          "nx": 3000,
+          "x_hi": 1.5,
+          "x_lo": -4.5
+        },
+        {
+          "change_bp": -0.0015131918845723291,
+          "coupon": 0.06667181526230836,
+          "h": 0.0020005334755934918,
+          "nx": 3750,
+          "x_hi": 1.5,
+          "x_lo": -6.0
+        },
+        {
+          "change_bp": -0.0004953411902874905,
+          "coupon": 0.0666719170473778,
+          "h": 0.002000571591883395,
+          "nx": 3500,
+          "x_hi": 2.5,
+          "x_lo": -4.5
+        }
+      ],
+      "wing_local_vol": {
+        "cap": 1.5,
+        "local_vol": [
+          [
+            1.5,
+            1.5,
+            1.5,
+            1.5
+          ],
+          [
+            1.5,
+            1.5,
+            1.5,
+            1.3812144004629052
+          ],
+          [
+            1.4512098137917449,
+            1.4512098137917449,
+            1.349093395325405,
+            1.2381101416741638
+          ],
+          [
+            1.1788097878617099,
+            1.1788097878617099,
+            1.0964368597645915,
+            1.005527731694489
+          ],
+          [
+            1.0112534066320422,
+            1.0112534066320422,
+            0.931801524120829,
+            0.8374485077762345
+          ]
+        ],
+        "t_years": [
+          0.25,
+          0.5,
+          1.0,
+          2.0,
+          5.0
+        ],
+        "table_k_min": -3.5,
+        "what": "local vol as the PDE and the engine read it (table, k clamped to the table range) at the candidate lower edges x = ln(S/F), one row per time",
+        "x": [
+          -6.0,
+          -4.5,
+          -3.0,
+          -2.5
+        ]
+      }
+    },
+    "grid": {
+      "h": 0.0020006668889629878,
+      "nx": 3000,
+      "rannacher_half_steps": 4,
+      "steps_per_year": 400,
+      "x_hi": 1.5,
+      "x_lo": -4.5
+    },
+    "grid_convergence": [
+      {
+        "change_bp": -0.03232027219135514,
+        "coupon": 0.06666873455427769,
+        "grid": {
+          "h": 0.004002668445630421,
+          "nx": 1500,
+          "rannacher_half_steps": 4,
+          "steps_per_year": 200,
+          "x_hi": 1.5,
+          "x_lo": -4.5
+        },
+        "load_average_1_5_15": [
+          2.37,
+          3.27,
+          3.45
+        ],
+        "name": "coarse",
+        "runtime_seconds": 0.1060437499982072
+      },
+      {
+        "change_bp": 0.0,
+        "coupon": 0.06667196658149682,
+        "grid": {
+          "h": 0.0020006668889629878,
+          "nx": 3000,
+          "rannacher_half_steps": 4,
+          "steps_per_year": 400,
+          "x_hi": 1.5,
+          "x_lo": -4.5
+        },
+        "load_average_1_5_15": [
+          2.37,
+          3.27,
+          3.45
+        ],
+        "name": "reference",
+        "runtime_seconds": null
+      },
+      {
+        "change_bp": 0.006717313854182061,
+        "coupon": 0.06667263831288224,
+        "grid": {
+          "h": 0.0010003334444814939,
+          "nx": 5999,
+          "rannacher_half_steps": 4,
+          "steps_per_year": 800,
+          "x_hi": 1.5,
+          "x_lo": -4.5
+        },
+        "load_average_1_5_15": [
+          2.37,
+          3.27,
+          3.45
+        ],
+        "name": "doubled_nx_and_steps",
+        "runtime_seconds": 1.1291637079993961
+      }
+    ],
+    "legs": {
+      "A": 0.8774914192011047,
+      "A_definition": "redemption leg, per unit of notional",
+      "K": 1.537506482182333,
+      "K_definition": "coupon annuity, present value of one unit of annual coupon rate"
+    },
+    "price_at_quoted": 0.9797356002662299,
+    "runtime_seconds": {
+      "cpu_count": 10,
+      "load_average_1_5_15_after": [
+        2.37,
+        3.27,
+        3.45
+      ],
+      "load_average_1_5_15_before": [
+        2.49,
+        3.3,
+        3.47
+      ],
+      "max": 0.3242202500041458,
+      "median": 0.31981433300097706,
+      "min": 0.31909354199888185,
+      "repeats": 5,
+      "what": "one price_pde call (both legs) on the reference grid, market loaded and local-vol table built"
+    }
+  },
+  "provenance": {
+    "code_dirty": false,
+    "generated_at": "2026-12-11T12:19:21+00:00",
+    "git_commit": "d2899a9b14408c12b5741d6a74090efb5fb59655",
+    "inputs": {},
+    "uv_lock_sha256": "c73f86d367b35abf0a9a2ba0ff8f2e40075eb0d47d5f395f41d924be071593ff",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "script_load_average_1_5_15_at_end": [
+    3.02,
+    3.28,
+    3.44
+  ],
+  "script_runtime_seconds": 65.20658737499616,
+  "settings": {
+    "bumps": {
+      "div": 0.001,
+      "rate": 0.001,
+      "spot": 0.01,
+      "vol": 0.01
+    },
+    "local_vol": {
+      "cap": 1.5,
+      "dt": 0.004807692307692308,
+      "floor": 0.03,
+      "k_max": 2.5,
+      "k_min": -3.5,
+      "n_k": 1201,
+      "t_max": 10.0,
+      "t_min": 0.019230769230769232
+    },
+    "mc_1008": {
+      "antithetic": true,
+      "n_paths": 1000000,
+      "seed": 20261023,
+      "steps_per_year": 1008
+    },
+    "pde_grid": {
+      "h": 0.0020006668889629878,
+      "nx": 3000,
+      "rannacher_half_steps": 4,
+      "steps_per_year": 400,
+      "x_hi": 1.5,
+      "x_lo": -4.5
+    },
+    "scheme": "x = ln(S/F(t)), V_t + 0.5 sigma_LV^2 (V_xx - V_x) = 0 between observations, theta = 1/2 (Crank-Nicolson) with 4 implicit Euler half steps after each observation (Rannacher), local vol at mid-step, cell-averaged indicators and payoff, boundary rows frozen, memory states as right-hand sides of one banded solve",
+    "sources": {
+      "calibration": "results/metrics/calibration.json",
+      "pricing": "results/metrics/pricing.json",
+      "risk": "results/metrics/risk.json",
+      "validation": "results/metrics/validation.json"
+    },
+    "spec": {
+      "autocall_trigger": 1.0,
+      "coupon_barrier": 0.8,
+      "first_call_obs": 1,
+      "maturity_years": 5,
+      "memory": true,
+      "obs_per_year": 1,
+      "protection_barrier": 0.6,
+      "trigger_step_down": 0.0
+    },
+    "target_price": 0.98,
+    "timestep_mc": {
+      "antithetic": true,
+      "n_paths": 4000000,
+      "seed": 20261023,
+      "steps_per_year": [
+        12,
+        26,
+        52,
+        104,
+        252
+      ]
+    }
+  },
+  "spot": 6120.96,
+  "t_min_study": {
+    "calibration_json_today": {
+      "binding_n_cap_4sd": 0,
+      "binding_n_floor_4sd": 0,
+      "matches_recomputed_current": true,
+      "tabulation_error_4sd_vol_points": 0.02355217887499983
+    },
+    "criteria": [
+      {
+        "met": false,
+        "name": "vanilla_repricing",
+        "text": "max |PDE - surface| over the vanilla grid (T 0.25 to 5.0 years, K/F 0.6 to 1.2, calls, puts, digitals at 60% and 80%) <= 0.5 bp at t_min 1/365",
+        "threshold_bp": 0.5,
+        "value_bp": 1.2428528299979202,
+        "value_inside_2sd_bp": 0.5684118074833489,
+        "worst_row": {
+          "T": 0.25,
+          "kind": "digital_call",
+          "moneyness": 0.7958577148867656,
+          "pde_minus_surface_bp": 1.2428528299979202
+        }
+      },
+      {
+        "current": {
+          "n_cap": 0,
+          "n_floor": 0
+        },
+        "met": true,
+        "name": "no_new_binding",
+        "text": "no new floor or cap binding in the 4-sd region of the local-vol table (n_floor and n_cap at 1/365 not above those at the current t_min)",
+        "value": {
+          "n_cap": 0,
+          "n_floor": 0
+        }
+      },
+      {
+        "current_vol_points": 0.02355217887499983,
+        "met": false,
+        "name": "tabulation_error",
+        "text": "max table-minus-exact local vol in the 4-sd region at 1/365 not worse than at the current t_min (vol points)",
+        "value_vol_points": 0.08679765929707761
+      }
+    ],
+    "current_t_min": 0.019230769230769232,
+    "diagnostic_table_step_at_t_min_1_365": {
+      "reading": "not part of the gate: t_min 1/365 with the local-vol table step in t refined (LocalVolSettings.dt; the current step 1/208 year is longer than 1/365, so the table interpolates linearly across the fast short-dated change of the local vol)",
+      "rows": [
+        {
+          "coupon": 0.0668361299809628,
+          "coupon_change_bp_vs_current_t_min": 1.6416339946598302,
+          "runtime_seconds": 2.505255374999251,
+          "table_dt": 0.004807692307692308,
+          "table_dt_label": "current dt",
+          "table_megabytes": 19.994248,
+          "tabulation_error_4sd_vol_points": 0.08679765929707761,
+          "vanilla_max_abs_bp": 1.2428528299979202,
+          "vanilla_max_abs_inside_2sd_bp": 0.5684118074833489
+        },
+        {
+          "coupon": 0.06683677826034959,
+          "coupon_change_bp_vs_current_t_min": 1.6481167885276649,
+          "runtime_seconds": 2.6571617079971475,
+          "table_dt": 0.0013698630136986301,
+          "table_dt_label": "1/730",
+          "table_megabytes": 70.148008,
+          "tabulation_error_4sd_vol_points": 0.025265850258412992,
+          "vanilla_max_abs_bp": 1.196991566931871,
+          "vanilla_max_abs_inside_2sd_bp": 0.5521278803666263
+        }
+      ]
+    },
+    "reading": "Moving t_min from 1/52 to 1/365 changes the PDE coupon by +1.64 bp; the vanilla grid error goes from 12.37 bp to 1.24 bp (max abs); recommendation not met (failed: vanilla_repricing, tabulation_error)",
+    "recommend_t_min_1_365": false,
+    "rows": [
+      {
+        "coupon": 0.06667196658149682,
+        "coupon_change_bp": 0.0,
+        "floor_cap_binding_4sd": {
+          "max_unclipped_vol": 0.7149081797748719,
+          "min_unclipped_vol": 0.11189488901832832,
+          "n_cap": 0,
+          "n_floor": 0,
+          "n_nonpositive_dw_dT": 0,
+          "n_nonpositive_g": 0,
+          "n_points": 1248847
+        },
+        "is_current": true,
+        "runtime_seconds": 0.7205626669965568,
+        "t_min": 0.019230769230769232,
+        "t_min_label": "1/52",
+        "tabulation_error_4sd": {
+          "max_abs_error_vol_points": 0.02355217887499983,
+          "max_rel_error": 0.0016862000077868342,
+          "n_points": 177855,
+          "region": "likely",
+          "rmse_vol_points": 0.0006479912819925095
+        }
+      },
+      {
+        "coupon": 0.06678219478613173,
+        "coupon_change_bp": 1.1022820463491012,
+        "floor_cap_binding_4sd": {
+          "max_unclipped_vol": 0.7149081797748719,
+          "min_unclipped_vol": 0.11189488901832832,
+          "n_cap": 0,
+          "n_floor": 0,
+          "n_nonpositive_dw_dT": 0,
+          "n_nonpositive_g": 0,
+          "n_points": 1248813
+        },
+        "is_current": false,
+        "runtime_seconds": 0.6470485840036417,
+        "t_min": 0.009615384615384616,
+        "t_min_label": "1/104",
+        "tabulation_error_4sd": {
+          "max_abs_error_vol_points": 0.06996416892341983,
+          "max_rel_error": 0.0022160518133622917,
+          "n_points": 177661,
+          "region": "likely",
+          "rmse_vol_points": 0.001292992665970608
+        }
+      },
+      {
+        "coupon": 0.0668253230450814,
+        "coupon_change_bp": 1.5335646358458077,
+        "floor_cap_binding_4sd": {
+          "max_unclipped_vol": 0.7149081797748719,
+          "min_unclipped_vol": 0.11189488901832832,
+          "n_cap": 0,
+          "n_floor": 0,
+          "n_nonpositive_dw_dT": 0,
+          "n_nonpositive_g": 0,
+          "n_points": 1248797
+        },
+        "is_current": false,
+        "runtime_seconds": 0.648471458000131,
+        "t_min": 0.004807692307692308,
+        "t_min_label": "1/208",
+        "tabulation_error_4sd": {
+          "max_abs_error_vol_points": 0.04517411945415273,
+          "max_rel_error": 0.002732590142799862,
+          "n_points": 177583,
+          "region": "likely",
+          "rmse_vol_points": 0.0008973261890879074
+        }
+      },
+      {
+        "coupon": 0.0668361299809628,
+        "coupon_change_bp": 1.6416339946598302,
+        "floor_cap_binding_4sd": {
+          "max_unclipped_vol": 0.7149081797748719,
+          "min_unclipped_vol": 0.11189488901832832,
+          "n_cap": 0,
+          "n_floor": 0,
+          "n_nonpositive_dw_dT": 0,
+          "n_nonpositive_g": 0,
+          "n_points": 1248793
+        },
+        "is_current": false,
+        "runtime_seconds": 0.6494993750020512,
+        "t_min": 0.0027397260273972603,
+        "t_min_label": "1/365",
+        "tabulation_error_4sd": {
+          "max_abs_error_vol_points": 0.08679765929707761,
+          "max_rel_error": 0.003445788678081982,
+          "n_points": 177547,
+          "region": "likely",
+          "rmse_vol_points": 0.0017826674879229997
+        }
+      }
+    ],
+    "scope": "measurement and gate only: the local-vol settings in data/processed are unchanged; variants are built in memory with LocalVol(market.surface, replace(market.lv_settings, t_min=...)) and tabulated as the engine uses them"
+  },
+  "timestep_bias": {
+    "antithetic": true,
+    "batch_size": "engine default (autocall.mc.DEFAULT_BATCH_SIZE), as the headline",
+    "definition": "coupon solved by local-vol Monte Carlo (log-Euler) at the given steps per year minus the PDE coupon (reference grid), bp; z = bias / Monte Carlo SE; no fit",
+    "headline_reproduction": {
+      "row_252_minus_pricing_coupon_solved": 0.0,
+      "row_check_grid_minus_pricing_timestep_check": 0.0
+    },
+    "n_paths": 4000000,
+    "pde_coupon": 0.06667196658149682,
+    "reading": "Same seed, path count and batch size as the headline (pricing.json mc: 4,000,000 antithetic paths, seed 20261023); only the Euler grid changes, so the 252-step row is the headline's own paths and the other rows draw the same random stream over another time grid (other Brownian paths). Coupon minus PDE: -0.26 bp at 252 steps per year (SE 0.72), +3.21 bp at 52 (SE 0.73), +6.11 bp at 12 (SE 0.72); the dt fit of validation.json predicts +1.70 bp at 52 and +0.35 bp at 252 (a fit on independent seeds, no reference). Each z is against the deterministic PDE with the row's own Monte Carlo standard error; differences between rows are not paired and carry no standard error here.",
+    "rows": [
+      {
+        "bias_stderr_bp": 0.7249461213777981,
+        "bias_vs_pde_bp": 6.1073818511592215,
+        "coupon_mc": 0.06728270476661274,
+        "load_average_1_5_15": [
+          2.37,
+          3.27,
+          3.45
+        ],
+        "runtime_seconds": 0.7272395839972887,
+        "stderr": 7.249461213777981e-05,
+        "steps_per_year": 12,
+        "validation_fit_bias_bp": 7.384018021053077,
+        "validation_fit_bias_stderr_bp": 1.4894319145591044,
+        "z": 8.424601044215288
+      },
+      {
+        "bias_stderr_bp": 0.7261124630972319,
+        "bias_vs_pde_bp": 3.8430672711398106,
+        "coupon_mc": 0.0670562733086108,
+        "load_average_1_5_15": [
+          2.37,
+          3.27,
+          3.45
+        ],
+        "runtime_seconds": 1.0601017919980222,
+        "stderr": 7.261124630972319e-05,
+        "steps_per_year": 26,
+        "validation_fit_bias_bp": 3.4080083174091125,
+        "validation_fit_bias_stderr_bp": 0.6874301144118944,
+        "z": 5.292661214968287
+      },
+      {
+        "bias_stderr_bp": 0.7266364857849715,
+        "bias_vs_pde_bp": 3.2139207256423608,
+        "coupon_mc": 0.06699335865406106,
+        "load_average_1_5_15": [
+          2.37,
+          3.27,
+          3.45
+        ],
+        "runtime_seconds": 1.8310342090044287,
+        "stderr": 7.266364857849715e-05,
+        "steps_per_year": 52,
+        "validation_fit_bias_bp": 1.7040041587045562,
+        "validation_fit_bias_stderr_bp": 0.3437150572059472,
+        "z": 4.423010388984835
+      },
+      {
+        "bias_stderr_bp": 0.7253002605885703,
+        "bias_vs_pde_bp": 1.6066662608194004,
+        "coupon_mc": 0.06683263320757876,
+        "load_average_1_5_15": [
+          2.5,
+          3.28,
+          3.45
+        ],
+        "runtime_seconds": 3.403676792004262,
+        "stderr": 7.253002605885703e-05,
+        "steps_per_year": 104,
+        "validation_fit_bias_bp": 0.8520020793522781,
+        "validation_fit_bias_stderr_bp": 0.1718575286029736,
+        "z": 2.215173974314603
+      },
+      {
+        "bias_stderr_bp": 0.7238127996994891,
+        "bias_vs_pde_bp": -0.25559838731259443,
+        "coupon_mc": 0.06664640674276556,
+        "load_average_1_5_15": [
+          2.5,
+          3.28,
+          3.45
+        ],
+        "runtime_seconds": 8.482977291001589,
+        "stderr": 7.238127996994891e-05,
+        "steps_per_year": 252,
+        "validation_fit_bias_bp": 0.35161990576443225,
+        "validation_fit_bias_stderr_bp": 0.07092532926471926,
+        "z": -0.353127752671289
+      }
+    ],
+    "seed": 20261023,
+    "validation_fit_source": "results/metrics/validation.json: timestep_convergence.dt_extrapolation.coupon.bias_at_grid"
+  },
+  "valuation_date": "2026-12-10",
+  "vanilla_repricing": {
+    "attribution": {
+      "T": 0.5,
+      "variants": [
+        {
+          "local_vol": "table, t_min 1/52 (as used)",
+          "rows": [
+            {
+              "kind": "call",
+              "moneyness": 1.0,
+              "pde_minus_surface_bp": -2.94583013773074
+            },
+            {
+              "kind": "call",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -2.6544332983585717
+            },
+            {
+              "kind": "put",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -2.6560378020873756
+            },
+            {
+              "kind": "put",
+              "moneyness": 1.1,
+              "pde_minus_surface_bp": -1.5938570713115718
+            },
+            {
+              "kind": "digital_call",
+              "moneyness": 0.8027222439570553,
+              "pde_minus_surface_bp": 6.850195295317052
+            }
+          ]
+        },
+        {
+          "local_vol": "exact, t_min 1/52",
+          "rows": [
+            {
+              "kind": "call",
+              "moneyness": 1.0,
+              "pde_minus_surface_bp": -3.088269415154471
+            },
+            {
+              "kind": "call",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -2.741974603258368
+            },
+            {
+              "kind": "put",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -2.743579131193191
+            },
+            {
+              "kind": "put",
+              "moneyness": 1.1,
+              "pde_minus_surface_bp": -1.6861457801752022
+            },
+            {
+              "kind": "digital_call",
+              "moneyness": 0.8027222439570553,
+              "pde_minus_surface_bp": 7.208104011702243
+            }
+          ]
+        },
+        {
+          "local_vol": "exact, t_min 1/365",
+          "rows": [
+            {
+              "kind": "call",
+              "moneyness": 1.0,
+              "pde_minus_surface_bp": -0.4656473684499368
+            },
+            {
+              "kind": "call",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -0.41688245876386754
+            },
+            {
+              "kind": "put",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -0.4184863867669718
+            },
+            {
+              "kind": "put",
+              "moneyness": 1.1,
+              "pde_minus_surface_bp": -0.24609191649718754
+            },
+            {
+              "kind": "digital_call",
+              "moneyness": 0.8027222439570553,
+              "pde_minus_surface_bp": 1.0933779756205908
+            }
+          ]
+        },
+        {
+          "local_vol": "table, t_min 1/365",
+          "rows": [
+            {
+              "kind": "call",
+              "moneyness": 1.0,
+              "pde_minus_surface_bp": -0.25437954541851493
+            },
+            {
+              "kind": "call",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -0.28177228740738913
+            },
+            {
+              "kind": "put",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -0.28337617790086256
+            },
+            {
+              "kind": "put",
+              "moneyness": 1.1,
+              "pde_minus_surface_bp": -0.10723497300843543
+            },
+            {
+              "kind": "digital_call",
+              "moneyness": 0.8027222439570553,
+              "pde_minus_surface_bp": 0.5684118074833489
+            }
+          ]
+        },
+        {
+          "local_vol": "exact, t_min 1/365, cap 5",
+          "rows": [
+            {
+              "kind": "call",
+              "moneyness": 1.0,
+              "pde_minus_surface_bp": -0.4656473605248873
+            },
+            {
+              "kind": "call",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -0.4168823997038884
+            },
+            {
+              "kind": "put",
+              "moneyness": 0.8,
+              "pde_minus_surface_bp": -0.41848632733973434
+            },
+            {
+              "kind": "put",
+              "moneyness": 1.1,
+              "pde_minus_surface_bp": -0.24609191483698778
+            },
+            {
+              "kind": "digital_call",
+              "moneyness": 0.8027222439570553,
+              "pde_minus_surface_bp": 1.0933785219680026
+            }
+          ]
+        }
+      ]
+    },
+    "definition": "PDE (reference grid) minus Black-76 on the fitted surface, bp of spot; digitals skew-corrected (autocall.analysis.validation.european_references); inside_2sd: |ln(K/F)| <= 2 sigma_ATM sqrt(T)",
+    "digital_strikes": {
+      "call": 0.8,
+      "put": 0.6
+    },
+    "maturities": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+    ],
+    "moneyness": [
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2
+    ],
+    "t_min_1_365": {
+      "local_vol": "table with t_min 1/365, other settings unchanged",
+      "max_abs_bp": 1.2428528299979202,
+      "max_abs_inside_2sd_bp": 0.5684118074833489,
+      "n_inside_2sd": 89,
+      "n_rows": 112,
+      "rows": [
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3998119044386554,
+          "pde_minus_surface_bp": -0.10328556136252054,
+          "strike": 0.6031228836781387,
+          "surface": 0.39982223299479164
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3009059508382173,
+          "pde_minus_surface_bp": -0.19384929144494745,
+          "strike": 0.7036433642911618,
+          "surface": 0.3009253357673618
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.2032856797794983,
+          "pde_minus_surface_bp": -0.312464501131815,
+          "strike": 0.804163844904185,
+          "surface": 0.20331692622961148
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.10952466582485668,
+          "pde_minus_surface_bp": -0.42031740110609617,
+          "strike": 0.9046843255172081,
+          "surface": 0.10956669756496729
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.032357456315110236,
+          "pde_minus_surface_bp": -0.34976274465303714,
+          "strike": 1.0052048061302312,
+          "surface": 0.03239243258957554
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.0026163038341386405,
+          "pde_minus_surface_bp": -0.07085528779721822,
+          "strike": 1.1057252867432545,
+          "surface": 0.0026233893629183623
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.0001720279441833709,
+          "pde_minus_surface_bp": -0.010875398293176523,
+          "strike": 1.2062457673562774,
+          "surface": 0.00017311548401268854
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.0005477206612864424,
+          "pde_minus_surface_bp": -0.10493511096915531,
+          "strike": 0.6031228836781387,
+          "surface": 0.0005582141723833579
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.0014577717664500647,
+          "pde_minus_surface_bp": -0.19549884105523382,
+          "strike": 0.7036433642911618,
+          "surface": 0.001477321650555588
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.003653505413333355,
+          "pde_minus_surface_bp": -0.31411405074035365,
+          "strike": 0.804163844904185,
+          "surface": 0.0036849168184073904
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.009708496164293905,
+          "pde_minus_surface_bp": -0.4219669507135593,
+          "strike": 0.9046843255172081,
+          "surface": 0.009750692859365261
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.03235729136014959,
+          "pde_minus_surface_bp": -0.3514122942595288,
+          "strike": 1.0052048061302312,
+          "surface": 0.03239243258957554
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.10243214358478027,
+          "pde_minus_surface_bp": -0.07250483740284253,
+          "strike": 1.1057252867432545,
+          "surface": 0.10243939406852055
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.19980387240042694,
+          "pde_minus_surface_bp": -0.012524947897440963,
+          "strike": 1.2062457673562774,
+          "surface": 0.19980512489521668
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "digital_call",
+          "moneyness": 0.7958577148867656,
+          "pde": 0.9608235105381417,
+          "pde_minus_surface_bp": 1.2428528299979202,
+          "strike": 0.8,
+          "surface": 0.960699225255142
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.5968932861650741,
+          "pde": 0.005483345588324038,
+          "pde_minus_surface_bp": -0.7228212812844699,
+          "strike": 0.6,
+          "surface": 0.005555627716452485
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.39522239355954775,
+          "pde_minus_surface_bp": -0.15023623932297614,
+          "strike": 0.597965240920469,
+          "surface": 0.39523741718348004
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.29948440924909253,
+          "pde_minus_surface_bp": -0.21686175724511259,
+          "strike": 0.6976261144072138,
+          "surface": 0.29950609542481704
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.20611754199368296,
+          "pde_minus_surface_bp": -0.28177228740738913,
+          "strike": 0.7972869878939587,
+          "surface": 0.2061457192224237
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.11874778999040721,
+          "pde_minus_surface_bp": -0.3149880826606999,
+          "strike": 0.8969478613807035,
+          "surface": 0.11877928879867328
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.04796002061859716,
+          "pde_minus_surface_bp": -0.25437954541851493,
+          "strike": 0.9966087348674483,
+          "surface": 0.04798545857313901
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.010540748536496506,
+          "pde_minus_surface_bp": -0.10563108252113762,
+          "strike": 1.0962696083541932,
+          "surface": 0.01055131164474862
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.001447162604698759,
+          "pde_minus_surface_bp": -0.025442199988816826,
+          "strike": 1.195930481840938,
+          "surface": 0.0014497068246976407
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.0024550211617369675,
+          "pde_minus_surface_bp": -0.15184012981631945,
+          "strike": 0.597965240920469,
+          "surface": 0.0024702051747185995
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.004908839853472119,
+          "pde_minus_surface_bp": -0.21846564773873345,
+          "strike": 0.6976261144072138,
+          "surface": 0.004930686418245993
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.009733775600252946,
+          "pde_minus_surface_bp": -0.28337617790086256,
+          "strike": 0.7972869878939587,
+          "surface": 0.009762113218043033
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.02055582659916775,
+          "pde_minus_surface_bp": -0.31659197315216103,
+          "strike": 0.8969478613807035,
+          "surface": 0.020587485796482966
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.04795986022954786,
+          "pde_minus_surface_bp": -0.25598343591150263,
+          "strike": 0.9966087348674483,
+          "surface": 0.04798545857313901
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.10873239114963809,
+          "pde_minus_surface_bp": -0.10723497300843543,
+          "strike": 1.0962696083541932,
+          "surface": 0.10874311464693893
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.19783060822003054,
+          "pde_minus_surface_bp": -0.027046090478877183,
+          "strike": 1.195930481840938,
+          "surface": 0.19783331282907843
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.8027222439570553,
+          "pde": 0.9150090047565684,
+          "pde_minus_surface_bp": 0.5684118074833489,
+          "strike": 0.8,
+          "surface": 0.9149521635758201
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.6020416829677914,
+          "pde": 0.01791812091335786,
+          "pde_minus_surface_bp": -0.6350049431582891,
+          "strike": 0.6,
+          "surface": 0.01798162140767369
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3970040633198984,
+          "pde_minus_surface_bp": -0.16012275735333148,
+          "strike": 0.6039122324061313,
+          "surface": 0.39702007559563374
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.30432836792765455,
+          "pde_minus_surface_bp": -0.2022049615041377,
+          "strike": 0.7045642711404865,
+          "surface": 0.30434858842380497
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.21542937593657352,
+          "pde_minus_surface_bp": -0.23378733763262938,
+          "strike": 0.8052163098748418,
+          "surface": 0.21545275467033678
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.13430299298322435,
+          "pde_minus_surface_bp": -0.23837276765692472,
+          "strike": 0.905868348609197,
+          "surface": 0.13432683025999004
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.06843166626871632,
+          "pde_minus_surface_bp": -0.19721006455336587,
+          "strike": 1.0065203873435522,
+          "surface": 0.06845138727517165
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.026262930868116714,
+          "pde_minus_surface_bp": -0.11806420098025433,
+          "strike": 1.1071724260779074,
+          "surface": 0.02627473728821474
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.007605598431425476,
+          "pde_minus_surface_bp": -0.04989332773200003,
+          "strike": 1.2078244648122627,
+          "surface": 0.007610587764198676
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.006654851271155016,
+          "pde_minus_surface_bp": -0.16168251167411954,
+          "strike": 0.6039122324061313,
+          "surface": 0.006671019522322428
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.011566419897239673,
+          "pde_minus_surface_bp": -0.20376471581857666,
+          "strike": 0.7045642711404865,
+          "surface": 0.01158679636882153
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.020254691924485934,
+          "pde_minus_surface_bp": -0.23534709195287967,
+          "strike": 0.8052163098748418,
+          "surface": 0.020278226633681222
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.03671557298946481,
+          "pde_minus_surface_bp": -0.23993252197367088,
+          "strike": 0.905868348609197,
+          "surface": 0.03673956624166218
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.06843151029328455,
+          "pde_minus_surface_bp": -0.19876981887101408,
+          "strike": 1.0065203873435522,
+          "surface": 0.06845138727517165
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.12385003891101308,
+          "pde_minus_surface_bp": -0.11962395529432901,
+          "strike": 1.1071724260779074,
+          "surface": 0.12386200130654251
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.20277997049264931,
+          "pde_minus_surface_bp": -0.051453082048624754,
+          "strike": 1.2078244648122627,
+          "surface": 0.20278511580085418
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.794817482148962,
+          "pde": 0.8576191827199492,
+          "pde_minus_surface_bp": 0.23736905632287808,
+          "strike": 0.8,
+          "surface": 0.8575954458143169
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.5961131116117214,
+          "pde": 0.03642181831904758,
+          "pde_minus_surface_bp": -0.43593026819999103,
+          "strike": 0.6,
+          "surface": 0.03646541134586758
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3939878522256608,
+          "pde_minus_surface_bp": -0.14425803735285125,
+          "strike": 0.6073620593992008,
+          "surface": 0.3940022780293961
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3076635208013773,
+          "pde_minus_surface_bp": -0.16737548717837836,
+          "strike": 0.7085890692990676,
+          "surface": 0.30768025835009516
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.22653134072749218,
+          "pde_minus_surface_bp": -0.17967380319311443,
+          "strike": 0.8098160791989346,
+          "surface": 0.2265493081078115
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.15391940214130942,
+          "pde_minus_surface_bp": -0.17499022865102853,
+          "strike": 0.9110430890988014,
+          "surface": 0.15393690116417452
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.09412291201226523,
+          "pde_minus_surface_bp": -0.15007730713112455,
+          "strike": 1.0122700989986682,
+          "surface": 0.09413791974297835
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.05075608888143599,
+          "pde_minus_surface_bp": -0.1100062485617781,
+          "strike": 1.113497108898535,
+          "surface": 0.05076708950629217
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.0241264522679037,
+          "pde_minus_surface_bp": -0.06833310565820816,
+          "strike": 1.2147241187984017,
+          "surface": 0.02413328557846952
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.014218833416350005,
+          "pde_minus_surface_bp": -0.1457143743119338,
+          "strike": 0.6073620593992008,
+          "surface": 0.014233404853781198
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.02283672028596901,
+          "pde_minus_surface_bp": -0.1688318241481468,
+          "strike": 0.7085890692990676,
+          "surface": 0.022853603468383825
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.03664675850598812,
+          "pde_minus_surface_bp": -0.18113014016045426,
+          "strike": 0.8098160791989346,
+          "surface": 0.036664871520004166
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.05897703821370818,
+          "pde_minus_surface_bp": -0.17644656562718075,
+          "strike": 0.9110430890988014,
+          "surface": 0.0589946828702709
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.09412276637856806,
+          "pde_minus_surface_bp": -0.15153364410283587,
+          "strike": 1.0122700989986682,
+          "surface": 0.09413791974297835
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.14569816154164003,
+          "pde_minus_surface_bp": -0.11146258555916333,
+          "strike": 1.113497108898535,
+          "surface": 0.14570930780019595
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.21401074322201064,
+          "pde_minus_surface_bp": -0.06978944266211595,
+          "strike": 1.2147241187984017,
+          "surface": 0.21401772216627685
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7903029051153002,
+          "pde": 0.7738250247870607,
+          "pde_minus_surface_bp": 0.06699305504009878,
+          "strike": 0.8,
+          "surface": 0.7738183254815567
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.5927271788364752,
+          "pde": 0.06516755746658771,
+          "pde_minus_surface_bp": -0.265523293218467,
+          "strike": 0.6,
+          "surface": 0.06519410979590956
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3907418474102125,
+          "pde_minus_surface_bp": -0.12864418194147298,
+          "strike": 0.6099204397499314,
+          "surface": 0.39075471182840665
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3098725444995077,
+          "pde_minus_surface_bp": -0.14388616305704982,
+          "strike": 0.7115738463749199,
+          "surface": 0.3098869331158134
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.2347979248376657,
+          "pde_minus_surface_bp": -0.15016046908344904,
+          "strike": 0.8132272529999085,
+          "surface": 0.23481294088457405
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.16808491184838723,
+          "pde_minus_surface_bp": -0.14485466564212457,
+          "strike": 0.9148806596248971,
+          "surface": 0.16809939731495144
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.11245359559067385,
+          "pde_minus_surface_bp": -0.1275871508951698,
+          "strike": 1.0165340662498856,
+          "surface": 0.11246635430576336
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.06982828378676949,
+          "pde_minus_surface_bp": -0.10158336900850662,
+          "strike": 1.1181874728748742,
+          "surface": 0.06983844212367034
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.040308081259691826,
+          "pde_minus_surface_bp": -0.07304163453014656,
+          "strike": 1.2198408794998628,
+          "surface": 0.04031538542314484
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.021026041617634026,
+          "pde_minus_surface_bp": -0.13000482972116284,
+          "strike": 0.6099204397499314,
+          "surface": 0.021039042100606142
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.03258565613888042,
+          "pde_minus_surface_bp": -0.14524681082615787,
+          "strike": 0.7115738463749199,
+          "surface": 0.032600180819963034
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.04993995390898759,
+          "pde_minus_surface_bp": -0.15152111686227154,
+          "strike": 0.8132272529999085,
+          "surface": 0.049955106020673816
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.0756558583516607,
+          "pde_minus_surface_bp": -0.1462153134056121,
+          "strike": 0.9148806596248971,
+          "surface": 0.07567047988300125
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.1124534595258945,
+          "pde_minus_surface_bp": -0.12894779868863337,
+          "strike": 1.0165340662498856,
+          "surface": 0.11246635430576336
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.16225706515393795,
+          "pde_minus_surface_bp": -0.10294401682514609,
+          "strike": 1.1181874728748742,
+          "surface": 0.16226735955562047
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.22516578005880472,
+          "pde_minus_surface_bp": -0.07440228240479518,
+          "strike": 1.2198408794998628,
+          "surface": 0.2251732202870452
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7869878900874366,
+          "pde": 0.7124206308646516,
+          "pde_minus_surface_bp": 0.029551364302271566,
+          "strike": 0.8,
+          "surface": 0.7124176757282213
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "digital_put",
+          "moneyness": 0.5902409175655774,
+          "pde": 0.08867780166519444,
+          "pde_minus_surface_bp": -0.1886870434328336,
+          "strike": 0.6,
+          "surface": 0.08869667036953773
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.39027716815784114,
+          "pde_minus_surface_bp": -0.1167288953035639,
+          "strike": 0.6172748564912478,
+          "surface": 0.3902888410473715
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.31365449282395264,
+          "pde_minus_surface_bp": -0.12770347343205035,
+          "strike": 0.7201539992397891,
+          "surface": 0.31366726317129584
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.2430816349802722,
+          "pde_minus_surface_bp": -0.1313762230970017,
+          "strike": 0.8230331419883306,
+          "surface": 0.2430947726025819
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.18052766777244036,
+          "pde_minus_surface_bp": -0.12657573459445848,
+          "strike": 0.9259122847368718,
+          "surface": 0.1805403253458998
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.12781506301354295,
+          "pde_minus_surface_bp": -0.1136616280314473,
+          "strike": 1.028791427485413,
+          "surface": 0.1278264291763461
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.08606374380782188,
+          "pde_minus_surface_bp": -0.09485335205006162,
+          "strike": 1.1316705702339545,
+          "surface": 0.08607322914302688
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.05522427400999477,
+          "pde_minus_surface_bp": -0.07369828363523734,
+          "strike": 1.2345497129824956,
+          "surface": 0.055231643838358296
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.027480878661630497,
+          "pde_minus_surface_bp": -0.11800925209026758,
+          "strike": 0.6172748564912478,
+          "surface": 0.027492679586839524
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.041557243692874765,
+          "pde_minus_surface_bp": -0.1289838302196561,
+          "strike": 0.7201539992397891,
+          "surface": 0.04157014207589673
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.06168342621431682,
+          "pde_minus_surface_bp": -0.13265657999077252,
+          "strike": 0.8230331419883306,
+          "surface": 0.0616966918723159
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.08982849937161907,
+          "pde_minus_surface_bp": -0.12785609147664134,
+          "strike": 0.9259122847368718,
+          "surface": 0.08984128498076674
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.12781493497785107,
+          "pde_minus_surface_bp": -0.11494198495026753,
+          "strike": 1.028791427485413,
+          "surface": 0.1278264291763461
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.17676265613726527,
+          "pde_minus_surface_bp": -0.09613370894695494,
+          "strike": 1.1316705702339545,
+          "surface": 0.17677226950815997
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.23662222670457003,
+          "pde_minus_surface_bp": -0.07497864054267778,
+          "strike": 1.2345497129824956,
+          "surface": 0.2366297245686243
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7776114561484747,
+          "pde": 0.6672194136732374,
+          "pde_minus_surface_bp": 0.01888644462155753,
+          "strike": 0.8,
+          "surface": 0.6672175250287753
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "digital_put",
+          "moneyness": 0.583208592111356,
+          "pde": 0.10653859849997069,
+          "pde_minus_surface_bp": -0.14417114365589123,
+          "strike": 0.6,
+          "surface": 0.10655301561433628
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3895575496761302,
+          "pde_minus_surface_bp": -0.10729474389736815,
+          "strike": 0.6246013500274789,
+          "surface": 0.38956827915051995
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.31672581496800056,
+          "pde_minus_surface_bp": -0.11541236214718253,
+          "strike": 0.7287015750320586,
+          "surface": 0.3167373562042153
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.24998943421895414,
+          "pde_minus_surface_bp": -0.11767283185415423,
+          "strike": 0.8328018000366385,
+          "surface": 0.25000120150213956
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.19085882287216485,
+          "pde_minus_surface_bp": -0.11349398719495696,
+          "strike": 0.9369020250412182,
+          "surface": 0.19087017227088435
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.14059088775054268,
+          "pde_minus_surface_bp": -0.10339525100766522,
+          "strike": 1.041002250045798,
+          "surface": 0.14060122727564345
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.09985742881391621,
+          "pde_minus_surface_bp": -0.08898475913232673,
+          "strike": 1.145102475050378,
+          "surface": 0.09986632728982944
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.06852038069409787,
+          "pde_minus_surface_bp": -0.07256296345459212,
+          "strike": 1.2492027000549577,
+          "surface": 0.06852763699044333
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.033487846593341884,
+          "pde_minus_surface_bp": -0.10849885973059081,
+          "strike": 0.6246013500274789,
+          "surface": 0.03349869647931494
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.04967350755299558,
+          "pde_minus_surface_bp": -0.1166164781592205,
+          "strike": 0.7287015750320586,
+          "surface": 0.0496851692008115
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.07195452247176146,
+          "pde_minus_surface_bp": -0.11887694775489233,
+          "strike": 0.8328018000366385,
+          "surface": 0.07196641016653695
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.10184130679276965,
+          "pde_minus_surface_bp": -0.11469810313330386,
+          "strike": 0.9369020250412182,
+          "surface": 0.10185277660308298
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.14059076733894674,
+          "pde_minus_surface_bp": -0.10459936696710637,
+          "strike": 1.041002250045798,
+          "surface": 0.14060122727564345
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.18887470407011622,
+          "pde_minus_surface_bp": -0.09018887514589125,
+          "strike": 1.145102475050378,
+          "surface": 0.1888837229576308
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.24655505161810326,
+          "pde_minus_surface_bp": -0.07376707942680083,
+          "strike": 1.2492027000549577,
+          "surface": 0.24656242832604594
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7684901737386299,
+          "pde": 0.6292436420675952,
+          "pde_minus_surface_bp": 0.01204473991767152,
+          "strike": 0.8,
+          "surface": 0.6292424375936034
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "digital_put",
+          "moneyness": 0.5763676303039724,
+          "pde": 0.12096080098872529,
+          "pde_minus_surface_bp": -0.11078695457897303,
+          "strike": 0.6,
+          "surface": 0.12097187968418319
+        }
+      ],
+      "t_min": 0.0027397260273972603,
+      "worst_row": {
+        "T": 0.25,
+        "kind": "digital_call",
+        "moneyness": 0.7958577148867656,
+        "pde_minus_surface_bp": 1.2428528299979202
+      }
+    },
+    "t_min_1_52": {
+      "local_vol": "the market's table as the engine uses it (t_min = current setting)",
+      "max_abs_bp": 12.36806330699003,
+      "max_abs_inside_2sd_bp": 6.850195295317052,
+      "n_inside_2sd": 89,
+      "n_rows": 112,
+      "rows": [
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.39974106368373447,
+          "pde_minus_surface_bp": -0.8116931105717207,
+          "strike": 0.6031228836781387,
+          "surface": 0.39982223299479164
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3007668518474885,
+          "pde_minus_surface_bp": -1.584839198732757,
+          "strike": 0.7036433642911618,
+          "surface": 0.3009253357673618
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.20304743288438415,
+          "pde_minus_surface_bp": -2.694933452273285,
+          "strike": 0.804163844904185,
+          "surface": 0.20331692622961148
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.10917287696653451,
+          "pde_minus_surface_bp": -3.9382059843277863,
+          "strike": 0.9046843255172081,
+          "surface": 0.10956669756496729
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.032003838835505755,
+          "pde_minus_surface_bp": -3.885937540697854,
+          "strike": 1.0052048061302312,
+          "surface": 0.03239243258957554
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.002498983924510496,
+          "pde_minus_surface_bp": -1.2440543840786618,
+          "strike": 1.1057252867432545,
+          "surface": 0.0026233893629183623
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.00014802201317507568,
+          "pde_minus_surface_bp": -0.25093470837612863,
+          "strike": 1.2062457673562774,
+          "surface": 0.00017311548401268854
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.000476879853220631,
+          "pde_minus_surface_bp": -0.8133431916272692,
+          "strike": 0.6031228836781387,
+          "surface": 0.0005582141723833579
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.0013186727225765423,
+          "pde_minus_surface_bp": -1.5864892797904577,
+          "strike": 0.7036433642911618,
+          "surface": 0.001477321650555588
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.0034152584650743987,
+          "pde_minus_surface_bp": -2.6965835333299166,
+          "strike": 0.804163844904185,
+          "surface": 0.0036849168184073904
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.009356707252826649,
+          "pde_minus_surface_bp": -3.939856065386122,
+          "strike": 0.9046843255172081,
+          "surface": 0.009750692859365261
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.03200367382739978,
+          "pde_minus_surface_bp": -3.8875876217576293,
+          "strike": 1.0052048061302312,
+          "surface": 0.03239243258957554
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.10231482362200663,
+          "pde_minus_surface_bp": -1.2457044651392746,
+          "strike": 1.1057252867432545,
+          "surface": 0.10243939406852055
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.19977986641627288,
+          "pde_minus_surface_bp": -0.2525847894380151,
+          "strike": 1.2062457673562774,
+          "surface": 0.19980512489521668
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "digital_call",
+          "moneyness": 0.7958577148867656,
+          "pde": 0.961936031585841,
+          "pde_minus_surface_bp": 12.36806330699003,
+          "strike": 0.8,
+          "surface": 0.960699225255142
+        },
+        {
+          "T": 0.25,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.5968932861650741,
+          "pde": 0.004961893926951562,
+          "pde_minus_surface_bp": -5.937337895009229,
+          "strike": 0.6,
+          "surface": 0.005555627716452485
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.39510697978793585,
+          "pde_minus_surface_bp": -1.3043739554419176,
+          "strike": 0.597965240920469,
+          "surface": 0.39523741718348004
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.2993112129745457,
+          "pde_minus_surface_bp": -1.9488245027132756,
+          "strike": 0.6976261144072138,
+          "surface": 0.29950609542481704
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.20588027589258784,
+          "pde_minus_surface_bp": -2.6544332983585717,
+          "strike": 0.7972869878939587,
+          "surface": 0.2061457192224237
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.11845991691449717,
+          "pde_minus_surface_bp": -3.193718841761062,
+          "strike": 0.8969478613807035,
+          "surface": 0.11877928879867328
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.047690875559365936,
+          "pde_minus_surface_bp": -2.94583013773074,
+          "strike": 0.9966087348674483,
+          "surface": 0.04798545857313901
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.010392086387990393,
+          "pde_minus_surface_bp": -1.5922525675822647,
+          "strike": 1.0962696083541932,
+          "surface": 0.01055131164474862
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.0013959682041332568,
+          "pde_minus_surface_bp": -0.5373862056438395,
+          "strike": 1.195930481840938,
+          "surface": 0.0014497068246976407
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.002339607328801446,
+          "pde_minus_surface_bp": -1.3059784591715327,
+          "strike": 0.597965240920469,
+          "surface": 0.0024702051747185995
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.00473564351760189,
+          "pde_minus_surface_bp": -1.9504290064410301,
+          "strike": 0.6976261144072138,
+          "surface": 0.004930686418245993
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.009496509437834295,
+          "pde_minus_surface_bp": -2.6560378020873756,
+          "strike": 0.7972869878939587,
+          "surface": 0.009762113218043033
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.020267953461933903,
+          "pde_minus_surface_bp": -3.195323345490629,
+          "strike": 0.8969478613807035,
+          "surface": 0.020587485796482966
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.04769071510899266,
+          "pde_minus_surface_bp": -2.9474346414635337,
+          "strike": 0.9966087348674483,
+          "surface": 0.04798545857313901
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.10858372893980778,
+          "pde_minus_surface_bp": -1.5938570713115718,
+          "strike": 1.0962696083541932,
+          "surface": 0.10874311464693893
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.19777941375814065,
+          "pde_minus_surface_bp": -0.5389907093777957,
+          "strike": 1.195930481840938,
+          "surface": 0.19783331282907843
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.8027222439570553,
+          "pde": 0.9156371831053518,
+          "pde_minus_surface_bp": 6.850195295317052,
+          "strike": 0.8,
+          "surface": 0.9149521635758201
+        },
+        {
+          "T": 0.5,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.6020416829677914,
+          "pde": 0.01739008615283977,
+          "pde_minus_surface_bp": -5.915352548339185,
+          "strike": 0.6,
+          "surface": 0.01798162140767369
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.39687058150518106,
+          "pde_minus_surface_bp": -1.4949409045267315,
+          "strike": 0.6039122324061313,
+          "surface": 0.39702007559563374
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3041536954133107,
+          "pde_minus_surface_bp": -1.948930104942459,
+          "strike": 0.7045642711404865,
+          "surface": 0.30434858842380497
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.21521750526897732,
+          "pde_minus_surface_bp": -2.3524940135946637,
+          "strike": 0.8052163098748418,
+          "surface": 0.21545275467033678
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.1340714881961679,
+          "pde_minus_surface_bp": -2.5534206382213376,
+          "strike": 0.905868348609197,
+          "surface": 0.13432683025999004
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.068218655274169,
+          "pde_minus_surface_bp": -2.3273200100265568,
+          "strike": 1.0065203873435522,
+          "surface": 0.06845138727517165
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.0261118478622137,
+          "pde_minus_surface_bp": -1.628894260010394,
+          "strike": 1.1071724260779074,
+          "surface": 0.02627473728821474
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.007524121471612267,
+          "pde_minus_surface_bp": -0.8646629258640854,
+          "strike": 1.2078244648122627,
+          "surface": 0.007610587764198676
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.006521369388453295,
+          "pde_minus_surface_bp": -1.496501338691331,
+          "strike": 0.6039122324061313,
+          "surface": 0.006671019522322428
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.011391747314911379,
+          "pde_minus_surface_bp": -1.9504905391015162,
+          "strike": 0.7045642711404865,
+          "surface": 0.01158679636882153
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.02004282118890495,
+          "pde_minus_surface_bp": -2.354054447762724,
+          "strike": 0.8052163098748418,
+          "surface": 0.020278226633681222
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.03648406813442341,
+          "pde_minus_surface_bp": -2.554981072387663,
+          "strike": 0.905868348609197,
+          "surface": 0.03673956624166218
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.06821849923075221,
+          "pde_minus_surface_bp": -2.328880444194409,
+          "strike": 1.0065203873435522,
+          "surface": 0.06845138727517165
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.1236989558371248,
+          "pde_minus_surface_bp": -1.6304546941771358,
+          "strike": 1.1071724260779074,
+          "surface": 0.12386200130654251
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.20269849346485072,
+          "pde_minus_surface_bp": -0.866223360034557,
+          "strike": 1.2078244648122627,
+          "surface": 0.20278511580085418
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.794817482148962,
+          "pde": 0.8579403420425747,
+          "pde_minus_surface_bp": 3.448962282578405,
+          "strike": 0.8,
+          "surface": 0.8575954458143169
+        },
+        {
+          "T": 1.0,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.5961131116117214,
+          "pde": 0.036018278187302015,
+          "pde_minus_surface_bp": -4.471331585655658,
+          "strike": 0.6,
+          "surface": 0.03646541134586758
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": false,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3938587355433117,
+          "pde_minus_surface_bp": -1.4354248608439146,
+          "strike": 0.6073620593992008,
+          "surface": 0.3940022780293961
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.30750848616948845,
+          "pde_minus_surface_bp": -1.7177218060671073,
+          "strike": 0.7085890692990676,
+          "surface": 0.30768025835009516
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.22635740368478383,
+          "pde_minus_surface_bp": -1.919044230276612,
+          "strike": 0.8098160791989346,
+          "surface": 0.2265493081078115
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.15373983331637592,
+          "pde_minus_surface_bp": -1.9706784779860431,
+          "strike": 0.9110430890988014,
+          "surface": 0.15393690116417452
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.09395635274146455,
+          "pde_minus_surface_bp": -1.8156700151379657,
+          "strike": 1.0122700989986682,
+          "surface": 0.09413791974297835
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.05062035787672448,
+          "pde_minus_surface_bp": -1.4673162956768682,
+          "strike": 1.113497108898535,
+          "surface": 0.05076708950629217
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.02402957394425002,
+          "pde_minus_surface_bp": -1.0371163421949923,
+          "strike": 1.2147241187984017,
+          "surface": 0.02413328557846952
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": false,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.01408971666342586,
+          "pde_minus_surface_bp": -1.436881903553386,
+          "strike": 0.6073620593992008,
+          "surface": 0.014233404853781198
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.02268168558350493,
+          "pde_minus_surface_bp": -1.7191788487889645,
+          "strike": 0.7085890692990676,
+          "surface": 0.022853603468383825
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.036472821392704316,
+          "pde_minus_surface_bp": -1.9205012729985038,
+          "strike": 0.8098160791989346,
+          "surface": 0.036664871520004166
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.05879746931819911,
+          "pde_minus_surface_bp": -1.9721355207178575,
+          "strike": 0.9110430890988014,
+          "surface": 0.0589946828702709
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.09395620703719157,
+          "pde_minus_surface_bp": -1.8171270578677678,
+          "strike": 1.0122700989986682,
+          "surface": 0.09413791974297835
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.14556243046635267,
+          "pde_minus_surface_bp": -1.4687733384327606,
+          "strike": 1.113497108898535,
+          "surface": 0.14570930780019595
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.21391386482778085,
+          "pde_minus_surface_bp": -1.03857338495994,
+          "strike": 1.2147241187984017,
+          "surface": 0.21401772216627685
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7903029051153002,
+          "pde": 0.7739696079765584,
+          "pde_minus_surface_bp": 1.5128249500173663,
+          "strike": 0.8,
+          "surface": 0.7738183254815567
+        },
+        {
+          "T": 2.0,
+          "inside_2sd": false,
+          "kind": "digital_put",
+          "moneyness": 0.5927271788364752,
+          "pde": 0.06489209938686802,
+          "pde_minus_surface_bp": -3.020104090415421,
+          "strike": 0.6,
+          "surface": 0.06519410979590956
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.39062251956689725,
+          "pde_minus_surface_bp": -1.3219226150940067,
+          "strike": 0.6099204397499314,
+          "surface": 0.39075471182840665
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.309734643534663,
+          "pde_minus_surface_bp": -1.5228958115037772,
+          "strike": 0.7115738463749199,
+          "surface": 0.3098869331158134
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.2346481258278144,
+          "pde_minus_surface_bp": -1.6481505675963737,
+          "strike": 0.8132272529999085,
+          "surface": 0.23481294088457405
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.16793301713431494,
+          "pde_minus_surface_bp": -1.663801806364995,
+          "strike": 0.9148806596248971,
+          "surface": 0.16809939731495144
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.11231116809872276,
+          "pde_minus_surface_bp": -1.5518620704060848,
+          "strike": 1.0165340662498856,
+          "surface": 0.11246635430576336
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.06970561967905556,
+          "pde_minus_surface_bp": -1.328224446147802,
+          "strike": 1.1181874728748742,
+          "surface": 0.06983844212367034
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.04021089595651446,
+          "pde_minus_surface_bp": -1.0448946663037946,
+          "strike": 1.2198408794998628,
+          "surface": 0.04031538542314484
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.02090671370456977,
+          "pde_minus_surface_bp": -1.3232839603637137,
+          "strike": 0.6099204397499314,
+          "surface": 0.021039042100606142
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.032447755104286574,
+          "pde_minus_surface_bp": -1.5242571567646024,
+          "strike": 0.7115738463749199,
+          "surface": 0.032600180819963034
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.04979015482938666,
+          "pde_minus_surface_bp": -1.6495119128715623,
+          "strike": 0.8132272529999085,
+          "surface": 0.049955106020673816
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.07550396356783859,
+          "pde_minus_surface_bp": -1.665163151626653,
+          "strike": 0.9148806596248971,
+          "surface": 0.07567047988300125
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.11231103196419358,
+          "pde_minus_surface_bp": -1.5532234156978575,
+          "strike": 1.0165340662498856,
+          "surface": 0.11246635430576336
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.162134400976474,
+          "pde_minus_surface_bp": -1.3295857914646936,
+          "strike": 1.1181874728748742,
+          "surface": 0.16226735955562047
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.22506859468587737,
+          "pde_minus_surface_bp": -1.0462560116783481,
+          "strike": 1.2198408794998628,
+          "surface": 0.2251732202870452
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7869878900874366,
+          "pde": 0.7125065037100451,
+          "pde_minus_surface_bp": 0.8882798182374696,
+          "strike": 0.8,
+          "surface": 0.7124176757282213
+        },
+        {
+          "T": 3.0,
+          "inside_2sd": true,
+          "kind": "digital_put",
+          "moneyness": 0.5902409175655774,
+          "pde": 0.08846947372412729,
+          "pde_minus_surface_bp": -2.271966454104324,
+          "strike": 0.6,
+          "surface": 0.08869667036953773
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3901664523209697,
+          "pde_minus_surface_bp": -1.2238872640180087,
+          "strike": 0.6172748564912478,
+          "surface": 0.3902888410473715
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3135294211268068,
+          "pde_minus_surface_bp": -1.378420444890227,
+          "strike": 0.7201539992397891,
+          "surface": 0.31366726317129584
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.24294811439675493,
+          "pde_minus_surface_bp": -1.4665820582696054,
+          "strike": 0.8230331419883306,
+          "surface": 0.2430947726025819
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.18039324868579423,
+          "pde_minus_surface_bp": -1.470766601055773,
+          "strike": 0.9259122847368718,
+          "surface": 0.1805403253458998
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.12768783282995952,
+          "pde_minus_surface_bp": -1.3859634638657692,
+          "strike": 1.028791427485413,
+          "surface": 0.1278264291763461
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.08595065272815665,
+          "pde_minus_surface_bp": -1.2257641487023463,
+          "strike": 1.1316705702339545,
+          "surface": 0.08607322914302688
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.055129584277984374,
+          "pde_minus_surface_bp": -1.0205956037392245,
+          "strike": 1.2345497129824956,
+          "surface": 0.055231643838358296
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.027370162756419465,
+          "pde_minus_surface_bp": -1.225168304200587,
+          "strike": 0.6172748564912478,
+          "surface": 0.027492679586839524
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.041432171927389044,
+          "pde_minus_surface_bp": -1.3797014850768647,
+          "strike": 0.7201539992397891,
+          "surface": 0.04157014207589673
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.061549905562459456,
+          "pde_minus_surface_bp": -1.4678630985644203,
+          "strike": 0.8230331419883306,
+          "surface": 0.0616966918723159
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.0896940802166328,
+          "pde_minus_surface_bp": -1.4720476413393468,
+          "strike": 0.9259122847368718,
+          "surface": 0.08984128498076674
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.12768770472592722,
+          "pde_minus_surface_bp": -1.387244504188756,
+          "strike": 1.028791427485413,
+          "surface": 0.1278264291763461
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.17664956498925952,
+          "pde_minus_surface_bp": -1.2270451890045164,
+          "strike": 1.1316705702339545,
+          "surface": 0.17677226950815997
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.23652753690421907,
+          "pde_minus_surface_bp": -1.0218766440522886,
+          "strike": 1.2345497129824956,
+          "surface": 0.2366297245686243
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7776114561484747,
+          "pde": 0.6672831615132484,
+          "pde_minus_surface_bp": 0.6563648447310833,
+          "strike": 0.8,
+          "surface": 0.6672175250287753
+        },
+        {
+          "T": 4.0,
+          "inside_2sd": true,
+          "kind": "digital_put",
+          "moneyness": 0.583208592111356,
+          "pde": 0.10637080339693317,
+          "pde_minus_surface_bp": -1.8221221740311044,
+          "strike": 0.6,
+          "surface": 0.10655301561433628
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.6,
+          "pde": 0.3894545536228648,
+          "pde_minus_surface_bp": -1.1372552765515076,
+          "strike": 0.6246013500274789,
+          "surface": 0.38956827915051995
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.7,
+          "pde": 0.3166111940591142,
+          "pde_minus_surface_bp": -1.2616214510108303,
+          "strike": 0.7287015750320586,
+          "surface": 0.3167373562042153
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.8,
+          "pde": 0.24986833205001618,
+          "pde_minus_surface_bp": -1.328694521233742,
+          "strike": 0.8328018000366385,
+          "surface": 0.25000120150213956
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 0.9,
+          "pde": 0.1907372540787211,
+          "pde_minus_surface_bp": -1.3291819216323941,
+          "strike": 0.9369020250412182,
+          "surface": 0.19087017227088435
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.0,
+          "pde": 0.14047491828612382,
+          "pde_minus_surface_bp": -1.2630898951962455,
+          "strike": 1.041002250045798,
+          "surface": 0.14060122727564345
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.1,
+          "pde": 0.0997521723653589,
+          "pde_minus_surface_bp": -1.1415492447054698,
+          "strike": 1.145102475050378,
+          "surface": 0.09986632728982944
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "call",
+          "moneyness": 1.2,
+          "pde": 0.06842916940017167,
+          "pde_minus_surface_bp": -0.9846759027165586,
+          "strike": 1.2492027000549577,
+          "surface": 0.06852763699044333
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.6,
+          "pde": 0.033384850473591764,
+          "pde_minus_surface_bp": -1.1384600572317964,
+          "strike": 0.6246013500274789,
+          "surface": 0.03349869647931494
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.7,
+          "pde": 0.04955888657762492,
+          "pde_minus_surface_bp": -1.2628262318658408,
+          "strike": 0.7287015750320586,
+          "surface": 0.0496851692008115
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.8,
+          "pde": 0.07183342023633871,
+          "pde_minus_surface_bp": -1.329899301982379,
+          "strike": 0.8328018000366385,
+          "surface": 0.07196641016653695
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 0.9,
+          "pde": 0.10171973793284113,
+          "pde_minus_surface_bp": -1.3303867024185012,
+          "strike": 0.9369020250412182,
+          "surface": 0.10185277660308298
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.0,
+          "pde": 0.140474797808043,
+          "pde_minus_surface_bp": -1.2642946760044182,
+          "strike": 1.041002250045798,
+          "surface": 0.14060122727564345
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.1,
+          "pde": 0.18876944755507383,
+          "pde_minus_surface_bp": -1.1427540255698476,
+          "strike": 1.145102475050378,
+          "surface": 0.1888837229576308
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "put",
+          "moneyness": 1.2,
+          "pde": 0.2464638402576916,
+          "pde_minus_surface_bp": -0.9858806835433276,
+          "strike": 1.2492027000549577,
+          "surface": 0.24656242832604594
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "digital_call",
+          "moneyness": 0.7684901737386299,
+          "pde": 0.6292959744170604,
+          "pde_minus_surface_bp": 0.5353682345698996,
+          "strike": 0.8,
+          "surface": 0.6292424375936034
+        },
+        {
+          "T": 5.0,
+          "inside_2sd": true,
+          "kind": "digital_put",
+          "moneyness": 0.5763676303039724,
+          "pde": 0.12082016591439161,
+          "pde_minus_surface_bp": -1.5171376979157547,
+          "strike": 0.6,
+          "surface": 0.12097187968418319
+        }
+      ],
+      "t_min": 0.019230769230769232,
+      "worst_row": {
+        "T": 0.25,
+        "kind": "digital_call",
+        "moneyness": 0.7958577148867656,
+        "pde_minus_surface_bp": 12.36806330699003
+      }
+    },
+    "validation_failures": {
+      "reading": "where the PDE error at t_min 1/52 is close to the Monte Carlo error, the failure comes from the continuous-time local vol as specified (t_min freeze, table), not from the Euler discretisation; the 1/365 column shows what moving t_min does to it",
+      "rows": [
+        {
+          "T": 0.5,
+          "kind": "call",
+          "mc_error_bp": -3.5748258375414843,
+          "mc_steps_per_year": 52,
+          "mc_z": -19.341417250374004,
+          "moneyness": 0.8,
+          "pde_error_bp_t_min_1_365": -0.28177228740738913,
+          "pde_error_bp_t_min_1_52": -2.6544332983585717,
+          "validation_block": "vanilla_repricing"
+        },
+        {
+          "T": 0.5,
+          "kind": "put",
+          "mc_error_bp": -3.2761479785217533,
+          "mc_steps_per_year": 52,
+          "mc_z": -8.74758399923197,
+          "moneyness": 0.8,
+          "pde_error_bp_t_min_1_365": -0.28337617790086256,
+          "pde_error_bp_t_min_1_52": -2.6560378020873756,
+          "validation_block": "vanilla_repricing"
+        },
+        {
+          "T": 0.5,
+          "kind": "call",
+          "mc_error_bp": 1.9350062861453465,
+          "mc_steps_per_year": 52,
+          "mc_z": 8.208255815083756,
+          "moneyness": 1.1,
+          "pde_error_bp_t_min_1_365": -0.10563108252113762,
+          "pde_error_bp_t_min_1_52": -1.5922525675822647,
+          "validation_block": "vanilla_repricing"
+        },
+        {
+          "T": 0.5,
+          "kind": "put",
+          "mc_error_bp": 2.2336841451656153,
+          "mc_steps_per_year": 52,
+          "mc_z": 3.85627012625706,
+          "moneyness": 1.1,
+          "pde_error_bp_t_min_1_365": -0.10723497300843543,
+          "pde_error_bp_t_min_1_52": -1.5938570713115718,
+          "validation_block": "vanilla_repricing"
+        },
+        {
+          "T": 0.5,
+          "kind": "digital_call",
+          "mc_error_bp": -10.551895255618282,
+          "mc_steps_per_year": 52,
+          "mc_z": -5.4432940110539105,
+          "moneyness": 0.8027222439570553,
+          "pde_error_bp_t_min_1_365": 0.5684118074833489,
+          "pde_error_bp_t_min_1_52": 6.850195295317052,
+          "validation_block": "vanilla_repricing"
+        },
+        {
+          "T": 0.5,
+          "kind": "call",
+          "mc_error_bp": -2.8549802377769717,
+          "mc_steps_per_year": 252,
+          "mc_z": -16.690118364394326,
+          "moneyness": 0.8,
+          "pde_error_bp_t_min_1_365": -0.28177228740738913,
+          "pde_error_bp_t_min_1_52": -2.6544332983585717,
+          "validation_block": "vanilla_repricing_252"
+        },
+        {
+          "T": 0.5,
+          "kind": "put",
+          "mc_error_bp": -2.246136686863583,
+          "mc_steps_per_year": 252,
+          "mc_z": -5.860200651983042,
+          "moneyness": 0.8,
+          "pde_error_bp_t_min_1_365": -0.28337617790086256,
+          "pde_error_bp_t_min_1_52": -2.6560378020873756,
+          "validation_block": "vanilla_repricing_252"
+        },
+        {
+          "T": 0.5,
+          "kind": "call",
+          "mc_error_bp": -2.60324406550036,
+          "mc_steps_per_year": 252,
+          "mc_z": -13.198616905192958,
+          "moneyness": 0.9,
+          "pde_error_bp_t_min_1_365": -0.3149880826606999,
+          "pde_error_bp_t_min_1_52": -3.193718841761062,
+          "validation_block": "vanilla_repricing_252"
+        },
+        {
+          "T": 0.5,
+          "kind": "call",
+          "mc_error_bp": -2.961697933148155,
+          "mc_steps_per_year": 1008,
+          "mc_z": -17.568521701732756,
+          "moneyness": 0.8,
+          "pde_error_bp_t_min_1_365": -0.28177228740738913,
+          "pde_error_bp_t_min_1_52": -2.6544332983585717,
+          "validation_block": "vanilla_repricing_1008"
+        },
+        {
+          "T": 0.5,
+          "kind": "put",
+          "mc_error_bp": -2.3182294879865903,
+          "mc_steps_per_year": 1008,
+          "mc_z": -6.019732314268343,
+          "moneyness": 0.8,
+          "pde_error_bp_t_min_1_365": -0.28337617790086256,
+          "pde_error_bp_t_min_1_52": -2.6560378020873756,
+          "validation_block": "vanilla_repricing_1008"
+        },
+        {
+          "T": 0.5,
+          "kind": "call",
+          "mc_error_bp": -2.9118379970845263,
+          "mc_steps_per_year": 1008,
+          "mc_z": -14.915112992810872,
+          "moneyness": 0.9,
+          "pde_error_bp_t_min_1_365": -0.3149880826606999,
+          "pde_error_bp_t_min_1_52": -3.193718841761062,
+          "validation_block": "vanilla_repricing_1008"
+        },
+        {
+          "T": 0.5,
+          "kind": "put",
+          "mc_error_bp": -2.2683695519232216,
+          "mc_steps_per_year": 1008,
+          "mc_z": -4.274950571882422,
+          "moneyness": 0.9,
+          "pde_error_bp_t_min_1_365": -0.31659197315216103,
+          "pde_error_bp_t_min_1_52": -3.195323345490629,
+          "validation_block": "vanilla_repricing_1008"
+        }
+      ],
+      "source": "results/metrics/validation.json: <block>.failed_inside_2sd (Monte Carlo error and z as published there)"
+    }
+  }
+}

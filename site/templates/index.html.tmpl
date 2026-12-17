@@ -1,0 +1,344 @@
+<!-- target: site/dist/index.html -->
+<!-- assert pricing:spec.memory == true -->
+<!-- assert pricing:spec.obs_per_year == 1 -->
+<!-- assert pricing:spec.first_call_obs == 1 -->
+<!-- assert pricing:spec.trigger_step_down == 0.0 -->
+<!-- assert pricing:spec.autocall_trigger == 1.0 -->
+<!-- assert hedging:settings.cost_per_contract_eur == 0.0 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autocall Structuring</title>
+<meta name="description" content="A hypothetical Euro Stoxx 50 autocallable note priced under local volatility on Eurex option settlements, cross-checked by a PDE, then stressed and hedged. Every computed figure is read from the project's results files.">
+<link rel="canonical" href="@@BASE_URL@@">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Autocall Structuring">
+<meta property="og:description" content="A hypothetical Euro Stoxx 50 autocallable note priced under local volatility on Eurex option settlements, cross-checked by a PDE, then stressed and hedged. Model output, not an offer.">
+<meta property="og:url" content="@@BASE_URL@@">
+<meta property="og:image" content="@@BASE_URL@@og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body id="top">
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="autocall-structuring, home">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M5 15.5h4v-4h4v-4h4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      autocall-structuring
+    </a>
+    <nav aria-label="Sections">
+      <a href="#pricing">Pricing</a><a href="#risk">Risk</a><a href="#method">Method</a><a href="#repricing">Repricing</a>
+    </nav>
+    <span class="sp"></span>
+    <span class="asof">Data as of {{pricing:valuation_date|date:long}}</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="hero-h">
+    <div>
+      <p class="asof asof-m">Data as of {{pricing:valuation_date|date:long}}</p>
+      <p class="eyebrow">Structured products research · Jules Ventre</p>
+      <h1 id="hero-h">A Euro Stoxx 50 autocall, priced on Eurex option settlements.</h1>
+      <p class="lede">Local-volatility Monte Carlo calibrated to the end-of-day settlement prices of Eurex OESX index options, treated as mid prices; cross-checked by a Crank-Nicolson PDE, then stressed and hedged. Every computed figure on this page is read from the project's results files.</p>
+
+      <div class="hero-fig">
+        <div class="label">Conditional coupon, quoted</div>
+        <div class="big">{{pricing:coupon_quoted|pct:2}}<span class="pa">p.a.</span></div>
+        <div class="sub">Solved at {{pricing:coupon_solved|pct:3}} <span class="se">SE {{pricing:coupon_solved_stderr|bp:2}} bp</span> on {{pricing:mc.n_paths|int}} paths at {{pricing:mc.steps_per_year|int}} steps per year, for a target model value of {{pricing:target_price|pct:0}}, a design assumption; quoted rounded down to the nearest 5 bp.</div>
+      </div>
+
+      <dl class="kpis">
+        <div>
+{% if pricing:flat_bs.skew_effect.coupon_difference_bp.value|num:0 == "0" %}
+          <dt>Same coupon as flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol, to the basis point</dt>
+          <dd>{{pricing:flat_bs.skew_effect.coupon_difference_bp.value|num:+1}} bp<span class="se">SE {{pricing:flat_bs.skew_effect.coupon_difference_bp.stderr|num:1}}</span></dd>
+{% elif pricing:flat_bs.skew_effect.coupon_difference_bp.value|sign == "+" %}
+          <dt>More coupon than flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol</dt>
+          <dd>+{{pricing:flat_bs.skew_effect.coupon_difference_bp.value|num:0}} bp<span class="se">SE {{pricing:flat_bs.skew_effect.coupon_difference_bp.stderr|num:1}}</span></dd>
+{% else %}
+          <dt>Less coupon than flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol</dt>
+          <dd>{{pricing:flat_bs.skew_effect.coupon_difference_bp.value|num:0}} bp<span class="se">SE {{pricing:flat_bs.skew_effect.coupon_difference_bp.stderr|num:1}}</span></dd>
+{% endif %}
+        </div>
+        <div>
+          <dt>Monte Carlo minus PDE, headline seed (<a href="#method">pooled seeds</a>)</dt>
+          <dd>{{pde:mc_headline_minus_pde_bp.value|num:+2}} bp<span class="se">SE {{pde:mc_headline_minus_pde_bp.stderr|num:2}}</span></dd>
+        </div>
+        <div>
+          <dt>Value at the quoted coupon</dt>
+          <dd>{{pricing:price_at_quoted|pct:2}}<span class="se">SE {{pricing:price_at_quoted_stderr|pct:2}}</span></dd>
+        </div>
+      </dl>
+    </div>
+
+    <aside class="ts" aria-label="Indicative terms">
+      <div class="ts-top"><b>Indicative terms</b><span>Model output, not an offer</span></div>
+      <div class="ts-title">
+        <div class="t1">Autocallable note on SX5E, memory coupon</div>
+        <div class="t2">Initial level: SX5E close on {{pricing:valuation_date|date:long}} · EUR</div>
+      </div>
+      <dl>
+        <div class="row"><dt>Maturity</dt><dd>{{pricing:spec.maturity_years|int}} years, annual observations</dd></div>
+        <div class="row"><dt>Autocall</dt><dd>At or above the initial level on any observation from the first, no step-down: par plus the year's coupon and the coupons held in memory</dd></div>
+        <div class="row"><dt>Coupon</dt><dd>{{pricing:coupon_quoted|pct:2}} p.a. if at or above {{pricing:spec.coupon_barrier|pct:0}} of initial, with memory<small>The coupon barrier is a design choice; memory catches up missed coupons</small></dd></div>
+        <div class="row"><dt>Protection barrier</dt><dd>{{pricing:spec.protection_barrier|pct:0}}, European, observed at maturity only<small>Below it, the full index loss</small></dd></div>
+        <div class="row"><dt>Price</dt><dd>Issued at par, for a target model value of {{pricing:target_price|pct:0}} (an assumption)<small>Issuer margin {{pricing:issuer_margin_at_quoted.value|pct:2}} of par <span class="se">SE {{pricing:issuer_margin_at_quoted.stderr|pct:2}}</span>, distribution included: the consequence of that target</small></dd></div>
+        <div class="row"><dt>Credit</dt><dd>Hypothetical issuer: no issuer credit spread in the model value</dd></div>
+      </dl>
+      <div class="ladder">
+        <div class="lt">Index level, % of initial · the {{pricing:spec.protection_barrier|pct:0}} barrier applies at maturity only</div>
+<!-- chart:ladder -->
+      </div>
+    </aside>
+  </section>
+
+  <section id="ending" class="card" aria-labelledby="end-h">
+    <div class="end-head">
+      <div>
+        <h2 id="end-h">How the note ends</h2>
+        <p>Probability of each outcome at issue, local-vol model.{% if pricing:decomposition.end_probability_by_observation[0].probability.value > 0.5 %} Most paths are called at the first observation.{% endif %}</p>
+      </div>
+      <div class="end-stats">
+        <div class="stat">
+          <div class="k">Expected life</div>
+          <div class="val">{{pricing:decomposition.expected_life_years.value|num:2}} years</div><div class="sub">SE {{pricing:decomposition.expected_life_years.stderr|num:4}}</div>
+        </div>
+        <div class="stat">
+          <div class="k">Capital loss at maturity</div>
+          <div class="val">{{pricing:decomposition.maturity.p_capital_loss.value|pct:1}}</div><div class="sub">of paths · SE {{pricing:decomposition.maturity.p_capital_loss.stderr|pct:2}}</div>
+        </div>
+        <div class="stat">
+          <div class="k">Loss given a loss</div>
+          <div class="val">{{pricing:decomposition.maturity.expected_loss_given_loss.value|pct:1}}</div><div class="sub">SE {{pricing:decomposition.maturity.expected_loss_given_loss.stderr|pct:2}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="endbar">
+<!-- chart:ending-model -->
+    </div>
+
+    <table class="end-table">
+      <thead>
+        <tr><th scope="col">Outcome</th><th scope="col">Local-vol model</th></tr>
+      </thead>
+      <tbody>
+{% for o in pricing:decomposition.end_probability_by_observation %}
+{% if o:observation_year < pricing:spec.maturity_years %}
+        <tr><th scope="row" class="call"><i class="k"></i>Called at year {{o:observation_year|int}}</th><td>{{o:probability.value|pct:1}}<span class="se">SE {{o:probability.stderr|pct:2}}</span></td></tr>
+{% else %}
+        <tr><th scope="row" class="held">Held to maturity</th><td>{{o:probability.value|pct:1}}<span class="se">SE {{o:probability.stderr|pct:2}}</span></td></tr>
+{% endif %}
+{% endfor %}
+        <tr><th scope="row" class="par"><i class="k"></i>Par repaid at maturity</th><td>{{pricing:decomposition.maturity.p_full_redemption.value|pct:1}}<span class="se">SE {{pricing:decomposition.maturity.p_full_redemption.stderr|pct:2}}</span></td></tr>
+        <tr><th scope="row" class="loss"><i class="k"></i>Capital loss at maturity</th><td>{{pricing:decomposition.maturity.p_capital_loss.value|pct:1}}<span class="se">SE {{pricing:decomposition.maturity.p_capital_loss.stderr|pct:2}}</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="end-foot">
+      <p>Risk-neutral probabilities from {{pricing:mc.n_paths|int}} local-vol paths at {{pricing:mc.steps_per_year|int}} steps per year: a pricing measure, not a forecast.{% if pricing:decomposition.maturity.p_terminal_below_lowest_quoted_strike.value > 0 %} {{pricing:decomposition.maturity.p_terminal_below_lowest_quoted_strike.value|pct:1}} <span class="se">SE {{pricing:decomposition.maturity.p_terminal_below_lowest_quoted_strike.stderr|pct:2}}</span> of paths end below the lowest fitted strike, where the surface is extrapolated: the two loss figures carry that caveat.{% endif %} Each probability is rounded on its own, so rows may not add up.</p>
+    </div>
+  </section>
+
+  <div class="stack">
+
+    <section id="pricing" class="panel" aria-labelledby="pricing-h">
+      <p class="sec-k">Pricing</p>
+{% if pricing:flat_bs.skew_effect.coupon_difference_bp.value|num:0 == "0" %}
+      <h2 id="pricing-h">Local vol and flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol pay the same coupon, to the basis point.</h2>
+{% elif pricing:flat_bs.skew_effect.coupon_difference_bp.value|sign == "+" %}
+      <h2 id="pricing-h">Local vol pays {{pricing:flat_bs.skew_effect.coupon_difference_bp.value|num:0}} bp more than flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol<span class="se">SE {{pricing:flat_bs.skew_effect.coupon_difference_bp.stderr|num:1}} bp</span>.</h2>
+{% else %}
+      <h2 id="pricing-h">Local vol pays {{pricing:coupon_solved|pct:3}}<span class="se">SE {{pricing:coupon_solved_stderr|bp:2}} bp</span>, less than flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol, which pays {{pricing:flat_bs.variants.5y_atm_forward_vol.coupon_solved.value|pct:2}}<span class="se">SE {{pricing:flat_bs.variants.5y_atm_forward_vol.coupon_solved.stderr|bp:1}} bp</span>.</h2>
+{% endif %}
+      <p class="take">Flat Black-Scholes at the {{pricing:spec.maturity_years|int}}-year ATM-forward vol of {{pricing:flat_bs.variants.5y_atm_forward_vol.flat_sigma|pct:2}} pays {{pricing:flat_bs.variants.5y_atm_forward_vol.coupon_solved.value|pct:2}} <span class="se">SE {{pricing:flat_bs.variants.5y_atm_forward_vol.coupon_solved.stderr|bp:1}} bp</span>. Local volatility prices the down-and-in put, knocked in below {{pricing:spec.protection_barrier|pct:0}} of initial at maturity, on the low-strike wing of the smile. Per unit of the flat-vol coupon annuity, the put moves the coupon by {{pricing:flat_bs.skew_effect.attribution_of_the_coupon_difference.put_as_borne.coupon_bp|num:+0}} bp <span class="se">SE {{pricing:flat_bs.skew_effect.attribution_of_the_coupon_difference.put_as_borne.stderr_bp|num:1}}</span> and the redemption timing by {{pricing:flat_bs.skew_effect.attribution_of_the_coupon_difference.redemption_timing.coupon_bp|num:+0}} bp <span class="se">SE {{pricing:flat_bs.skew_effect.attribution_of_the_coupon_difference.redemption_timing.stderr_bp|num:1}}</span>; the change of that annuity moves it by {{pricing:flat_bs.skew_effect.attribution_of_the_coupon_difference.annuity.coupon_bp|num:+0}} bp <span class="se">SE {{pricing:flat_bs.skew_effect.attribution_of_the_coupon_difference.annuity.stderr_bp|num:1}}</span>, and local vol pays {{pricing:coupon_solved|pct:3}} <span class="se">SE {{pricing:coupon_solved_stderr|bp:2}} bp</span>: a flat model needs {{pricing:flat_bs.implied_flat_vol_of_note.flat_sigma|pct:2}} <span class="se">SE {{pricing:flat_bs.implied_flat_vol_of_note.stderr|pct:2}}</span> vol to agree, {% if pricing:flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.value|num:2 == "0.00" %}at the ATM-forward level{% elif pricing:flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.value|sign == "+" %}{{pricing:flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.value|num:2}} points above the ATM-forward level <span class="se">SE {{pricing:flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.stderr|num:2}}</span>{% else %}below the ATM-forward level, a gap of {{pricing:flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.value|num:+2}} points <span class="se">SE {{pricing:flat_bs.skew_effect.implied_flat_vol_minus_5y_atm_forward_vol_vol_points.stderr|num:2}}</span>{% endif %}.</p>
+      <div class="sub-grid">
+        <div>
+          <div class="ch-h">Solved coupon against a flat volatility</div>
+          <div class="ch-s">Coupon for a {{pricing:target_price|pct:0}} model value, {{pricing:flat_bs.n_paths|int}} paths per point</div>
+          <div class="chart-box">
+<!-- chart:flat-vol -->
+          </div>
+        </div>
+        <div>
+          <div class="ch-h">From flat Black-Scholes to local volatility</div>
+          <div class="ch-s">Components in coupon basis points: one exact decomposition (put and timing valued per unit of the flat-vol coupon annuity); standard errors Monte Carlo only</div>
+          <div class="chart-box">
+<!-- chart:bridge -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="duo">
+      <section id="risk" class="panel" aria-labelledby="risk-h">
+        <p class="sec-k">Risk</p>
+{% if risk:scenarios.crisis_2008_like.unhedged_eur|sign == "+" %}
+        <h2 id="risk-h">The issuer is long the put, and gains in a 2008-like crash.</h2>
+{% elif risk:scenarios.crisis_2008_like.unhedged_eur|sign == "-" %}
+        <h2 id="risk-h">The issuer loses in a 2008-like crash.</h2>
+{% else %}
+        <h2 id="risk-h">A 2008-like crash leaves the issuer's P&amp;L flat.</h2>
+{% endif %}
+        <p class="take">The issuer is {% if risk:vega_by_maturity_bucket.parallel.bank_eur_per_10m|num:0 == "0" %}flat in vega{% elif risk:vega_by_maturity_bucket.parallel.bank_eur_per_10m|sign == "+" %}long vega{% else %}short vega{% endif %}, {{risk:vega_by_maturity_bucket.parallel.bank_eur_per_10m|num:+0}} EUR per vol point <span class="se">SE {{risk:vega_by_maturity_bucket.parallel.bank_stderr_eur_per_10m|num:0}}</span> on a parallel shift of the quotes; by expiry bucket of the quotes, {% for b in risk:vega_by_maturity_bucket.buckets sep "; " %}{{b:bucket_years[0]|num:1}} to {{b:bucket_years[1]|num:1}} years: {{b:central.bank_eur_per_10m|num:+0}} <span class="se">SE {{b:central.bank_stderr_eur_per_10m|num:0}}</span>{% if b:bucket_years[0] >= pricing:spec.maturity_years %} (beyond the note's last observation: refit leakage, not an exposure){% endif %}{% endfor %}. Issuer P&amp;L in EUR per EUR {{risk:notional_eur|int}} of notes sold, on {{risk:mc.n_paths|int}} paths at {{risk:mc.steps_per_year|int}} steps per year.</p>
+        <div class="ch-h">Vega by expiry bucket of the quotes</div>
+        <div class="ch-s">EUR per vol point on the quotes of each bucket, surface refitted; {{risk:mc.n_paths|int}} paths at {{risk:mc.steps_per_year|int}} steps per year</div>
+        <div class="chart-box">
+<!-- chart:vega -->
+        </div>
+        <div class="ch-h">Instantaneous crash at inception</div>
+        <div class="scen">
+          <div class="s">
+            <div class="nm">2008-like<small>Spot {{risk:scenarios.crisis_2008_like.spot_move|pct:0}}, vols {{risk:scenarios.crisis_2008_like.vol_move_vol_points|num:+0}} pts, dividend yield ×{{risk:scenarios.crisis_2008_like.dividend_scale|num:2}}</small></div>
+            <div><div class="k">Note value</div><div class="n">{{risk:scenarios.crisis_2008_like.note_price|pct:1}}<span class="se">SE {{risk:scenarios.crisis_2008_like.note_price_stderr|pct:2}}</span></div></div>
+            <div><div class="k">Unhedged</div><div class="n">{{risk:scenarios.crisis_2008_like.unhedged_eur|int:+}}<span class="se">SE {{risk:scenarios.crisis_2008_like.unhedged_stderr|int}}</span></div></div>
+            <div><div class="k">Delta-hedged</div><div class="n">{{risk:scenarios.crisis_2008_like.delta_hedged_eur|int:+}}<span class="se">SE {{risk:scenarios.crisis_2008_like.delta_hedged_stderr|int}}</span></div></div>
+          </div>
+        </div>
+        <p class="fine">Issuer P&amp;L in EUR per EUR {{risk:notional_eur|int}} of notes sold. Instantaneous repricing at inception: no rehedging path, funding or bid-offer.</p>
+      </section>
+      <section id="method" class="panel" aria-labelledby="method-h">
+        <p class="sec-k">Method and checks</p>
+{% if pde:mc_headline_minus_pde_bp.within_2se %}
+        <h2 id="method-h">On the headline seed, Monte Carlo and PDE agree within two standard errors at {{pricing:mc.steps_per_year|int}} steps per year: {{pde:mc_headline_minus_pde_bp.value|num:+2}} bp<span class="se">SE {{pde:mc_headline_minus_pde_bp.stderr|num:2}}</span>.</h2>
+{% else %}
+        <h2 id="method-h">On the headline seed, Monte Carlo and PDE differ by {{pde:mc_headline_minus_pde_bp.value|num:+2}} bp<span class="se">SE {{pde:mc_headline_minus_pde_bp.stderr|num:2}}</span> at {{pricing:mc.steps_per_year|int}} steps per year, more than two standard errors.</h2>
+{% endif %}
+        <p class="take">A Crank-Nicolson PDE on the same local vol prices the coupon at {{pde:timestep_bias.pde_coupon|pct:3}}, with no sampling error; the headline Monte Carlo is set against it on its own seed. Pooled over the headline seed and {{pricing:timestep_check.independent_seeds|len}} independent seeds of {{pricing:timestep_check.independent_seeds[0].n_paths|int}} paths, all at {{pricing:mc.steps_per_year|int}} steps per year, the coupon is {{pricing:timestep_check.pooled_coupon_solved_headline_grid.value|pct:3}} <span class="se">SE {{pricing:timestep_check.pooled_coupon_solved_headline_grid.stderr|bp:2}} bp</span>, against {{pde:timestep_bias.pde_coupon|pct:3}} for the PDE; a fit linear in the time step leaves a bias of {{validation:timestep_convergence.dt_extrapolation.coupon_bias_bp_at_reference_steps|num:+2}} bp <span class="se">SE {{validation:timestep_convergence.dt_extrapolation.coupon_bias_bp_at_reference_steps_stderr|num:2}}</span> at {{validation:reference_mc.steps_per_year|int}} steps per year, on {{validation:timestep_convergence.n_paths|int}} paths per grid{% if validation:timestep_convergence.pricing_check_comparison.agree %}{% elif validation:timestep_convergence.pricing_check_comparison.z > 0 %}; that standard error assumes an error linear in the time step, and the {{validation:timestep_convergence.pricing_check_comparison.check_steps_per_year|int}}-step minus {{validation:timestep_convergence.pricing_check_comparison.headline_steps_per_year|int}}-step gap measured directly lies above the line's prediction, at a z-score of {{validation:timestep_convergence.pricing_check_comparison.z|num:+1}}{% else %}; that standard error assumes an error linear in the time step, and the {{validation:timestep_convergence.pricing_check_comparison.check_steps_per_year|int}}-step minus {{validation:timestep_convergence.pricing_check_comparison.headline_steps_per_year|int}}-step gap measured directly lies below the line's prediction, at a z-score of {{validation:timestep_convergence.pricing_check_comparison.z|num:+1}}{% endif %}.</p>
+{% for s in pricing:timestep_check.independent_seeds if s:n_paths != pricing:timestep_check.independent_seeds[0].n_paths %}
+        @@SEED_GRID@@
+{% else %}
+{% endfor %}
+        <div class="ch-h">Monte Carlo minus PDE coupon, by Euler steps per year</div>
+        <div class="ch-s">Same seed and {{pde:timestep_bias.n_paths|int}} paths per row; whiskers: two standard errors</div>
+        <div class="chart-box">
+<!-- chart:pde-bias -->
+        </div>
+        <ul class="checks">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.2 7.2 6.1 9 9.8 5.2" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>No typed results.</b> Every computed figure on this page is read from the project's results files, then formatted; only definitions, such as the 100,000-path reference, are written by hand.</span></li>
+{% if calibration:arbitrage.final_wide_grid.n_butterfly_violations == 0 and calibration:arbitrage.final_wide_grid.n_calendar_violations == 0 %}
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25" fill="none" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.2 7.2 6.1 9 9.8 5.2" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Surface.</b> {{calibration:n_quotes_used|int}} Eurex settlements, RMSE {{calibration:fit.final_rmse_vol_points_unweighted|num:2}} vol points, largest error {{calibration:fit.final_max_abs_error_vol_points|num:2}} vol points. No butterfly or calendar violation on {{calibration:arbitrage.final_wide_grid.n_points|int}} grid points (checked on a grid, not proven).</span></li>
+{% else %}
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><path d="M7 3.8v4M7 9.9v.3" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>Surface.</b> {{calibration:n_quotes_used|int}} Eurex settlements, RMSE {{calibration:fit.final_rmse_vol_points_unweighted|num:2}} vol points, largest error {{calibration:fit.final_max_abs_error_vol_points|num:2}} vol points. {{calibration:arbitrage.final_wide_grid.n_butterfly_violations|int}} butterfly and {{calibration:arbitrage.final_wide_grid.n_calendar_violations|int}} calendar violations on {{calibration:arbitrage.final_wide_grid.n_points|int}} grid points (checked on a grid, not proven).</span></li>
+{% endif %}
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.25" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/><path d="M7 6.4v4M7 4.1v.3" fill="none" stroke="var(--ink-2)" stroke-width="1.6" stroke-linecap="round"/></svg><div><b>Failures are published.</b> {% for c in validation:checks if c:value == false sep "" last "Of the " %}{% for g in validation:checks if g:value == false and g:key != c:key %}{% else %}Of the {% endfor %}{% else %}All {% endfor %}{{validation:checks|len}}{% for c in validation:checks if c:value == false sep "" last " checks, these fail and stay published:<ul class=\u0022fails\u0022>" %}{% for g in validation:checks if g:value == false and g:key != c:key %}{% else %} checks, one fails and stays published:<ul class="fails">{% endfor %}{% else %} checks pass.{% endfor %}{% for c in validation:checks if c:value == false %}<li>{% if c:key == "vanilla_repricing_52_steps" %}vanilla and digital repricing against the fitted surface, on {{validation:vanilla_repricing.n_paths|int}} paths at {{validation:vanilla_repricing.steps_per_year|int}} steps per year{% elif c:key == "vanilla_repricing_252_steps" %}
+vanilla and digital repricing against the fitted surface, on {{validation:vanilla_repricing_252.n_paths|int}} paths at {{validation:vanilla_repricing_252.steps_per_year|int}} steps per year{% elif c:key == "vanilla_repricing_1008_steps_T_le_1" %}
+vanilla and digital repricing against the fitted surface for maturities up to one year, on {{validation:vanilla_repricing_1008.n_paths|int}} paths at {{validation:vanilla_repricing_1008.steps_per_year|int}} steps per year{% elif c:key == "vanilla_repricing_dt_to_zero" %}
+vanilla and digital repricing extrapolated to a zero time step, from {{validation:vanilla_repricing.n_paths|int}} paths at {{validation:vanilla_repricing.steps_per_year|int}} and {{validation:vanilla_repricing_252.n_paths|int}} at {{validation:vanilla_repricing_252.steps_per_year|int}} steps per year, and {{validation:vanilla_repricing_1008.n_paths|int}} at {{validation:vanilla_repricing_1008.steps_per_year|int}} for maturities up to one year{% elif c:key == "eurex_vs_settlement_52_steps" %}
+the model against Eurex settlements, on {{validation:eurex_repricing.n_paths|int}} paths at {{validation:eurex_repricing.steps_per_year|int}} steps per year{% elif c:key == "eurex_vs_surface_52_steps" %}
+the simulation against the fitted surface at Eurex strikes and expiries, on {{validation:eurex_repricing.n_paths|int}} paths at {{validation:eurex_repricing.steps_per_year|int}} steps per year{% elif c:key == "eurex_vs_settlement_252_steps" %}
+the model against Eurex settlements, on {{validation:eurex_repricing_252.n_paths|int}} paths at {{validation:eurex_repricing_252.steps_per_year|int}} steps per year{% elif c:key == "eurex_vs_surface_252_steps" %}
+the simulation against the fitted surface at Eurex strikes and expiries, on {{validation:eurex_repricing_252.n_paths|int}} paths at {{validation:eurex_repricing_252.steps_per_year|int}} steps per year{% elif c:key == "static_replication_local_vol_reference_mc_steps" %}
+static replication of the note under local vol, on {% for r in validation:static_replication.local_vol.runs if r:mc.steps_per_year == validation:reference_mc.steps_per_year sep ", " last " and " %}{{r:mc.n_paths|int}} paths at {{r:mc.steps_per_year|int}} steps per year{% else %}@@CHECK_GRID@@{% endfor %}{% elif c:key == "static_replication_local_vol_252_steps" %}
+static replication of the note under local vol, on {% for r in validation:static_replication.local_vol.runs if r:mc.steps_per_year == 252 sep ", " last " and " %}{{r:mc.n_paths|int}} paths at {{r:mc.steps_per_year|int}} steps per year{% else %}@@CHECK_GRID@@{% endfor %}{% elif c:key == "static_replication_flat_bs" %}
+static replication of the note under flat Black-Scholes, on {% for r in validation:static_replication.flat_bs.runs if r:mc.steps_per_year == validation:reference_mc.steps_per_year sep ", " last " and " %}{{r:mc.n_paths|int}} paths at {{r:mc.steps_per_year|int}} steps per year{% else %}@@CHECK_GRID@@{% endfor %}{% elif c:key == "mc_stderr_matches_seed_dispersion" %}
+Monte Carlo standard errors against the dispersion of independent seeds, on {{validation:mc_convergence.seeds_at_reference_n_paths.n_paths|int}} paths at {{validation:mc_convergence.steps_per_year|int}} steps per year{% elif c:key == "timestep_reference_mc_adequate_by_criterion" %}
+the time-step criterion for the grid of {{validation:reference_mc.steps_per_year|int}} steps per year, against {{validation:timestep_convergence.reference_steps_per_year|int}} steps per year on {{validation:timestep_convergence.n_paths|int}} paths per grid{% elif c:key == "timestep_fitted_coupon_bias_at_reference_mc_below_1bp" %}
+a fitted time-step bias of the coupon under one basis point at {{validation:reference_mc.steps_per_year|int}} steps per year, on {{validation:timestep_convergence.n_paths|int}} paths per grid{% elif c:key == "antithetic_reduces_variance_and_stderr_consistent" %}
+antithetic variance reduction, on {{validation:antithetic.n_paths|int}} paths at {{validation:antithetic.steps_per_year|int}} steps per year{% else %}
+@@UNKNOWN_CHECK@@{% endif %}</li>{% else %}{% endfor %}{% for c in validation:checks if c:value == false sep "" last "</ul>" %}{% for g in validation:checks if g:value == false and g:key != c:key %}{% else %}</ul>{% endfor %}{% else %}{% endfor %}{% if validation:vanilla_repricing_252.n_failed_inside_2sd > 0 %} For example, of the {{validation:vanilla_repricing_252.n_inside_2sd|int}} repricings (vanillas, forwards and digitals) whose strike lies within two standard deviations of the forward, {{validation:vanilla_repricing_252.n_failed_inside_2sd|int}} {% if validation:vanilla_repricing_252.n_failed_inside_2sd == 1 %}fails{% else %}fail{% endif %}, on {{validation:vanilla_repricing_252.n_paths|int}} paths at {{validation:vanilla_repricing_252.steps_per_year|int}} steps per year.{% endif %}</div></li>
+        </ul>
+      </section>
+    </div>
+
+    <section id="repricing" class="panel" aria-labelledby="repricing-h">
+      <p class="sec-k">Repricing</p>
+      <h2 id="repricing-h">The coupon, re-solved on each settlement date.</h2>
+      <p class="take">Solved on each settlement date since {{market_history:summary.first_date|date:long}}, on {{market_history:mc.settings.n_paths|int}} paths at {{market_history:mc.settings.steps_per_year|int}} steps per year: between {{market_history:summary.coupon_min.value|pct:2}} <span class="se">SE {{market_history:summary.coupon_min.stderr|bp:1}} bp</span> on {{market_history:summary.coupon_min.date|date:long}} and {{market_history:summary.coupon_max.value|pct:2}} <span class="se">SE {{market_history:summary.coupon_max.stderr|bp:1}} bp</span> on {{market_history:summary.coupon_max.date|date:long}}; largest daily move {{market_history:summary.largest_daily_move_bp.value|num:+1}} bp <span class="se">SE {{market_history:summary.largest_daily_move_bp.stderr|num:1}}</span>.</p>
+      <div class="sub-grid">
+        <div>
+          <div class="ch-h">Solved coupon by settlement date</div>
+          <div class="ch-s">{{market_history:mc.settings.n_paths|int}} paths at {{market_history:mc.settings.steps_per_year|int}} steps per year on each date, one seed (the headline uses {{pricing:mc.n_paths|int}} paths); band: two standard errors</div>
+          <div class="chart-box">
+<!-- chart:repricing -->
+          </div>
+        </div>
+        <div>
+          <div class="ch-h">The refresh pipeline</div>
+          <ol class="pipe" aria-label="Refresh pipeline"><li>fetch</li><li>build</li><li>health</li><li>calibrate</li><li>analyses</li><li>checks</li><li>docs</li><li>archive</li></ol>
+          <p class="fine">The pipeline refreshes the market data, the calibration and the analyses; the neural surrogate is trained by hand. In a run, a failed enforced check or source leaves the previous results in place.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="teachers" class="panel" aria-labelledby="teachers-h">
+      <p class="sec-k">Beyond Black-Scholes</p>
+{% if teachers:mode == "full" and teacher_anchors:mode == "full" and teachers:comparison.anchors_source.valuation_date == teacher_anchors:valuation_date %}
+<!-- assert teachers:summary[0].teacher == "bs" -->
+<!-- assert teachers:comparison.rule == "variance" -->
+<!-- assert teachers:comparison_atm.rule == "atm" -->
+<!-- assert teachers:comparison.base_scenario == "base" -->
+<!-- assert teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.levels[1] == 0.1 -->
+      <h2 id="teachers-h">Richer models teach networks of their own; their coupon gaps to Black-Scholes are shown under two matching rules.</h2>
+      <p class="take">The network of the neural surrogate card below learns a worst-of autocall on three assets under Black-Scholes, which has a flat smile and Gaussian tails. Other Monte Carlo models take its place as teacher, each with its own network of the same architecture and sizes. Their parameters are anchored on the Eurex index-option settlements of {{teacher_anchors:valuation_date|date:long}}: over {{teacher_anchors:eurex_fit.quotes.n_quotes|int}} of those quotes, the implied volatility of flat Black-Scholes misses by {{teacher_anchors:eurex_fit.rmse_vol_points.bs_flat.overall|num:2}} vol points (RMSE), that of Merton by {{teacher_anchors:eurex_fit.rmse_vol_points.merton.overall|num:2}}, Heston by {{teacher_anchors:eurex_fit.rmse_vol_points.heston.overall|num:2}} and Bates by {{teacher_anchors:eurex_fit.rmse_vol_points.bates.overall|num:2}}; the CEV model is anchored on the calibrated surface instead, not fitted to these quotes.
+      A fifth teacher, with a calm and a crisis regime estimated on past stock prices, is part of the project and is kept off this page.</p>
+      <div class="teach-scroll" tabindex="0" role="group" aria-label="Teacher models against Black-Scholes, base scenario">
+      <table class="teach-table">
+        <thead>
+          <tr><th scope="col" rowspan="2" class="l">Teacher</th><th scope="col" rowspan="2" class="l">What it adds</th><th scope="col" rowspan="2">Network price error, bp</th><th scope="col" colspan="2">Same average variance</th><th scope="col" colspan="2">Same at-the-money vol</th><th scope="col" rowspan="2">Worst stock below {{teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.levels[1]|pct:0}} at maturity</th></tr>
+          <tr><th scope="col">Fair coupon</th><th scope="col">Gap, bp p.a.</th><th scope="col">Fair coupon</th><th scope="col">Gap, bp p.a.</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Black-Scholes</th><td class="adds">Reference: flat smile, Gaussian tails</td><td>{% if teachers:summary[teacher="bs"].price_rmse_noise_adjusted_all_bp != null %}{{teachers:summary[teacher="bs"].price_rmse_noise_adjusted_all_bp|num:1}}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="bs"].fair_coupon_base != null %}{{teachers:summary[teacher="bs"].fair_coupon_base|pct:2}}{% if teachers:summary[teacher="bs"].fair_coupon_base_se != null %}<span class="se">({{teachers:summary[teacher="bs"].fair_coupon_base_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>reference</td><td>{% if teachers:summary[teacher="bs"].fair_coupon_base_atm_rule != null %}{{teachers:summary[teacher="bs"].fair_coupon_base_atm_rule|pct:2}}{% if teachers:summary[teacher="bs"].fair_coupon_base_atm_rule_se != null %}<span class="se">({{teachers:summary[teacher="bs"].fair_coupon_base_atm_rule_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>reference</td><td>{% if teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.probability_below[1] != null %}{{teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.probability_below[1]|pct:2}}{% if teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.probability_below_se_total[1] != null %}<span class="se">({{teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.probability_below_se_total[1]|vp:3}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td></tr>
+          <tr><th scope="row">Merton jump-diffusion</th><td class="adds">Market crashes, as jumps that hit the three stocks on the same dates</td><td>{% if teachers:summary[teacher="merton"].price_rmse_noise_adjusted_all_bp != null %}{{teachers:summary[teacher="merton"].price_rmse_noise_adjusted_all_bp|num:1}}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="merton"].fair_coupon_base != null %}{{teachers:summary[teacher="merton"].fair_coupon_base|pct:2}}{% if teachers:summary[teacher="merton"].fair_coupon_base_se != null %}<span class="se">({{teachers:summary[teacher="merton"].fair_coupon_base_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="merton"].coupon_gap_to_bs_base_bp != null %}{{teachers:summary[teacher="merton"].coupon_gap_to_bs_base_bp|num:+1}}{% if teachers:summary[teacher="merton"].coupon_gap_to_bs_base_se_bp != null %}<span class="se">({{teachers:summary[teacher="merton"].coupon_gap_to_bs_base_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="merton"].fair_coupon_base_atm_rule != null %}{{teachers:summary[teacher="merton"].fair_coupon_base_atm_rule|pct:2}}{% if teachers:summary[teacher="merton"].fair_coupon_base_atm_rule_se != null %}<span class="se">({{teachers:summary[teacher="merton"].fair_coupon_base_atm_rule_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="merton"].coupon_gap_to_bs_base_atm_rule_bp != null %}{{teachers:summary[teacher="merton"].coupon_gap_to_bs_base_atm_rule_bp|num:+1}}{% if teachers:summary[teacher="merton"].coupon_gap_to_bs_base_atm_rule_se_bp != null %}<span class="se">({{teachers:summary[teacher="merton"].coupon_gap_to_bs_base_atm_rule_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:comparison.scenarios[name="base"].teachers.merton.worst_of_at_maturity.levels[1] != teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.levels[1] %}@@WORST_OF_LEVEL@@{% endif %}{% if teachers:comparison.scenarios[name="base"].teachers.merton.worst_of_at_maturity.probability_below[1] != null %}{{teachers:comparison.scenarios[name="base"].teachers.merton.worst_of_at_maturity.probability_below[1]|pct:2}}{% if teachers:comparison.scenarios[name="base"].teachers.merton.worst_of_at_maturity.probability_below_se_total[1] != null %}<span class="se">({{teachers:comparison.scenarios[name="base"].teachers.merton.worst_of_at_maturity.probability_below_se_total[1]|vp:3}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td></tr>
+          <tr><th scope="row">Heston stochastic volatility</th><td class="adds">One variance factor common to the three stocks, correlated with them</td><td>{% if teachers:summary[teacher="heston"].price_rmse_noise_adjusted_all_bp != null %}{{teachers:summary[teacher="heston"].price_rmse_noise_adjusted_all_bp|num:1}}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="heston"].fair_coupon_base != null %}{{teachers:summary[teacher="heston"].fair_coupon_base|pct:2}}{% if teachers:summary[teacher="heston"].fair_coupon_base_se != null %}<span class="se">({{teachers:summary[teacher="heston"].fair_coupon_base_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="heston"].coupon_gap_to_bs_base_bp != null %}{{teachers:summary[teacher="heston"].coupon_gap_to_bs_base_bp|num:+1}}{% if teachers:summary[teacher="heston"].coupon_gap_to_bs_base_se_bp != null %}<span class="se">({{teachers:summary[teacher="heston"].coupon_gap_to_bs_base_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="heston"].fair_coupon_base_atm_rule != null %}{{teachers:summary[teacher="heston"].fair_coupon_base_atm_rule|pct:2}}{% if teachers:summary[teacher="heston"].fair_coupon_base_atm_rule_se != null %}<span class="se">({{teachers:summary[teacher="heston"].fair_coupon_base_atm_rule_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="heston"].coupon_gap_to_bs_base_atm_rule_bp != null %}{{teachers:summary[teacher="heston"].coupon_gap_to_bs_base_atm_rule_bp|num:+1}}{% if teachers:summary[teacher="heston"].coupon_gap_to_bs_base_atm_rule_se_bp != null %}<span class="se">({{teachers:summary[teacher="heston"].coupon_gap_to_bs_base_atm_rule_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:comparison.scenarios[name="base"].teachers.heston.worst_of_at_maturity.levels[1] != teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.levels[1] %}@@WORST_OF_LEVEL@@{% endif %}{% if teachers:comparison.scenarios[name="base"].teachers.heston.worst_of_at_maturity.probability_below[1] != null %}{{teachers:comparison.scenarios[name="base"].teachers.heston.worst_of_at_maturity.probability_below[1]|pct:2}}{% if teachers:comparison.scenarios[name="base"].teachers.heston.worst_of_at_maturity.probability_below_se_total[1] != null %}<span class="se">({{teachers:comparison.scenarios[name="base"].teachers.heston.worst_of_at_maturity.probability_below_se_total[1]|vp:3}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td></tr>
+          <tr><th scope="row">Bates</th><td class="adds">Both: the common variance factor and the common jumps</td><td>{% if teachers:summary[teacher="bates"].price_rmse_noise_adjusted_all_bp != null %}{{teachers:summary[teacher="bates"].price_rmse_noise_adjusted_all_bp|num:1}}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="bates"].fair_coupon_base != null %}{{teachers:summary[teacher="bates"].fair_coupon_base|pct:2}}{% if teachers:summary[teacher="bates"].fair_coupon_base_se != null %}<span class="se">({{teachers:summary[teacher="bates"].fair_coupon_base_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="bates"].coupon_gap_to_bs_base_bp != null %}{{teachers:summary[teacher="bates"].coupon_gap_to_bs_base_bp|num:+1}}{% if teachers:summary[teacher="bates"].coupon_gap_to_bs_base_se_bp != null %}<span class="se">({{teachers:summary[teacher="bates"].coupon_gap_to_bs_base_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="bates"].fair_coupon_base_atm_rule != null %}{{teachers:summary[teacher="bates"].fair_coupon_base_atm_rule|pct:2}}{% if teachers:summary[teacher="bates"].fair_coupon_base_atm_rule_se != null %}<span class="se">({{teachers:summary[teacher="bates"].fair_coupon_base_atm_rule_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="bates"].coupon_gap_to_bs_base_atm_rule_bp != null %}{{teachers:summary[teacher="bates"].coupon_gap_to_bs_base_atm_rule_bp|num:+1}}{% if teachers:summary[teacher="bates"].coupon_gap_to_bs_base_atm_rule_se_bp != null %}<span class="se">({{teachers:summary[teacher="bates"].coupon_gap_to_bs_base_atm_rule_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:comparison.scenarios[name="base"].teachers.bates.worst_of_at_maturity.levels[1] != teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.levels[1] %}@@WORST_OF_LEVEL@@{% endif %}{% if teachers:comparison.scenarios[name="base"].teachers.bates.worst_of_at_maturity.probability_below[1] != null %}{{teachers:comparison.scenarios[name="base"].teachers.bates.worst_of_at_maturity.probability_below[1]|pct:2}}{% if teachers:comparison.scenarios[name="base"].teachers.bates.worst_of_at_maturity.probability_below_se_total[1] != null %}<span class="se">({{teachers:comparison.scenarios[name="base"].teachers.bates.worst_of_at_maturity.probability_below_se_total[1]|vp:3}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td></tr>
+          <tr><th scope="row">CEV local volatility</th><td class="adds">A volatility that rises as the stock falls, hence a skew</td><td>{% if teachers:summary[teacher="cev"].price_rmse_noise_adjusted_all_bp != null %}{{teachers:summary[teacher="cev"].price_rmse_noise_adjusted_all_bp|num:1}}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="cev"].fair_coupon_base != null %}{{teachers:summary[teacher="cev"].fair_coupon_base|pct:2}}{% if teachers:summary[teacher="cev"].fair_coupon_base_se != null %}<span class="se">({{teachers:summary[teacher="cev"].fair_coupon_base_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="cev"].coupon_gap_to_bs_base_bp != null %}{{teachers:summary[teacher="cev"].coupon_gap_to_bs_base_bp|num:+1}}{% if teachers:summary[teacher="cev"].coupon_gap_to_bs_base_se_bp != null %}<span class="se">({{teachers:summary[teacher="cev"].coupon_gap_to_bs_base_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="cev"].fair_coupon_base_atm_rule != null %}{{teachers:summary[teacher="cev"].fair_coupon_base_atm_rule|pct:2}}{% if teachers:summary[teacher="cev"].fair_coupon_base_atm_rule_se != null %}<span class="se">({{teachers:summary[teacher="cev"].fair_coupon_base_atm_rule_se|bp:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:summary[teacher="cev"].coupon_gap_to_bs_base_atm_rule_bp != null %}{{teachers:summary[teacher="cev"].coupon_gap_to_bs_base_atm_rule_bp|num:+1}}{% if teachers:summary[teacher="cev"].coupon_gap_to_bs_base_atm_rule_se_bp != null %}<span class="se">({{teachers:summary[teacher="cev"].coupon_gap_to_bs_base_atm_rule_se_bp|num:1}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td><td>{% if teachers:comparison.scenarios[name="base"].teachers.cev.worst_of_at_maturity.levels[1] != teachers:comparison.scenarios[name="base"].teachers.bs.worst_of_at_maturity.levels[1] %}@@WORST_OF_LEVEL@@{% endif %}{% if teachers:comparison.scenarios[name="base"].teachers.cev.worst_of_at_maturity.probability_below[1] != null %}{{teachers:comparison.scenarios[name="base"].teachers.cev.worst_of_at_maturity.probability_below[1]|pct:2}}{% if teachers:comparison.scenarios[name="base"].teachers.cev.worst_of_at_maturity.probability_below_se_total[1] != null %}<span class="se">({{teachers:comparison.scenarios[name="base"].teachers.cev.worst_of_at_maturity.probability_below_se_total[1]|vp:3}})</span>{% else %}<span class="se">(SE not available)</span>{% endif %}{% else %}not available{% endif %}</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="take">The base scenario is the Black-Scholes point with volatility {{teachers:comparison.scenarios[name="base"].bs.sigma|pct:0}}, correlation {{teachers:comparison.scenarios[name="base"].bs.rho|num:2}}, rate {{teachers:comparison.scenarios[name="base"].bs.rate|pct:1}}, dividend yield {{teachers:comparison.scenarios[name="base"].bs.div|pct:1}}, protection barrier {{teachers:comparison.scenarios[name="base"].bs.barrier|pct:0}} and maturity {{teachers:comparison.scenarios[name="base"].bs.maturity|int}} years: a note on three stylised stocks, not the note at the top of the page. Each teacher is matched to it in two ways, with the same average variance of the returns as Black-Scholes or with the same at-the-money implied volatility at maturity; under both, with the same realised correlation. A gap depends on what is held equal, which is why both are shown.</p>
+      <p class="fine">Fair coupon: the coupon that sets the model value at {{teachers:comparison.target_price|pct:0}} of notional; gap: teacher minus Black-Scholes under the same rule, in bp per annum. In brackets, standard errors, Monte Carlo and solved inputs included: bp after a coupon or a gap, percentage points after a probability. Network price error: RMSE in bp of notional of each network against its own teacher on out-of-sample points, net of label noise; the Black-Scholes row is the published network. Last column: share of all simulated paths, early redemptions included, on which the worst stock ends below that share of its initial level at maturity, same-variance rule.</p>
+      <p class="fine">Limits: parameters fitted to index options, or to the index surface for CEV, are given to three stylised stocks that share every parameter; a fitted parameter that ends on a bound of its calibration is set by that bound, not by the quotes{% if teacher_anchors:eurex_fit.bates.calibration.at_bounds|len > 1 %}, as some parameters of the Bates fit are{% elif teacher_anchors:eurex_fit.bates.calibration.at_bounds|len == 1 %}, as one parameter of the Bates fit is{% endif %}; no teacher has a jump specific to one stock, the risk a worst-of note is most exposed to; each network reproduces its teacher, discretisation included; these gaps are not corrections to the local-volatility price of the note at the top of the page; both files are run by hand, not by the refresh pipeline, and carry the valuation date of the anchors, {{teacher_anchors:valuation_date|date:long}}.</p>
+{% else %}
+      <h2 id="teachers-h">Other models as teachers of the network.</h2>
+      <p class="take">Networks taught by models other than Black-Scholes are part of the project; the result files at hand are a test run or do not match their anchors, so no figure of them is published on this page.</p>
+{% endif %}
+    </section>
+
+    <section aria-labelledby="tk-h">
+      <div class="tk-head"><h2 id="tk-h">Also in the toolkit</h2><p>Further analyses, each with its caveat.</p></div>
+      <div class="card tk">
+        <div class="c">
+          <div class="k">Model risk</div>
+          <div class="fig">{{model_risk:band_bp.min|num:1}} to {{model_risk:band_bp.max|num:1}}<span class="u">bp</span></div>
+          <p>Coupon change from local vol once a stochastic-variance factor with a fraction eta of the fitted vol of vol is added, leverage recalibrated to the same surface: the low end at eta {{model_risk:band_bp.eta_at_min|num:2}}, the high end at eta {{model_risk:band_bp.eta_at_max|num:2}}, on {{model_risk:settings.mc.n_paths|int}} paths at {{model_risk:settings.mc.steps_per_year|int}} steps per year.<small>eta is not identified by free data{% if not model_risk:leverage.repricing_check_v2.passed %}, and the recalibrated runs do not all reprice the vanillas within tolerance plus Monte Carlo error{% endif %}; {% if model_risk:band_bp.quotable %}quotable range.{% else %}indicative range, not quotable.{% endif %} The width of the band, not its Monte Carlo error, is the uncertainty shown.</small></p>
+        </div>
+        <div class="c">
+          <div class="k">Delta hedging</div>
+          <div class="fig">{{hedging:model_world.by_frequency.daily.pnl_std_eur|int}}<span class="u">EUR</span><span class="se">SE {{hedging:model_world.by_frequency.daily.pnl_std_stderr|int}}</span></div>
+          <p>Standard deviation of the issuer's P&amp;L, delta-hedged daily, per EUR {{hedging:settings.notional_eur|int}} of notes sold, on {{hedging:model_world.paths.n_paths|int}} paths at {{hedging:model_world.paths.steps_per_year|int}} steps per year. {% if hedging:model_world.by_frequency.daily.pnl_mean_within_2se_of_zero %}Mean consistent with zero over {{hedging:model_world.paths.n_paths|int}} paths.{% else %}The mean, {{hedging:model_world.by_frequency.daily.pnl_mean_eur|int:+}} EUR <span class="se">SE {{hedging:model_world.by_frequency.daily.pnl_mean_stderr|int}}</span>, is not consistent with zero.{% endif %}<small>Simulated under the model itself, zero costs.</small></p>
+        </div>
+        <div class="c">
+          <div class="k">Neural surrogate</div>
+          <div class="fig">{% if surrogate:speed.mc_matched_capped %}≥{% endif %}{{surrogate:speed.speedup.mc_matched_cpu_over_nn_single_cpu|num:0}}<span class="u">× faster</span></div>
+          <p>A network prices a worst-of autocall on three assets in flat-vol Black-Scholes, neither this note nor local vol, in {{surrogate:speed.nn_single_cpu_s|us:0}} µs: {% if surrogate:speed.mc_matched_capped %}at least {{surrogate:speed.speedup.mc_matched_cpu_over_nn_single_cpu|num:0}} times faster than the Monte Carlo pricer, which hit its path cap before matching the network's RMSE net of label noise, {{surrogate:accuracy_bp.all.price.rmse_noise_adjusted|num:1}} bp ({{surrogate:accuracy_bp.all.price.rmse|num:1}} bp before netting){% else %}{{surrogate:speed.speedup.mc_matched_cpu_over_nn_single_cpu|num:0}} times faster than the Monte Carlo pricer run on {{surrogate:speed.mc_matched_paths|int}} paths, the path count at which its test-set standard error equals the network's RMSE net of label noise, {{surrogate:accuracy_bp.all.price.rmse_noise_adjusted|num:1}} bp ({{surrogate:accuracy_bp.all.price.rmse|num:1}} bp before netting){% endif %}. Against the 100,000-path reference ({{surrogate:speed.mc_100k_cpu_float64_s|ms:1}} ms) it is {{surrogate:speed.speedup.mc_100k_cpu_over_nn_single_cpu|num:0}} times faster, {% if surrogate:speed.mc_100k_price_se_bp > surrogate:accuracy_bp.all.price.rmse %}and that reference is less precise than the network{% else %}though that reference is at least as precise as the network{% endif %}: a Monte Carlo standard error of {{surrogate:speed.mc_100k_price_se_bp|num:1}} bp against the network's {{surrogate:accuracy_bp.all.price.rmse|num:1}} bp.<small>RMSE in bp of notional on {{surrogate:accuracy_bp.all.price.n|int}} out-of-sample points; times are the best of {{surrogate:speed.mc_repeats|int}} Monte Carlo and {{surrogate:speed.nn_single_repeats|int}} network repeats on a shared laptop. Monte Carlo in float64, the reference pricer, against a float32 network; against a float32 Monte Carlo the factor is {% if surrogate:speed.mc_matched_capped %}at least {% endif %}{{surrogate:speed.speedup.mc_matched_cpu_float32_over_nn_single_cpu|num:0}}.</small></p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="b"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="6" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M5 15.5h4v-4h4v-4h4" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>autocall-structuring</div>
+      <p>Illustrative, non-binding, hypothetical product: no offer, no solicitation, no investment advice. The issuer is hypothetical: no issuer name, logo, ISIN or LEI is attached to this note, and the index is used as an illustration, without a licence from its administrator.</p>
+      <p>EURO STOXX 50® and STOXX® are registered trademarks of STOXX Ltd.; Eurex® is a registered trademark of Deutsche Börse AG. This is an independent personal project, not affiliated with, sponsored or endorsed by STOXX, Deutsche Börse or the ECB; the note described here has never been issued.</p>
+      <p>Data sources: Eurex, STOXX and the ECB (Source: ECB statistics, processed by the author). Derived figures only; no index or settlement series is reproduced.</p>
+    </div>
+    <div class="flinks">
+      <a href="@@LINKEDIN_URL@@"><span>Jules Ventre on LinkedIn</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

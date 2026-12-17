@@ -1,0 +1,2799 @@
+{
+  "accuracy_bp": {
+    "all": {
+      "A": {
+        "bias": -0.31297389711310863,
+        "mae": 3.8531064190302846,
+        "max_abs": 16.58483508706121,
+        "n": 512,
+        "p99_abs": 13.239968190174904,
+        "rms_label_se": 2.4695430239152993,
+        "rmse": 4.893385907195177,
+        "rmse_noise_adjusted": 4.224521616676573
+      },
+      "K": {
+        "bias": 1.2052613840578137,
+        "mae": 17.779774805435466,
+        "max_abs": 125.63316692411952,
+        "n": 512,
+        "p99_abs": 62.29739890801219,
+        "rms_label_se": 13.41127201782248,
+        "rmse": 23.086160960438242,
+        "rmse_noise_adjusted": 18.791184389368183
+      },
+      "coupon_98": {
+        "bias": 1.1302173524514143,
+        "mae": 5.8342271712021345,
+        "max_abs": 52.23218746583935,
+        "n": 512,
+        "p99_abs": 35.134409837367215,
+        "rms_label_se": 4.425346622157957,
+        "rmse": 9.179455982050834,
+        "rmse_noise_adjusted": 8.04230808910999
+      },
+      "price": {
+        "bias": -0.1642967586251928,
+        "mae": 4.79882951697157,
+        "max_abs": 21.63380941891335,
+        "n": 512,
+        "p99_abs": 16.133776688347083,
+        "rms_label_se": 3.2971916794358433,
+        "rmse": 6.094765988456902,
+        "rmse_noise_adjusted": 5.1258852389719065
+      }
+    },
+    "boundary": {
+      "A": {
+        "bias": -0.36339728027273566,
+        "mae": 4.012643034575906,
+        "max_abs": 16.58483508706121,
+        "n": 426,
+        "p99_abs": 13.248620770373588,
+        "rms_label_se": 2.4510506724685266,
+        "rmse": 5.069426543916871,
+        "rmse_noise_adjusted": 4.4375033617069555
+      },
+      "K": {
+        "bias": 0.5424930114925184,
+        "mae": 18.426220260024635,
+        "max_abs": 125.63316692411952,
+        "n": 426,
+        "p99_abs": 66.63204960912495,
+        "rms_label_se": 13.346986325333424,
+        "rmse": 23.899773702807664,
+        "rmse_noise_adjusted": 19.825668691793965
+      },
+      "coupon_98": {
+        "bias": 1.3680256701085047,
+        "mae": 6.145642265449127,
+        "max_abs": 52.23218746583935,
+        "n": 426,
+        "p99_abs": 38.70702444754431,
+        "rms_label_se": 4.511925013389127,
+        "rmse": 9.668976606642559,
+        "rmse_noise_adjusted": 8.551703999400036
+      },
+      "price": {
+        "bias": -0.2936467044391988,
+        "mae": 4.979908259910433,
+        "max_abs": 21.63380941891335,
+        "n": 426,
+        "p99_abs": 16.327923067375323,
+        "rms_label_se": 3.2644778233520997,
+        "rmse": 6.301668750610826,
+        "rmse_noise_adjusted": 5.390196061672279
+      }
+    },
+    "boundary_rule": "an input within 10% of its range from an edge of the domain (for the maturity: its two end values)",
+    "by_maturity": {
+      "2": {
+        "A": {
+          "n": 73,
+          "rmse": 5.399242605282382,
+          "rmse_noise_adjusted": 5.006925057316424
+        },
+        "K": {
+          "n": 73,
+          "rmse": 16.145421092866577,
+          "rmse_noise_adjusted": 14.780948686128005
+        },
+        "coupon_98": {
+          "n": 73,
+          "rmse": 12.653661385797994,
+          "rmse_noise_adjusted": 11.647405525118026
+        },
+        "price": {
+          "n": 73,
+          "rmse": 6.119622255771841,
+          "rmse_noise_adjusted": 5.631064218349666
+        }
+      },
+      "3": {
+        "A": {
+          "n": 73,
+          "rmse": 4.599739462537292,
+          "rmse_noise_adjusted": 4.0065410704910605
+        },
+        "K": {
+          "n": 73,
+          "rmse": 16.97252506354878,
+          "rmse_noise_adjusted": 14.258207467987223
+        },
+        "coupon_98": {
+          "n": 73,
+          "rmse": 7.956581264625455,
+          "rmse_noise_adjusted": 6.611365298793893
+        },
+        "price": {
+          "n": 73,
+          "rmse": 5.526140228418932,
+          "rmse_noise_adjusted": 4.73412876885982
+        }
+      },
+      "4": {
+        "A": {
+          "n": 74,
+          "rmse": 4.62322396595271,
+          "rmse_noise_adjusted": 3.9459132548256255
+        },
+        "K": {
+          "n": 74,
+          "rmse": 18.208266013602234,
+          "rmse_noise_adjusted": 14.300477287803812
+        },
+        "coupon_98": {
+          "n": 74,
+          "rmse": 9.694404747124937,
+          "rmse_noise_adjusted": 8.528565012298463
+        },
+        "price": {
+          "n": 74,
+          "rmse": 5.605162091368772,
+          "rmse_noise_adjusted": 4.62857936303352
+        }
+      },
+      "5": {
+        "A": {
+          "n": 73,
+          "rmse": 4.729954332011043,
+          "rmse_noise_adjusted": 4.015506829489699
+        },
+        "K": {
+          "n": 73,
+          "rmse": 22.146632190999654,
+          "rmse_noise_adjusted": 17.640041849205375
+        },
+        "coupon_98": {
+          "n": 73,
+          "rmse": 10.145799797935512,
+          "rmse_noise_adjusted": 9.185090111156414
+        },
+        "price": {
+          "n": 73,
+          "rmse": 6.401799299791302,
+          "rmse_noise_adjusted": 5.456575108869533
+        }
+      },
+      "6": {
+        "A": {
+          "n": 72,
+          "rmse": 4.666222099204881,
+          "rmse_noise_adjusted": 3.8506641514800424
+        },
+        "K": {
+          "n": 72,
+          "rmse": 22.037889755132248,
+          "rmse_noise_adjusted": 16.121501400839342
+        },
+        "coupon_98": {
+          "n": 72,
+          "rmse": 6.493464926208008,
+          "rmse_noise_adjusted": 4.936433658685993
+        },
+        "price": {
+          "n": 72,
+          "rmse": 5.786196539327636,
+          "rmse_noise_adjusted": 4.497548468032488
+        }
+      },
+      "7": {
+        "A": {
+          "n": 74,
+          "rmse": 4.3794208203378995,
+          "rmse_noise_adjusted": 3.499995021906894
+        },
+        "K": {
+          "n": 74,
+          "rmse": 30.696464176243246,
+          "rmse_noise_adjusted": 25.74789715140861
+        },
+        "coupon_98": {
+          "n": 74,
+          "rmse": 8.983378073584417,
+          "rmse_noise_adjusted": 7.939144937753982
+        },
+        "price": {
+          "n": 74,
+          "rmse": 5.714003832913886,
+          "rmse_noise_adjusted": 4.3741205436438335
+        }
+      },
+      "8": {
+        "A": {
+          "n": 73,
+          "rmse": 5.716492833433711,
+          "rmse_noise_adjusted": 5.009870001984117
+        },
+        "K": {
+          "n": 73,
+          "rmse": 30.472992289923372,
+          "rmse_noise_adjusted": 24.657048507738754
+        },
+        "coupon_98": {
+          "n": 73,
+          "rmse": 6.7800161793934155,
+          "rmse_noise_adjusted": 5.31395681573486
+        },
+        "price": {
+          "n": 73,
+          "rmse": 7.32081017116668,
+          "rmse_noise_adjusted": 6.270937483688001
+        }
+      }
+    },
+    "fair_coupon_mc_range": [
+      -0.022327559282280408,
+      0.8503590324062366
+    ],
+    "interior": {
+      "A": {
+        "bias": -0.06320225495030499,
+        "mae": 3.062843649001976,
+        "max_abs": 10.148934684507394,
+        "n": 86,
+        "p99_abs": 9.30918387132904,
+        "rms_label_se": 2.559175108902847,
+        "rmse": 3.9060851598753246,
+        "rmse_noise_adjusted": 2.9509530728512683
+      },
+      "K": {
+        "bias": 4.48827681095102,
+        "mae": 14.577614762935637,
+        "max_abs": 50.91589807510344,
+        "n": 86,
+        "p99_abs": 45.317991731762135,
+        "rms_label_se": 13.725271396904528,
+        "rmse": 18.536642499409627,
+        "rmse_noise_adjusted": 12.458894021229717
+      },
+      "coupon_98": {
+        "bias": -0.04776338384998851,
+        "mae": 4.2916361229554045,
+        "max_abs": 23.91610526503718,
+        "n": 86,
+        "p99_abs": 20.209611420224924,
+        "rms_label_se": 3.9687289201361593,
+        "rmse": 6.209515144804727,
+        "rmse_noise_adjusted": 4.775695665767883
+      },
+      "price": {
+        "bias": 0.47643669389534926,
+        "mae": 3.9018580693906926,
+        "max_abs": 11.188574701686827,
+        "n": 86,
+        "p99_abs": 10.823618522671334,
+        "rms_label_se": 3.4546745808457744,
+        "rmse": 4.943802703127867,
+        "rmse_noise_adjusted": 3.536440117959369
+      }
+    },
+    "n_boundary": 426,
+    "n_interior": 86,
+    "n_outside": 128,
+    "n_outside_beyond_training_box": 118,
+    "outside": {
+      "A": {
+        "bias": -3.858109550474686,
+        "mae": 24.330741148576582,
+        "max_abs": 345.37824281334895,
+        "n": 128,
+        "p99_abs": 183.61195962240694,
+        "rms_label_se": 2.4340059458303003,
+        "rmse": 51.94861352797099,
+        "rmse_noise_adjusted": 51.891560609931105
+      },
+      "K": {
+        "bias": 31.070117881051218,
+        "mae": 202.4082722822065,
+        "max_abs": 3760.0736621439455,
+        "n": 128,
+        "p99_abs": 3429.277750808205,
+        "rms_label_se": 12.501554210502434,
+        "rmse": 630.2206161869043,
+        "rmse_noise_adjusted": 630.0966086318218
+      },
+      "coupon_98": {
+        "bias": 19.21664244944883,
+        "mae": 50.06320603107084,
+        "max_abs": 1040.085056116915,
+        "n": 128,
+        "p99_abs": 699.829516234569,
+        "rms_label_se": 9.46912382557245,
+        "rmse": 147.93739821006233,
+        "rmse_noise_adjusted": 147.63403903957422
+      },
+      "price": {
+        "bias": -5.21346032540332,
+        "mae": 39.939172570363795,
+        "max_abs": 843.704960159024,
+        "n": 128,
+        "p99_abs": 577.5414701861885,
+        "rms_label_se": 3.0826640679505686,
+        "rmse": 112.84107531886492,
+        "rmse_noise_adjusted": 112.7989603735864
+      }
+    },
+    "outside_beyond_training_box": {
+      "A": {
+        "bias": -4.128006094782147,
+        "mae": 25.96510311747209,
+        "max_abs": 345.37824281334895,
+        "n": 118,
+        "p99_abs": 184.56961896874896,
+        "rms_label_se": 2.427982025979199,
+        "rmse": 54.07218451071572,
+        "rmse_noise_adjusted": 54.017645645126066
+      },
+      "K": {
+        "bias": 33.23886764341994,
+        "mae": 216.8415932333722,
+        "max_abs": 3760.0736621439455,
+        "n": 118,
+        "p99_abs": 3482.9739550448285,
+        "rms_label_se": 12.417957254447217,
+        "rmse": 656.291324589495,
+        "rmse_noise_adjusted": 656.1738314418373
+      },
+      "coupon_98": {
+        "bias": 21.33748971911762,
+        "mae": 53.65923940198938,
+        "max_abs": 1040.085056116915,
+        "n": 118,
+        "p99_abs": 709.4585184635305,
+        "rms_label_se": 9.778782614631512,
+        "rmse": 154.04045458687483,
+        "rmse_noise_adjusted": 153.72975333326605
+      },
+      "price": {
+        "bias": -5.586413582255289,
+        "mae": 42.8977077620741,
+        "max_abs": 843.704960159024,
+        "n": 118,
+        "p99_abs": 595.875440521243,
+        "rms_label_se": 3.0828736244881445,
+        "rmse": 117.51043034583624,
+        "rmse_noise_adjusted": 117.46998395453652
+      }
+    },
+    "outside_rule": "points of a scrambled Sobol design over the domain widened by 25% of each range per side (within the hard limits) that lie outside the domain; those beyond the training box were not seen in training at all"
+  },
+  "architecture": {
+    "activation": "SiLU",
+    "depth": 4,
+    "inputs": "the teacher's features in column order, each correlation replaced by sqrt(1 - x), every column mapped affinely to [-1, 1] over the domain; the maturity enters as a number",
+    "n_inputs": 7,
+    "n_parameters": 199938,
+    "outputs": "[A, K], standardised with the training label mean and sd",
+    "width": 256
+  },
+  "assumptions": [
+    "local volatility of CEV form, sigma (S / F(t))^(beta - 1), for a level between 50% and 200% of the forward: a function of the level relative to the forward only, the same at every date; no jump, no volatility factor of its own",
+    "outside that window the local volatility keeps its value on the edge (flat extrapolation in log-moneyness, as a tabulated local volatility beyond its grid): the elasticity describes the skew around the forward, not the volatility far from it (`window_share` measures the time spent outside)",
+    "local volatility kept within [2%, 200%] (floor and cap are guards: they do not bind for parameters of the domain; `cap_share` measures how often the cap binds)",
+    "the three assets share sigma, beta and the dividend yield (stylised family); rho is the equal pairwise correlation of their Brownian motions, the instantaneous correlation of the returns; the realised correlation over the life of a note (expected realised covariance over expected realised variance) is lower than a positive rho below one when beta differs from 1, and the anchors of the comparison across teachers solve rho for it",
+    "log-Euler scheme with 48 steps per year, the volatility read at the start of the step: exact when beta = 1, a discretisation error that shrinks with the step otherwise",
+    "flat continuously compounded rate, used for the drift and for the discounting"
+  ],
+  "domain": {
+    "barrier": [
+      0.4,
+      0.8
+    ],
+    "beta": [
+      -0.75,
+      1.0
+    ],
+    "div": [
+      0.0,
+      0.05
+    ],
+    "maturity": [
+      2,
+      8
+    ],
+    "rate": [
+      -0.01,
+      0.05
+    ],
+    "rho": [
+      0.0,
+      1.0
+    ],
+    "sigma": [
+      0.1,
+      0.45
+    ]
+  },
+  "features": [
+    "sigma",
+    "rho",
+    "rate",
+    "div",
+    "barrier",
+    "beta",
+    "maturity"
+  ],
+  "generated_by": "scripts/train_teachers.py",
+  "hard_limits": {
+    "barrier": [
+      null,
+      null
+    ],
+    "beta": [
+      null,
+      null
+    ],
+    "div": [
+      null,
+      null
+    ],
+    "maturity": [
+      null,
+      null
+    ],
+    "rate": [
+      null,
+      null
+    ],
+    "rho": [
+      -0.5,
+      1.0
+    ],
+    "sigma": [
+      0.02,
+      2.0
+    ]
+  },
+  "integer_features": [
+    "maturity"
+  ],
+  "label": "Local volatility (CEV)",
+  "mode": "full",
+  "n_inputs": 7,
+  "name": "cev",
+  "nested_bs_check": {
+    "A_difference_bp": [
+      -1.5933401430578975,
+      4.594312580827875,
+      -1.3360665920225667,
+      -0.7755563971478807,
+      -3.223127037969009,
+      -1.0476429301287116,
+      -3.66248162732119,
+      5.04327038695962
+    ],
+    "A_z": [
+      -0.9062802945961483,
+      1.288772195898066,
+      -0.3705987352068485,
+      -1.3528258633122068,
+      -1.5552956120203107,
+      -0.3227824404313857,
+      -1.1174861593119376,
+      1.7796599626882823
+    ],
+    "K_difference_bp": [
+      6.002730644298904,
+      13.080923303441239,
+      6.135932067279359,
+      -5.111923942275887,
+      -15.844714865129728,
+      0.17969112224403005,
+      -22.901278314126916,
+      -2.5117797497009597
+    ],
+    "K_z": [
+      0.3413871147727539,
+      0.6871956245192541,
+      0.32099470476860914,
+      -0.5162361429212641,
+      -0.8269742254813855,
+      0.012108226492260302,
+      -0.8391741406412621,
+      -0.1995933660304771
+    ],
+    "bs_device": "cpu",
+    "bs_dtype": "float64",
+    "bs_features": [
+      "sigma",
+      "rho",
+      "rate",
+      "div",
+      "barrier",
+      "maturity"
+    ],
+    "bs_points": [
+      [
+        0.18883816115558147,
+        0.7863698275759816,
+        0.028452470861375333,
+        0.03421750562265515,
+        0.44909956492483616,
+        4.0
+      ],
+      [
+        0.34519652081653474,
+        0.1199676813557744,
+        0.013491723369807007,
+        0.010567752830684186,
+        0.6201898824423552,
+        6.0
+      ],
+      [
+        0.4235605033580213,
+        0.6061684368178248,
+        0.043155951984226705,
+        0.045123881706967954,
+        0.7447555147111417,
+        8.0
+      ],
+      [
+        0.14240547898225486,
+        0.30011564772576094,
+        -0.001819667909294366,
+        0.024635347491130236,
+        0.5236522272229195,
+        2.0
+      ],
+      [
+        0.15584700545296074,
+        0.7047317009419203,
+        0.0065249176323413875,
+        0.016113255079835655,
+        0.5609643068164587,
+        4.0
+      ],
+      [
+        0.4000359684228897,
+        0.38893033377826214,
+        0.021562798861414198,
+        0.039713465794920924,
+        0.7820553857833148,
+        5.0
+      ],
+      [
+        0.2812103628646582,
+        0.8986068516969681,
+        -0.009914174005389213,
+        0.005132009508088231,
+        0.6574990034103394,
+        7.0
+      ],
+      [
+        0.2629073275718838,
+        0.195108562707901,
+        0.03510882409289479,
+        0.02566865826956928,
+        0.4863964803516865,
+        3.0
+      ]
+    ],
+    "max_abs_z": 1.7796599626882823,
+    "n_points": 8,
+    "network_error_bp": {
+      "A": {
+        "bias": -1.369082598172214,
+        "mae": 2.7075026051449207,
+        "max_abs": 8.290898411726921,
+        "n": 8,
+        "p99_abs": 8.031866432156713,
+        "rms_label_se": 1.980294389602788,
+        "rmse": 3.815345889945756,
+        "rmse_noise_adjusted": 3.2611805209821942
+      },
+      "K": {
+        "bias": 2.815939693171649,
+        "mae": 27.023489206036558,
+        "max_abs": 46.51019656925604,
+        "n": 8,
+        "p99_abs": 46.34548190975083,
+        "rms_label_se": 12.810062445371052,
+        "rmse": 30.949560246035706,
+        "rmse_noise_adjusted": 28.17405862790606
+      },
+      "coupon_98": {
+        "bias": 3.81032999950617,
+        "mae": 5.4672297378935415,
+        "max_abs": 16.51456527501982,
+        "n": 8,
+        "p99_abs": 16.004560726391368,
+        "rms_label_se": 4.234202065878947,
+        "rmse": 7.484436190229601,
+        "rmse_noise_adjusted": 6.171573377261671
+      },
+      "price": {
+        "bias": -1.143807422718333,
+        "mae": 3.848490408243487,
+        "max_abs": 11.823468812118543,
+        "n": 8,
+        "p99_abs": 11.41854530058767,
+        "rms_label_se": 2.471398763378058,
+        "rmse": 5.206745114784207,
+        "rmse_noise_adjusted": 4.582835677034756
+      }
+    },
+    "network_note": "the teacher's network at these points against the Black-Scholes legs (price at a coupon of 8%); the Black-Scholes limit sits on an edge of the teacher's domain",
+    "paths_per_point": 1000000,
+    "quantity": "teacher leg at its Black-Scholes limit minus the Black-Scholes leg, in combined standard errors (independent random numbers)",
+    "teacher_device": "mps",
+    "teacher_dtype": "float32",
+    "teacher_points": [
+      [
+        0.18883816115558147,
+        0.7863698275759816,
+        0.028452470861375333,
+        0.03421750562265515,
+        0.44909956492483616,
+        1.0,
+        4.0
+      ],
+      [
+        0.34519652081653474,
+        0.1199676813557744,
+        0.013491723369807007,
+        0.010567752830684186,
+        0.6201898824423552,
+        1.0,
+        6.0
+      ],
+      [
+        0.4235605033580213,
+        0.6061684368178248,
+        0.043155951984226705,
+        0.045123881706967954,
+        0.7447555147111417,
+        1.0,
+        8.0
+      ],
+      [
+        0.14240547898225486,
+        0.30011564772576094,
+        -0.001819667909294366,
+        0.024635347491130236,
+        0.5236522272229195,
+        1.0,
+        2.0
+      ],
+      [
+        0.15584700545296074,
+        0.7047317009419203,
+        0.0065249176323413875,
+        0.016113255079835655,
+        0.5609643068164587,
+        1.0,
+        4.0
+      ],
+      [
+        0.4000359684228897,
+        0.38893033377826214,
+        0.021562798861414198,
+        0.039713465794920924,
+        0.7820553857833148,
+        1.0,
+        5.0
+      ],
+      [
+        0.2812103628646582,
+        0.8986068516969681,
+        -0.009914174005389213,
+        0.005132009508088231,
+        0.6574990034103394,
+        1.0,
+        7.0
+      ],
+      [
+        0.2629073275718838,
+        0.195108562707901,
+        0.03510882409289479,
+        0.02566865826956928,
+        0.4863964803516865,
+        1.0,
+        3.0
+      ]
+    ]
+  },
+  "reused_model": false,
+  "scheme": {
+    "kind": "log_euler",
+    "steps_per_year": 48
+  },
+  "scheme_check": {
+    "applies": true,
+    "branch_shares": "shares of the path-steps of the default grid in the special branches of the scheme. cev: window_share, steps that start outside the log-moneyness window, where the local volatility is frozen at its edge value, and cap_share, steps at which the cap binds (a guard); neither measures the discretisation error, which arises where the volatility moves within a step. heston, bates: exponential branch of the QE scheme, and steps without the exact martingale correction",
+    "default_steps_per_year": 48,
+    "device": "mps",
+    "differences": "value minus the value on the finest grid (reference), in bp (probability, price per unit of notional, coupon per annum); independent simulations: the standard error is the root of the two squared errors",
+    "dtype": "float32",
+    "kind": "log_euler",
+    "paths_per_run": 4000000,
+    "payoffs": "digital = P(perf < level) and put = E[max(level - perf, 0)] of one asset (undiscounted, per unit of the initial level; mean of the three assets within a path), arrays indexed [date][level]; A, K and the fair coupon at the target price are those of the note on the worst of the three",
+    "points": [
+      {
+        "branch_shares_at_default": {
+          "cap_share": 0.0,
+          "window_share": 0.07448118055555555
+        },
+        "dates_years": [
+          1,
+          5
+        ],
+        "default_minus_reference": {
+          "fair_coupon_bp": 2.2351357644415093,
+          "fair_coupon_se_bp": 1.5818769899390608,
+          "max_abs_digital_bp": 8.413338203803189,
+          "max_abs_put_bp": 1.6397127287237634
+        },
+        "extrapolation": {
+          "applies": true,
+          "chi2": 2.439604803254118,
+          "default_minus_limit_bp": 1.4523043521171008,
+          "default_minus_limit_se_bp": 1.8513387190682307,
+          "degrees_of_freedom": 2,
+          "limit": 0.14422258363414114,
+          "limit_se": 0.0001168738526201447,
+          "model": "fair coupon = limit + c1 / n + c2 / n^2, n the steps per year; weighted least squares on the rows of the table (independent simulations, weights 1 / se^2)",
+          "reference_minus_limit_bp": 0.10184706419172775,
+          "reference_minus_limit_se_bp": 0.3843594638415883
+        },
+        "features": {
+          "barrier": 0.6,
+          "beta": -0.20754943362370154,
+          "div": 0.025,
+          "maturity": 5,
+          "rate": 0.02,
+          "rho": 0.5403097162501689,
+          "sigma": 0.20564169420469255
+        },
+        "inside_domain": true,
+        "levels": [
+          0.6,
+          0.8,
+          1.0
+        ],
+        "name": "base_anchor",
+        "rows": [
+          {
+            "A": 0.7270541132657845,
+            "A_minus_reference_bp": -8.976690949032973,
+            "A_minus_reference_se_bp": 1.7390260223012959,
+            "A_se": 0.00012288620312919733,
+            "K": 1.7486162417195141,
+            "K_minus_reference_bp": 4.45266605436867,
+            "K_minus_reference_se_bp": 10.634885676838548,
+            "K_se": 0.0007519897248203147,
+            "digital": [
+              [
+                0.030171667485557496,
+                0.16986700376403333,
+                0.5030660844502598
+              ],
+              [
+                0.20967125435284525,
+                0.33675308826126904,
+                0.5048108346053883
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -7.110833494961277,
+                6.362500096932234,
+                18.179174752235294
+              ],
+              [
+                8.256666736230212,
+                6.751666549667523,
+                4.793340060561535
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.8031492704851165,
+                1.5813276973937607,
+                0.3543892222801272
+              ],
+              [
+                1.624057246416365,
+                1.4580788107396234,
+                0.3929119490183486
+              ]
+            ],
+            "digital_se": [
+              [
+                5.6426730351961334e-05,
+                0.00011182561797612414,
+                3.1628949577601455e-05
+              ],
+              [
+                0.00011489329599639182,
+                0.00010309002668205802,
+                3.3190916892717315e-05
+              ]
+            ],
+            "fair_coupon": 0.1446548880762307,
+            "fair_coupon_minus_reference_bp": 4.766462295688056,
+            "fair_coupon_minus_reference_se_bp": 1.5821198448439606,
+            "fair_coupon_se": 0.0001119008277740705,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.0026249476573538886,
+                0.01961801637153806,
+                0.08428167654553499
+              ],
+              [
+                0.05431610837563574,
+                0.10810726899882875,
+                0.19181354371648895
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -1.4878721871846614,
+                -2.02195500683712,
+                1.0064104929957685
+              ],
+              [
+                -0.3692969916829769,
+                1.226300452451673,
+                2.4854981851582525
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.09659739194914387,
+                0.2887213619604743,
+                0.4614245733180073
+              ],
+              [
+                0.5762134718555815,
+                0.8222871988535634,
+                0.9355235437071605
+              ]
+            ],
+            "put_se": [
+              [
+                6.681716947141947e-06,
+                2.024775667089945e-05,
+                3.2434112291868974e-05
+              ],
+              [
+                4.071459246182555e-05,
+                5.811045482495074e-05,
+                6.610618774968489e-05
+              ]
+            ],
+            "steps_per_year": 24
+          },
+          {
+            "A": 0.7275737085054107,
+            "A_minus_reference_bp": -3.780738552771057,
+            "A_minus_reference_se_bp": 1.739512436797162,
+            "A_se": 0.00012295502850562758,
+            "K": 1.7480832608645558,
+            "K_minus_reference_bp": -0.8771424952147555,
+            "K_minus_reference_se_bp": 10.634863203889818,
+            "K_se": 0.0007519865466187355,
+            "digital": [
+              [
+                0.030530667494967578,
+                0.16959225375876577,
+                0.5020895007954166
+              ],
+              [
+                0.2093465043458268,
+                0.3365317549345568,
+                0.5045990843315125
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -3.520833400860457,
+                3.6150000442566887,
+                8.413338203803189
+              ],
+              [
+                5.009166666045672,
+                4.538333282544937,
+                2.6758373218027653
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.8054403427952824,
+                1.581717657368576,
+                0.3101361280706438
+              ],
+              [
+                1.62400133115728,
+                1.4579210286858577,
+                0.3562959058803893
+              ]
+            ],
+            "digital_se": [
+              [
+                5.675235545267726e-05,
+                0.0001118807554792641,
+                2.657663300807363e-05
+              ],
+              [
+                0.00011488539204157171,
+                0.00010306770918611216,
+                2.8762939572244114e-05
+              ]
+            ],
+            "fair_coupon": 0.14440175542310604,
+            "fair_coupon_minus_reference_bp": 2.2351357644415093,
+            "fair_coupon_minus_reference_se_bp": 1.5818769899390608,
+            "fair_coupon_se": 0.00011186648888303432,
+            "is_default": true,
+            "is_reference": false,
+            "put": [
+              [
+                0.0027027950394641997,
+                0.019742670969768956,
+                0.08423934577711828
+              ],
+              [
+                0.05434521422556862,
+                0.10807977817851178,
+                0.1917289651708455
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -0.7093983660815505,
+                -0.7754090245281481,
+                0.583102808828645
+              ],
+              [
+                -0.07823849235415181,
+                0.9513922492819515,
+                1.6397127287237634
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.09769168307776734,
+                0.2899405861838401,
+                0.46291947517663695
+              ],
+              [
+                0.5764734735201825,
+                0.822571514464128,
+                0.9359002466370833
+              ]
+            ],
+            "put_se": [
+              [
+                6.838964064361499e-06,
+                2.042123494911924e-05,
+                3.2646434361544676e-05
+              ],
+              [
+                4.075138089167234e-05,
+                5.815067970416457e-05,
+                6.615948735477087e-05
+              ]
+            ],
+            "steps_per_year": 48
+          },
+          {
+            "A": 0.7278481842187159,
+            "A_minus_reference_bp": -1.0359814197191675,
+            "A_minus_reference_se_bp": 1.7397857485286226,
+            "A_se": 0.00012299369237864466,
+            "K": 1.7489265732069612,
+            "K_minus_reference_bp": 7.5559809288394675,
+            "K_minus_reference_se_bp": 10.635729774536594,
+            "K_se": 0.0007521090951522379,
+            "digital": [
+              [
+                0.030733667499557138,
+                0.1692830870860964,
+                0.5016412505738959
+              ],
+              [
+                0.20897258768126367,
+                0.3361625049398914,
+                0.5044393341384008
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -1.49083335496486,
+                0.5233333175630461,
+                3.9308359885958932
+              ],
+              [
+                1.2700000204143858,
+                0.8458333358912773,
+                1.078335390686247
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.8070202962888118,
+                1.58131442349589,
+                0.27489764563895464
+              ],
+              [
+                1.6231075840765976,
+                1.458387098012185,
+                0.32897388537175476
+              ]
+            ],
+            "digital_se": [
+              [
+                5.697636332397868e-05,
+                0.00011182374090441134,
+                2.2364266106396692e-05
+              ],
+              [
+                0.0001147590186582699,
+                0.00010313362543085895,
+                2.5299745847165715e-05
+              ]
+            ],
+            "fair_coupon": 0.14417518702281473,
+            "fair_coupon_minus_reference_bp": -0.030548238471594935,
+            "fair_coupon_minus_reference_se_bp": 1.5811852461469622,
+            "fair_coupon_se": 0.00011176864966688873,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.002747339998051774,
+                0.019783376327686883,
+                0.08419006973269663
+              ],
+              [
+                0.05428811746969701,
+                0.10795417216737146,
+                0.19155997882562836
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -0.26394878020580614,
+                -0.36835544534888354,
+                0.09034236461216705
+              ],
+              [
+                -0.6492060510703002,
+                -0.3046678621211607,
+                -0.050150723447661694
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.0983165250818657,
+                0.29066729929109636,
+                0.4636325856004675
+              ],
+              [
+                0.5764309206113166,
+                0.8224699621356973,
+                0.9358221408629144
+              ]
+            ],
+            "put_se": [
+              [
+                6.927926896964913e-06,
+                2.052428294612601e-05,
+                3.27474734269724e-05
+              ],
+              [
+                4.074536108837436e-05,
+                5.813631371297288e-05,
+                6.614843795423319e-05
+              ]
+            ],
+            "steps_per_year": 96
+          },
+          {
+            "A": 0.7278278865459115,
+            "A_minus_reference_bp": -1.2389581477634248,
+            "A_minus_reference_se_bp": 1.7397604226955132,
+            "A_se": 0.00012299010993115013,
+            "K": 1.7466852095631062,
+            "K_minus_reference_bp": -14.857655509710188,
+            "K_minus_reference_se_bp": 10.632239264561884,
+            "K_se": 0.0007516154139119221,
+            "digital": [
+              [
+                0.030757334167093038,
+                0.16937658708880843,
+                0.5013947504210472
+              ],
+              [
+                0.20892967101067306,
+                0.3362385882767141,
+                0.5043340006767213
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -1.2541666796058588,
+                1.4583333446832603,
+                1.4658344601092832
+              ],
+              [
+                0.8408333145082381,
+                1.6066667041181315,
+                0.025000773891115102
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.8073262421245975,
+                1.5812924969385649,
+                0.24788665282547687
+              ],
+              [
+                1.6233968521642133,
+                1.4575582227784134,
+                0.30986424417869735
+              ]
+            ],
+            "digital_se": [
+              [
+                5.701968961363651e-05,
+                0.00011182064021922579,
+                1.8946006681871142e-05
+              ],
+              [
+                0.00011479992798214733,
+                0.00010301638290057734,
+                2.275955767517568e-05
+              ]
+            ],
+            "fair_coupon": 0.1443718147227935,
+            "fair_coupon_minus_reference_bp": 1.9357287613161467,
+            "fair_coupon_minus_reference_se_bp": 1.5822793749028572,
+            "fair_coupon_se": 0.00011192338193809716,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.0027544445368754885,
+                0.019805516642656572,
+                0.08419097243029529
+              ],
+              [
+                0.05432023350922577,
+                0.10798195340808717,
+                0.19158294382242097
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -0.19290339196866274,
+                -0.1469522956519878,
+                0.0993693405987317
+              ],
+              [
+                -0.32804565578269107,
+                -0.02685545496414199,
+                0.17949924447840937
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.09840151189649406,
+                0.2907374720576001,
+                0.4637776185512978
+              ],
+              [
+                0.5764784345133618,
+                0.8225079957214374,
+                0.9358159125548964
+              ]
+            ],
+            "put_se": [
+              [
+                6.939982383487529e-06,
+                2.0534219689710126e-05,
+                3.276800369622241e-05
+              ],
+              [
+                4.0752082676148905e-05,
+                5.8141694301380716e-05,
+                6.614755681355199e-05
+              ]
+            ],
+            "steps_per_year": 192
+          },
+          {
+            "A": 0.7279517823606878,
+            "A_minus_reference_bp": 0.0,
+            "A_minus_reference_se_bp": 0.0,
+            "A_se": 0.0001230491614880017,
+            "K": 1.7481709751140773,
+            "K_minus_reference_bp": 0.0,
+            "K_minus_reference_se_bp": 0.0,
+            "K_se": 0.0007520102308871365,
+            "digital": [
+              [
+                0.030882750835053624,
+                0.1692307537543401,
+                0.5012481669750363
+              ],
+              [
+                0.20884558767922223,
+                0.3360779216063023,
+                0.5043315005993322
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "digital_se": [
+              [
+                5.715340417328431e-05,
+                0.00011180788894216935,
+                1.598520432464593e-05
+              ],
+              [
+                0.00011478305594233215,
+                0.0001031134549027008,
+                2.1027625463535006e-05
+              ]
+            ],
+            "fair_coupon": 0.1441782418466619,
+            "fair_coupon_minus_reference_bp": 0.0,
+            "fair_coupon_minus_reference_se_bp": 0.0,
+            "fair_coupon_se": 0.00011184469937358942,
+            "is_default": false,
+            "is_reference": true,
+            "put": [
+              [
+                0.0027737348760723548,
+                0.01982021187222177,
+                0.08418103549623542
+              ],
+              [
+                0.05435303807480404,
+                0.10798463895358358,
+                0.19156499389797313
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "put_se": [
+              [
+                6.976046154666794e-06,
+                2.058223987614465e-05,
+                3.282003547309912e-05
+              ],
+              [
+                4.077427635343254e-05,
+                5.81784961478187e-05,
+                6.619678957100145e-05
+              ]
+            ],
+            "steps_per_year": 384
+          }
+        ]
+      },
+      {
+        "branch_shares_at_default": {
+          "cap_share": 0.0,
+          "window_share": 0.08552902777777778
+        },
+        "dates_years": [
+          1,
+          5
+        ],
+        "default_minus_reference": {
+          "fair_coupon_bp": 7.059453052064846,
+          "fair_coupon_se_bp": 1.725725140495316,
+          "max_abs_digital_bp": 10.879166608452895,
+          "max_abs_put_bp": 3.0595965719346085
+        },
+        "extrapolation": {
+          "applies": true,
+          "chi2": 2.946888713834064,
+          "default_minus_limit_bp": 8.445089281951361,
+          "default_minus_limit_se_bp": 2.019932655403115,
+          "degrees_of_freedom": 2,
+          "limit": 0.14833501861182774,
+          "limit_se": 0.00012746169258907452,
+          "model": "fair coupon = limit + c1 / n + c2 / n^2, n the steps per year; weighted least squares on the rows of the table (independent simulations, weights 1 / se^2)",
+          "reference_minus_limit_bp": 1.1348246363311933,
+          "reference_minus_limit_se_bp": 0.4194537823698162
+        },
+        "features": {
+          "barrier": 0.6,
+          "beta": -0.75,
+          "div": 0.025,
+          "maturity": 5,
+          "rate": 0.02,
+          "rho": 0.5403097162501689,
+          "sigma": 0.20564169420469255
+        },
+        "inside_domain": true,
+        "levels": [
+          0.6,
+          0.8,
+          1.0
+        ],
+        "name": "steep_skew",
+        "rows": [
+          {
+            "A": 0.713831288870723,
+            "A_minus_reference_bp": -23.319901036070732,
+            "A_minus_reference_se_bp": 1.9606704665777586,
+            "A_se": 0.00013859950318871896,
+            "K": 1.7756904346001745,
+            "K_minus_reference_bp": -25.695466591117988,
+            "K_minus_reference_se_bp": 10.597321494073384,
+            "K_se": 0.0007492286203218763,
+            "digital": [
+              [
+                0.04030766774320602,
+                0.16558850369595737,
+                0.48093641795155406
+              ],
+              [
+                0.20241925426286458,
+                0.29770817168917507,
+                0.4555198356648758
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -3.6350000829994675,
+                12.780833589583763,
+                24.30416769735544
+              ],
+              [
+                18.821666904166314,
+                11.470833305493034,
+                1.0949998541920358
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.9197566617094872,
+                1.572764604258989,
+                0.6006926169010248
+              ],
+              [
+                1.6185756323583862,
+                1.5565313703196841,
+                0.857524031602224
+              ]
+            ],
+            "digital_se": [
+              [
+                6.487538029603936e-05,
+                0.0001112602442827498,
+                4.312037889519937e-05
+              ],
+              [
+                0.00011448884531219183,
+                0.00011000694053182284,
+                6.0821191126320024e-05
+              ]
+            ],
+            "fair_coupon": 0.1498958973607408,
+            "fair_coupon_minus_reference_bp": 15.279850159821695,
+            "fair_coupon_minus_reference_se_bp": 1.728967139640356,
+            "fair_coupon_se": 0.00012256236081113647,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.005027601647360449,
+                0.02304371648769953,
+                0.08451424711346704
+              ],
+              [
+                0.06962003815965893,
+                0.11858887490317341,
+                0.19294473192596728
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -3.0827140239841637,
+                -2.471387020098817,
+                1.7406343056404483
+              ],
+              [
+                2.7482104072418245,
+                5.706932136885778,
+                6.954850739543106
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.15846594634597147,
+                0.3556590730095682,
+                0.5351431060994406
+              ],
+              [
+                0.7046249164002528,
+                0.969909049142565,
+                1.1346913505430387
+              ]
+            ],
+            "put_se": [
+              [
+                1.0931658618235937e-05,
+                2.4875442102201373e-05,
+                3.7550448163035306e-05
+              ],
+              [
+                4.978726846386638e-05,
+                6.853310762939085e-05,
+                8.0194129416608e-05
+              ]
+            ],
+            "steps_per_year": 24
+          },
+          {
+            "A": 0.7149296269843951,
+            "A_minus_reference_bp": -12.336519899349696,
+            "A_minus_reference_se_bp": 1.9605161178180879,
+            "A_se": 0.00013857766768603924,
+            "K": 1.7781144004336893,
+            "K_minus_reference_bp": -1.4558082559701369,
+            "K_minus_reference_se_bp": 10.59819336187808,
+            "K_se": 0.0007493519349274349,
+            "digital": [
+              [
+                0.040415334411479535,
+                0.16480508701386304,
+                0.4795939178426638
+              ],
+              [
+                0.20136583758366852,
+                0.2971246716928333,
+                0.45541616900090126
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -2.5583334002643454,
+                4.9466667686404175,
+                10.879166608452895
+              ],
+              [
+                8.287500112205691,
+                5.6358333420752915,
+                0.05833321444659312
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.9206465016545212,
+                1.5724756270328784,
+                0.5910997183019233
+              ],
+              [
+                1.6182766628917695,
+                1.5568512524092402,
+                0.8562773003448884
+              ]
+            ],
+            "digital_se": [
+              [
+                6.500147391446608e-05,
+                0.00011121939097964107,
+                4.177367168250444e-05
+              ],
+              [
+                0.00011444657487612596,
+                0.00011005219724549557,
+                6.0645286652223286e-05
+              ]
+            ],
+            "fair_coupon": 0.1490738576499651,
+            "fair_coupon_minus_reference_bp": 7.059453052064846,
+            "fair_coupon_minus_reference_se_bp": 1.725725140495316,
+            "fair_coupon_se": 0.00012210459120530007,
+            "is_default": true,
+            "is_reference": false,
+            "put": [
+              [
+                0.005180515151649684,
+                0.023142671116790806,
+                0.08437941699063209
+              ],
+              [
+                0.06946277119861825,
+                0.11827469263343662,
+                0.19255520650920643
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -1.5535789810918084,
+                -1.4818407291860431,
+                0.3923330772909184
+              ],
+              [
+                1.1755407968350173,
+                2.565109439517932,
+                3.0595965719346085
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.16034854612483307,
+                0.35754279048225646,
+                0.5371733508871668
+              ],
+              [
+                0.7048682303007295,
+                0.9702355804086829,
+                1.1349570703652048
+              ]
+            ],
+            "put_se": [
+              [
+                1.1202819336037073e-05,
+                2.5144031655605788e-05,
+                3.783922311861995e-05
+              ],
+              [
+                4.982169802250113e-05,
+                6.857931189626403e-05,
+                8.023172252068071e-05
+              ]
+            ],
+            "steps_per_year": 48
+          },
+          {
+            "A": 0.7153332180973748,
+            "A_minus_reference_bp": -8.30060876955252,
+            "A_minus_reference_se_bp": 1.9605751886880343,
+            "A_se": 0.0001385860245625383,
+            "K": 1.777045541713208,
+            "K_minus_reference_bp": -12.144395460782498,
+            "K_minus_reference_se_bp": 10.597822179201538,
+            "K_se": 0.0007492994371022077,
+            "digital": [
+              [
+                0.04062050108220428,
+                0.1646858370127082,
+                0.47902316782494636
+              ],
+              [
+                0.20117092091099173,
+                0.2971615883558393,
+                0.4554922523391694
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -0.5066666930168828,
+                3.7541667570920034,
+                5.171666431278421
+              ],
+              [
+                6.338333385437767,
+                6.0049999721351055,
+                0.819166597127996
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.9219651841568717,
+                1.5720971107064723,
+                0.5892349031733197
+              ],
+              [
+                1.6182900088084067,
+                1.5567775145018763,
+                0.8550895891678707
+              ]
+            ],
+            "digital_se": [
+              [
+                6.518811094777999e-05,
+                0.00011116586800216244,
+                4.150937950931399e-05
+              ],
+              [
+                0.00011444846198340379,
+                0.0001100417656795167,
+                6.0477472643157065e-05
+              ]
+            ],
+            "fair_coupon": 0.14893640916341744,
+            "fair_coupon_minus_reference_bp": 5.68496818658809,
+            "fair_coupon_minus_reference_se_bp": 1.7262407942901286,
+            "fair_coupon_se": 0.00012217745858689237,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.005271183024585525,
+                0.023257612713361638,
+                0.08441259812266082
+              ],
+              [
+                0.06952699518760341,
+                0.11831502621826917,
+                0.19261380218192461
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -0.6469002517334004,
+                -0.33242476347773026,
+                0.7241443975782025
+              ],
+              [
+                1.8177806866866153,
+                2.968445287843402,
+                3.645553299116422
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.16154993115370653,
+                0.3588410530338125,
+                0.538497184459984
+              ],
+              [
+                0.7055521288346028,
+                0.9709203225845923,
+                1.135512787518339
+              ]
+            ],
+            "put_se": [
+              [
+                1.137411100658342e-05,
+                2.5328301780101107e-05,
+                3.802692327681177e-05
+              ],
+              [
+                4.99184078071694e-05,
+                6.867615258103071e-05,
+                8.031031496073529e-05
+              ]
+            ],
+            "steps_per_year": 96
+          },
+          {
+            "A": 0.7158359284681436,
+            "A_minus_reference_bp": -3.2735050618648565,
+            "A_minus_reference_se_bp": 1.9607212792516804,
+            "A_se": 0.00013860669120991496,
+            "K": 1.7780589827097357,
+            "K_minus_reference_bp": -2.009985495505795,
+            "K_minus_reference_se_bp": 10.599212100669622,
+            "K_se": 0.0007494960097103509,
+            "digital": [
+              [
+                0.040509417746700346,
+                0.16435575367556512,
+                0.4787742511674315
+              ],
+              [
+                0.20072283757478743,
+                0.2966357550276667,
+                0.4553081690133214
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                -1.6175000480562334,
+                0.4533333856612809,
+                2.682499856129783
+              ],
+              [
+                1.8575000233947425,
+                0.7466666904093477,
+                -1.0216666613521719
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.9213691463017362,
+                1.5717739514442528,
+                0.5898313293845087
+              ],
+              [
+                1.6179030863129964,
+                1.5569093624155286,
+                0.855641152227601
+              ]
+            ],
+            "digital_se": [
+              [
+                6.510378513215519e-05,
+                0.0001111201624285378,
+                4.159400013591514e-05
+              ],
+              [
+                0.00011439374498322309,
+                0.00011006041761255742,
+                6.0555432919968434e-05
+              ]
+            ],
+            "fair_coupon": 0.14856878995615447,
+            "fair_coupon_minus_reference_bp": 2.008776113958388,
+            "fair_coupon_minus_reference_se_bp": 1.72514567660112,
+            "fair_coupon_se": 0.00012202268085480264,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.005284199699279906,
+                0.023228240607834887,
+                0.08430676557929194
+              ],
+              [
+                0.06934663152973046,
+                0.11804237363313382,
+                0.1922656688592845
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                -0.516733504789587,
+                -0.6261458187452329,
+                -0.3341810361105757
+              ],
+              [
+                0.014144107957081431,
+                0.24191943648985137,
+                0.16422007271532646
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.16170899760718835,
+                0.3588676090075366,
+                0.5384911097615452
+              ],
+              [
+                0.7050439264160715,
+                0.9704318277754737,
+                1.1350667428122458
+              ]
+            ],
+            "put_se": [
+              [
+                1.13966924019044e-05,
+                2.5332063981988928e-05,
+                3.80260630372043e-05
+              ],
+              [
+                4.984655208471673e-05,
+                6.860707346077218e-05,
+                8.024723602280535e-05
+              ]
+            ],
+            "steps_per_year": 192
+          },
+          {
+            "A": 0.7161632789743301,
+            "A_minus_reference_bp": 0.0,
+            "A_minus_reference_se_bp": 0.0,
+            "A_se": 0.00013868116130514172,
+            "K": 1.7782599812592863,
+            "K_minus_reference_bp": 0.0,
+            "K_minus_reference_se_bp": 0.0,
+            "K_se": 0.0007494589401548793,
+            "digital": [
+              [
+                0.04067116775150597,
+                0.164310420336999,
+                0.4785060011818185
+              ],
+              [
+                0.20053708757244795,
+                0.29656108835862577,
+                0.4554103356794566
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "digital_se": [
+              [
+                6.519745546441264e-05,
+                0.00011116223750106048,
+                4.1820439069054006e-05
+              ],
+              [
+                0.00011441230299108794,
+                0.00011011980794898225,
+                6.045045374295357e-05
+              ]
+            ],
+            "fair_coupon": 0.14836791234475863,
+            "fair_coupon_minus_reference_bp": 0.0,
+            "fair_coupon_minus_reference_se_bp": 0.0,
+            "fair_coupon_se": 0.00012194974953628377,
+            "is_default": false,
+            "is_reference": true,
+            "put": [
+              [
+                0.005335873049758865,
+                0.02329085518970941,
+                0.084340183682903
+              ],
+              [
+                0.06934521711893475,
+                0.11801818168948483,
+                0.19224924685201297
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "put_se": [
+              [
+                1.1472288410234073e-05,
+                2.5419404838828962e-05,
+                3.812801178677916e-05
+              ],
+              [
+                4.986171504298192e-05,
+                6.863270936473858e-05,
+                8.027543968789072e-05
+              ]
+            ],
+            "steps_per_year": 384
+          }
+        ]
+      },
+      {
+        "branch_shares_at_default": {
+          "cap_share": 0.0,
+          "window_share": 0.30108148611111113
+        },
+        "dates_years": [
+          1,
+          5
+        ],
+        "default_minus_reference": {
+          "fair_coupon_bp": 76.4127656455882,
+          "fair_coupon_se_bp": 4.973195574063988,
+          "max_abs_digital_bp": 41.8908339044452,
+          "max_abs_put_bp": 16.206781769696477
+        },
+        "extrapolation": {
+          "applies": true,
+          "chi2": 0.6897908686080715,
+          "default_minus_limit_bp": 84.96734595038254,
+          "default_minus_limit_se_bp": 5.824208150592483,
+          "degrees_of_freedom": 2,
+          "limit": 0.45720069168517896,
+          "limit_se": 0.00036581390748535996,
+          "model": "fair coupon = limit + c1 / n + c2 / n^2, n the steps per year; weighted least squares on the rows of the table (independent simulations, weights 1 / se^2)",
+          "reference_minus_limit_bp": 9.04574393295615,
+          "reference_minus_limit_se_bp": 1.211156460171589
+        },
+        "features": {
+          "barrier": 0.6,
+          "beta": -0.75,
+          "div": 0.025,
+          "maturity": 5,
+          "rate": 0.02,
+          "rho": 0.5403097162501689,
+          "sigma": 0.45
+        },
+        "inside_domain": true,
+        "levels": [
+          0.6,
+          0.8,
+          1.0
+        ],
+        "name": "steep_skew_high_vol",
+        "rows": [
+          {
+            "A": 0.5165204306337148,
+            "A_minus_reference_bp": -70.5403414034711,
+            "A_minus_reference_se_bp": 2.2298462389741265,
+            "A_se": 0.00015834950419545124,
+            "K": 0.971552877175808,
+            "K_minus_reference_bp": -245.62698754161616,
+            "K_minus_reference_se_bp": 7.225423349352688,
+            "K_se": 0.0005048099983189786,
+            "digital": [
+              [
+                0.20118617092059551,
+                0.2912237550007999,
+                0.4395640862734243
+              ],
+              [
+                0.3926750045251027,
+                0.4190982545109838,
+                0.46478117139623315
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                87.84000131770969,
+                70.09416668966428,
+                13.72333330497133
+              ],
+              [
+                55.12333305627115,
+                36.30416704632322,
+                9.152501952275905
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                1.6142538483085618,
+                1.5746504178455503,
+                0.9986720071890658
+              ],
+              [
+                1.359923166964266,
+                1.3070460773716714,
+                1.2034145094709008
+              ]
+            ],
+            "digital_se": [
+              [
+                0.00011439120486651547,
+                0.00011113231165774291,
+                7.169579466818412e-05
+              ],
+              [
+                9.598449770457613e-05,
+                9.263252119358418e-05,
+                8.621219746441467e-05
+              ]
+            ],
+            "fair_coupon": 0.47705027719496523,
+            "fair_coupon_minus_reference_bp": 188.44877886937118,
+            "fair_coupon_minus_reference_se_bp": 5.0292806232230785,
+            "fair_coupon_se": 0.00036230965732231626,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.06633106350981643,
+                0.11469796302703338,
+                0.18679271714930631
+              ],
+              [
+                0.2123865755763576,
+                0.2933012874873691,
+                0.3813268375772405
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                8.45402807725229,
+                25.726389728787797,
+                34.06289172382504
+              ],
+              [
+                26.167667901961234,
+                35.66569568662248,
+                40.197022537957764
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.6860137038957372,
+                0.9529490624381527,
+                1.131521141147021
+              ],
+              [
+                0.7964794406473279,
+                1.0324479907083894,
+                1.2270418925254667
+              ]
+            ],
+            "put_se": [
+              [
+                4.832365559916087e-05,
+                6.711519324759692e-05,
+                7.974884684330517e-05
+              ],
+              [
+                5.612430583531512e-05,
+                7.278437577292124e-05,
+                8.672650685505209e-05
+              ]
+            ],
+            "steps_per_year": 24
+          },
+          {
+            "A": 0.5207728886847143,
+            "A_minus_reference_bp": -28.015760893476127,
+            "A_minus_reference_se_bp": 2.2254647489379575,
+            "A_se": 0.0001577319132957231,
+            "K": 0.985790250526309,
+            "K_minus_reference_bp": -103.25325403660601,
+            "K_minus_reference_se_bp": 7.274623805883024,
+            "K_se": 0.0005118273378789934,
+            "digital": [
+              [
+                0.19659125417926906,
+                0.2867917549958602,
+                0.4385804195692763
+              ],
+              [
+                0.3895480045498535,
+                0.41676775450228154,
+                0.46412633796348424
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                41.8908339044452,
+                25.774166640267214,
+                3.886666263491212
+              ],
+              [
+                23.853333303779365,
+                12.999166959300478,
+                2.6041676247867684
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                1.613374567764598,
+                1.5774063491297634,
+                0.9877568608591419
+              ],
+              [
+                1.3615564740531383,
+                1.306587735132614,
+                1.1958532077193496
+              ]
+            ],
+            "digital_se": [
+              [
+                0.00011426708993458762,
+                0.00011152246057602448,
+                7.01674094962548e-05
+              ],
+              [
+                9.621576752018731e-05,
+                9.256783779986888e-05,
+                8.51535502472969e-05
+              ]
+            ],
+            "fair_coupon": 0.46584667587258693,
+            "fair_coupon_minus_reference_bp": 76.4127656455882,
+            "fair_coupon_minus_reference_se_bp": 4.973195574063988,
+            "fair_coupon_se": 0.00035448327759802654,
+            "is_default": true,
+            "is_reference": false,
+            "put": [
+              [
+                0.0659362956031957,
+                0.11329664235465715,
+                0.1848331064298564
+              ],
+              [
+                0.21087010935642808,
+                0.29121015891985735,
+                0.3789278135004144
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                4.50634901104488,
+                11.713183005025579,
+                14.46678452932587
+              ],
+              [
+                11.003005702666101,
+                14.754410011504904,
+                16.206781769696477
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.6877665895155923,
+                0.955683976595662,
+                1.1345074050488564
+              ],
+              [
+                0.7978510486993052,
+                1.0342129582095994,
+                1.2277353129398143
+              ]
+            ],
+            "put_se": [
+              [
+                4.857217812367408e-05,
+                6.750295282327813e-05,
+                8.017199115225516e-05
+              ],
+              [
+                5.631878612739265e-05,
+                7.30345209525085e-05,
+                8.682458705659844e-05
+              ]
+            ],
+            "steps_per_year": 48
+          },
+          {
+            "A": 0.5225487940958173,
+            "A_minus_reference_bp": -10.256706782445502,
+            "A_minus_reference_se_bp": 2.221316477189243,
+            "A_se": 0.0001571460845920093,
+            "K": 0.9926025649060904,
+            "K_minus_reference_bp": -35.13011023879131,
+            "K_minus_reference_se_bp": 7.296411347115228,
+            "K_se": 0.0005149193083311361,
+            "digital": [
+              [
+                0.1942290041515082,
+                0.28517567166488617,
+                0.43835516958379744
+              ],
+              [
+                0.38822083788499234,
+                0.4160046711531058,
+                0.4639129212503359
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                18.268333626836608,
+                9.613333330527052,
+                1.6341664087027308
+              ],
+              [
+                10.581666655167798,
+                5.368333467543063,
+                0.47000049330336857
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                1.611718389568224,
+                1.5777747877280521,
+                0.9850785163942617
+              ],
+              [
+                1.3623005373074728,
+                1.3054740924755674,
+                1.1914978581359712
+              ]
+            ],
+            "digital_se": [
+              [
+                0.0001140331292026444,
+                0.00011157456752362984,
+                6.97898705278011e-05
+              ],
+              [
+                9.632103165259846e-05,
+                9.241058142984578e-05,
+                8.45408163848588e-05
+              ]
+            ],
+            "fair_coupon": 0.4608603907319762,
+            "fair_coupon_minus_reference_bp": 26.54991423948094,
+            "fair_coupon_minus_reference_se_bp": 4.944833981749135,
+            "fair_coupon_se": 0.00035049319963210865,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.06568719382119935,
+                0.1126167326885122,
+                0.18398384529586256
+              ],
+              [
+                0.21025911412953074,
+                0.2903866008708083,
+                0.3780135626031002
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                2.0153311910814375,
+                4.914086343576068,
+                5.974173189387533
+              ],
+              [
+                4.893053433692729,
+                6.518829521014458,
+                7.064272796554749
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.6881387810765126,
+                0.9561631566914858,
+                1.1347985381311112
+              ],
+              [
+                0.798644029010771,
+                1.035055804015935,
+                1.2278551701640823
+              ]
+            ],
+            "put_se": [
+              [
+                4.862486494946299e-05,
+                6.75707764554101e-05,
+                8.021318386434646e-05
+              ],
+              [
+                5.6431069124222306e-05,
+                7.31538242045256e-05,
+                8.684153453354727e-05
+              ]
+            ],
+            "steps_per_year": 96
+          },
+          {
+            "A": 0.5233573016479452,
+            "A_minus_reference_bp": -2.1716312611663735,
+            "A_minus_reference_se_bp": 2.2212051970327504,
+            "A_se": 0.00015713035434799881,
+            "K": 0.9947362124814689,
+            "K_minus_reference_bp": -13.793634485006478,
+            "K_minus_reference_se_bp": 7.3056195562086375,
+            "K_se": 0.0005162232846643766,
+            "digital": [
+              [
+                0.19290950412762164,
+                0.2845610883296207,
+                0.43829383626158536
+              ],
+              [
+                0.38753308788421004,
+                0.4155958378175497,
+                0.4638374212125018
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                5.073333387971002,
+                3.4674999778722126,
+                1.0208331865818598
+              ],
+              [
+                3.704166647344742,
+                1.2800001119822602,
+                -0.2849998850373847
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                1.611311531503558,
+                1.5781153881094196,
+                0.984061179987509
+              ],
+              [
+                1.3623012463956,
+                1.3043866008532603,
+                1.1887820375661553
+              ]
+            ],
+            "digital_se": [
+              [
+                0.00011397561756176852,
+                0.00011162272659301725,
+                6.964620056583223e-05
+              ],
+              [
+                9.63211319412757e-05,
+                9.225688886911542e-05,
+                8.415762297018457e-05
+              ]
+            ],
+            "fair_coupon": 0.4590590878489422,
+            "fair_coupon_minus_reference_bp": 8.536885409141103,
+            "fair_coupon_minus_reference_se_bp": 4.9375831139797635,
+            "fair_coupon_se": 0.0003494694864967815,
+            "is_default": false,
+            "is_reference": false,
+            "put": [
+              [
+                0.06553007014322362,
+                0.11226019944540984,
+                0.18356149165385804
+              ],
+              [
+                0.20995934838112065,
+                0.28997624621817936,
+                0.3775564038301733
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                0.44409441132417515,
+                1.3487539125524306,
+                1.7506367693423397
+              ],
+              [
+                1.895395949591816,
+                2.415282994724932,
+                2.492685067285727
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.6885575949630723,
+                0.9566864701271688,
+                1.1352645415932439
+              ],
+              [
+                0.7989230453861916,
+                1.035266849421984,
+                1.2275642535901856
+              ]
+            ],
+            "put_se": [
+              [
+                4.8684117399333985e-05,
+                6.764480785609904e-05,
+                8.02790971436498e-05
+              ],
+              [
+                5.6470550167752494e-05,
+                7.318368203771322e-05,
+                8.680039687742733e-05
+              ]
+            ],
+            "steps_per_year": 192
+          },
+          {
+            "A": 0.5235744647740619,
+            "A_minus_reference_bp": 0.0,
+            "A_minus_reference_se_bp": 0.0,
+            "A_se": 0.00015699546813754001,
+            "K": 0.9961155759299696,
+            "K_minus_reference_bp": 0.0,
+            "K_minus_reference_se_bp": 0.0,
+            "K_se": 0.0005169470875930175,
+            "digital": [
+              [
+                0.19240217078882454,
+                0.28421433833183346,
+                0.43819175294292717
+              ],
+              [
+                0.38716267121947556,
+                0.4154678378063515,
+                0.46386592120100556
+              ]
+            ],
+            "digital_minus_reference_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "digital_minus_reference_se_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "digital_se": [
+              [
+                0.00011389823140407801,
+                0.000111556482060963,
+                6.952100981953554e-05
+              ],
+              [
+                9.63373572445363e-05,
+                9.22112276300826e-05,
+                8.39614305762334e-05
+              ]
+            ],
+            "fair_coupon": 0.4582053993080281,
+            "fair_coupon_minus_reference_bp": 0.0,
+            "fair_coupon_minus_reference_se_bp": 0.0,
+            "fair_coupon_se": 0.0003488099025002829,
+            "is_default": false,
+            "is_reference": true,
+            "put": [
+              [
+                0.0654856607020912,
+                0.1121253240541546,
+                0.1833864279769238
+              ],
+              [
+                0.20976980878616147,
+                0.28973471791870686,
+                0.37730713532344473
+              ]
+            ],
+            "put_minus_reference_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "put_minus_reference_se_bp": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "put_se": [
+              [
+                4.86926311556602e-05,
+                6.765109009731671e-05,
+                8.02715538393871e-05
+              ],
+              [
+                5.651422199980122e-05,
+                7.322515400136828e-05,
+                8.680340470768065e-05
+              ]
+            ],
+            "steps_per_year": 384
+          }
+        ]
+      }
+    ],
+    "reference": "the finest grid is a reference, not the limit of the step going to zero. points[].extrapolation fits the fair coupons of the table (model and chi2 beside it) and gives reference_minus_limit_bp, the bias the reference itself keeps, and default_minus_limit_bp, the bias of the default grid against the limit. Where reference_minus_limit_bp is several standard errors from zero the reference is not converged, and default_minus_reference understates the bias of the default grid by that much",
+    "reference_steps_per_year": 384,
+    "steps_per_year": [
+      24,
+      48,
+      96,
+      192,
+      384
+    ],
+    "stress_points": "the teacher's anchor of the base scenario under the rule 'variance', then the same row with the named features on an edge of the domain"
+  },
+  "seeds": {
+    "comparison_atm_paths": 4090000,
+    "comparison_paths": 4070000,
+    "fit": 4000003,
+    "nested_bs_paths": 4040000,
+    "nested_design": 4000007,
+    "nested_paths": 4030000,
+    "outside_coupons": 4000006,
+    "outside_design": 4000005,
+    "outside_paths": 4020000,
+    "preflight_paths": 4080000,
+    "scheme_paths": 4060000,
+    "speed_paths": 4050000,
+    "test_coupons": 4000004,
+    "test_design": 4002026,
+    "test_paths": 4010000,
+    "train_design": 4000001,
+    "train_paths": 4000100
+  },
+  "speed": {
+    "coupon": 0.08,
+    "hardware": {
+      "cpu": "Apple M4",
+      "logical_cores": 10,
+      "mps_available": true,
+      "numpy": "2.5.4",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "torch": "2.14.1",
+      "torch_cpu_threads": 4
+    },
+    "load_average_1m_after": 2.31640625,
+    "load_average_1m_before": 1.8232421875,
+    "mc_dtype": "float64",
+    "mc_matched_cap": 20000000,
+    "mc_matched_capped": false,
+    "mc_matched_cpu_float64_seconds": 1.593979416997172,
+    "mc_matched_paths": 413764,
+    "mc_matched_price_se_bp": 4.9235293958344535,
+    "mc_matched_rule": "test_paths x mean(test price SE^2) / (noise-adjusted price RMSE)^2, at most mc_matched_cap (scripts/train_surrogate.py: matched_paths)",
+    "mc_repeats": 7,
+    "nn_dtype": "float32",
+    "nn_single_cpu_seconds": 3.558400203473866e-05,
+    "nn_single_repeats": 210,
+    "speedup_mc_matched_cpu_over_nn_single_cpu": 44794.832673431716,
+    "timing_point": {
+      "barrier": 0.6,
+      "beta": -0.20754943362370154,
+      "div": 0.025,
+      "maturity": 5,
+      "rate": 0.02,
+      "rho": 0.5403097162501689,
+      "sigma": 0.20564169420469255
+    },
+    "timing_point_source": "the teacher's anchor of the base scenario under the rule 'variance' (comparison.base_scenario)",
+    "timing_rule": "best (minimum) of N repeats after a warm-up call"
+  },
+  "test_set": {
+    "antithetic": true,
+    "coupon": "uniform in [0, 0.2] per point for the price error",
+    "design": "scrambled Sobol over the domain (seed independent of training); the outside points are described in accuracy_bp.outside_rule",
+    "device": "mps",
+    "dtype": "float32",
+    "dtype_check": {
+      "A_float32_minus_float64_bp": [
+        -0.00045421141847690194,
+        0.0029610054785855766,
+        -0.00022809752975305742,
+        -5.1728791250482686e-05
+      ],
+      "K_float32_minus_float64_bp": [
+        -0.00011157753831980699,
+        0.0002931127007776979,
+        0.00015284305376894736,
+        0.000128880361938144
+      ],
+      "device_check": {
+        "A_z": [
+          1.0715212909195257,
+          -0.6208103547470057,
+          0.14565155031533675,
+          1.137103858319613
+        ],
+        "K_z": [
+          0.617480032570714,
+          -0.6907086057587838,
+          -0.6395894616744071,
+          1.8788794827825275
+        ],
+        "device": "mps",
+        "max_abs_z": 1.8788794827825275,
+        "quantity": "test-set leg minus the float64 CPU leg at the same point, in combined standard errors (independent random numbers)"
+      },
+      "label_se_A_bp": [
+        2.348542700474313,
+        2.9279445955900707,
+        1.6703535954703592,
+        3.398087867609356
+      ],
+      "label_se_K_bp": [
+        8.164057569122921,
+        20.105907657040024,
+        9.886637537441073,
+        14.193953751995169
+      ],
+      "max_abs_A_bp": 0.0029610054785855766,
+      "max_abs_K_bp": 0.0002931127007776979,
+      "n_points": 4,
+      "paths_per_point": 1000000,
+      "points": "the first test points, rounded to float32; float64 and float32 runs on the CPU with the same random numbers (drawn in float64, cast to float32), seeds of the test set"
+    },
+    "n_outside_points": 128,
+    "n_points": 512,
+    "outside_seconds": 94.96154358400963,
+    "pair_sums": "float64 on the CPU",
+    "paths_per_point": 1000000,
+    "reused_cache": false,
+    "seconds": 380.7100368750107,
+    "seed": "seed + point index, independent across points"
+  },
+  "timings_seconds": {
+    "accuracy": 0.0032184159936150536,
+    "dtype_check": 28.771525333999307,
+    "nested_bs_check": 7.5264380000007804,
+    "reused_not_in_total": {},
+    "scheme_check": 131.51950862500235,
+    "speed": 14.389344791998155,
+    "test_set_mc": 475.67158045902033,
+    "total": 1391.8293006250024,
+    "training_stage": 733.9261987909995
+  },
+  "training": {
+    "antithetic_pairs_per_draw": 128,
+    "best_epoch": 103,
+    "best_val_loss": 0.01540212333202362,
+    "config": {
+      "batch_size": 8192,
+      "lr": 0.002,
+      "max_epochs": 110,
+      "max_seconds": 3600.0,
+      "min_lr": 1e-05,
+      "seed": 4000003,
+      "stop_patience": 20,
+      "val_fraction": 0.05
+    },
+    "config_changes_from_published_run": {
+      "max_seconds": {
+        "here": 3600.0,
+        "published": 330.0
+      },
+      "seed": {
+        "here": 4000003,
+        "published": 0
+      }
+    },
+    "design": "scrambled Sobol over the training box, one dimension per feature, T = lowest maturity + floor(u x number of maturities)",
+    "device": "mps",
+    "differential_labels": false,
+    "epochs_run": 110,
+    "label_batches": "one generator per maturity T, seeded train_paths + T: the draws of a maturity are simulated together, to that maturity",
+    "label_device": "mps",
+    "label_dtype": "float32",
+    "label_noise_se": {
+      "A_bp": 154.0836533070872,
+      "K_bp": 832.9346132112012
+    },
+    "label_seconds": 531.969295709001,
+    "loss": "MSE on standardised [A, K], equal weights",
+    "n_draws": 2097152,
+    "n_train": 1992294,
+    "n_val": 104858,
+    "optimizer": "Adam",
+    "paths_per_draw": 256,
+    "stop_reason": "max_epochs",
+    "train_seconds": 201.67795233298966,
+    "val_label_noise_floor_standardised": {
+      "A": 0.009635936858934671,
+      "K": 0.021283405510426515
+    },
+    "val_mse_standardised": {
+      "A": 0.009679412469267845,
+      "K": 0.021124834194779396
+    },
+    "val_note": "the validation labels are as noisy as the training ones: their MSE is read against the label-noise floor beside it, and the error of the network is measured on the high-accuracy test set instead"
+  },
+  "training_box": {
+    "barrier": [
+      0.38,
+      0.8200000000000001
+    ],
+    "beta": [
+      -0.8375,
+      1.0875
+    ],
+    "div": [
+      -0.0025000000000000005,
+      0.052500000000000005
+    ],
+    "maturity": [
+      2,
+      8
+    ],
+    "rate": [
+      -0.013000000000000001,
+      0.053000000000000005
+    ],
+    "rho": [
+      -0.05,
+      1.0
+    ],
+    "sigma": [
+      0.0825,
+      0.4675
+    ]
+  },
+  "transforms": {
+    "barrier": "identity",
+    "beta": "identity",
+    "div": "identity",
+    "maturity": "identity",
+    "rate": "identity",
+    "rho": "sqrt_one_minus",
+    "sigma": "identity"
+  }
+}

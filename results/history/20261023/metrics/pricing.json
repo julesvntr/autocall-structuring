@@ -1,0 +1,1573 @@
+{
+  "assumptions": [
+    "Model: Dupire local volatility from the fitted svi_theta implied surface on Eurex OESX settlement prices of the valuation date (treated as mid prices, see calibration.json), simulated by log-Euler with 252 steps per year; discounting and forwards on the parity-implied curves (not an OIS curve), funding spread 0 in the base case.",
+    "Reference note: BASE_SPEC. Five years, annual observations, autocall trigger 100% from year 1, conditional coupon with memory, European protection barrier 60% at maturity. The 80% coupon barrier is a design choice (a conditional memory coupon needs a level and the product definition does not fix one). Cash flows are paid on the observation dates, no payment lag; no issuer default beyond the optional funding spread, no fees, no bid-offer, no tax.",
+    "The note is issued at par; the 98% target is the model value at issue that the coupon is solved for (a 2% issuer margin to par, distribution included), a design choice, not a market quote. The issuer margin at the quoted coupon is 1 - price_at_quoted.",
+    "Quoted coupon = solved coupon rounded down to the nearest 5 bp, so that the margin to par is at least 2% in the model. The solved coupon sits 1.51 bp above the quoted one and 3.49 bp below the next grid point with a standard error of 0.72 bp (2.10 standard errors to the nearest boundary): the rounding is resolved at the 2-standard-error threshold on the headline seed; pooled over the 13 independent estimates of timestep_check on the same 252-step grid it is 6.7238% +- 0.30 bp, 7.95 standard errors from the nearest boundary (resolved at 2), and prints the same 6.70%. The log-Euler time-step bias of the grid is outside these standard errors (validation.json: timestep_convergence), and the margin of at least 2% holds within the standard error of price_at_quoted, not with certainty.",
+    "Monte Carlo: 4,000,000 paths (2,000,000 antithetic pairs), seed 20261023, one set of paths for the solve, the quoted price, the decomposition, the price-versus-coupon curve and the funding spreads. Standard errors use the antithetic pairs; the coupon standard error is the delta-method one of price_note (the two legs are estimated on the same paths).",
+    "Time step: the headline runs on the 252 Euler steps per year of config.REFERENCE_MC. The log-Euler time-step bias is not part of any standard error, so timestep_check repeats the headline solve on 52 steps per year. Same seed (20261023) and 4,000,000 paths on 52 Euler steps per year, coarser than the 252-step headline grid: the solved coupon is 6.7559% +- 0.72 bp, +4.08 +- 0.80 bp from the headline (standard error of the path-wise difference; 1.02 bp if the two runs were independent). Rounded down to 5 bp the 52-step coupon would print 6.75% against 6.70% on the 252-step grid. The same comparison on 12 independent seed(s) with 1,600,000 paths gives differences from +0.88 to +3.99 bp, each with a standard error of 1.26 bp (seeds 7, 123, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010; independent_seeds); pooled with the headline seed (inverse-variance weights, 13 estimates) +2.56 +- 0.33 bp (chi-square 12.1 on 12 dof). Pooled over the same seeds the 252-step coupon is 6.7238% +- 0.30 bp, which prints 6.70%. Up to Monte Carlo noise, the 52-step coupon minus the 252-step coupon, +2.56 +- 0.33 bp (pooled over the seeds), is the log-Euler time-step bias of the 52-step grid relative to the 252-step grid: what the move from 52 to 252 steps per year buys. The 252-step grid keeps a bias of its own, which this check does not measure; its dt -> 0 extrapolation is in results/metrics/validation.json (timestep_convergence), and the comparison of the pooled difference above with the slope of that fit is validation.json: timestep_convergence.pricing_check_comparison (scripts/run_validation.py runs after this script). The Greeks run on the same 252-step grid.",
+    "Flat Black-Scholes uses the same forward curve, the same discount factors and the same seed. The Black-Scholes sampler and the local-vol simulator draw their normals differently, so the two sets of paths are independent samples and the standard errors of differences between the two models add in quadrature. The flat vol is the implied vol at strike = forward read from the fitted surface at the maturity named in the key (5y or 1y).",
+    "Implied flat vol of the note: Brent root of coupon_BS(sigma) = coupon_LV with the same seed for every sigma (common random numbers); its standard error is sqrt(se_LV^2 + se_BS^2) divided by the local slope of the Black-Scholes coupon in sigma.",
+    "Attribution of the local-vol versus flat-vol coupon difference: exact algebraic identity c = (target - R) / B with R = D - S (D = PV of par paid at the end date, S = PV of the principal not repaid, the put as borne by the client). The standard errors of the put and timing terms ignore the second-order noise of the annuity in the denominator.",
+    "The static view (zero-coupon bond plus coupon digitals minus a down-and-in put) is exact for the note held to maturity WITHOUT memory; with memory the catch-up of missed coupons is a path-dependent leg that no strip of European digitals replicates (its value is validation.json: static_replication.local_vol.memory), and the numeric check against Black-Scholes closed forms (no autocall, no memory) lives in the validation section. pv_di_put_if_never_called is the put leg on all paths, pv_principal_shortfall the same leg on the paths that survive to maturity.",
+    "Wing of the surface: the lowest strike of the 5y expiry kept in the fit sits at k = ln(K/F) = -1.455, 24.7% of the initial level (calibration.json: quote_filter drops the lower Eurex settlements), so below it the surface and the local vol are extrapolated, not unquoted: 4.3% of all paths end there (terminal_distribution_vs_surface shows that the paths follow the extrapolated surface, to within 0.5% relative on the tail probabilities). The probability of a capital loss and the expected loss given loss are anchored by the fitted 5y options: the 60% protection barrier lies above that strike, so the put and the digital at the barrier fix the probability of ending below it and the mean terminal level below it; the two figures also depend on the local-vol dynamics through the survival to maturity, and the extrapolation reaches them only through that path effect (second order). What the extrapolation does set is the split of the loss mass below that strike: the low quantiles of the final performance, the shares of loss paths ending below 10% or 30% of the initial level (sensitivity.json: tail_diagnostics) and floor-type payoffs (sensitivity.json: capped_loss_diagnostic). Set against the backtest's historical loss given loss these figures are a reading of Q against P (risk-neutral model against one realised history), not a test of the model.",
+    "Quantiles of the final performance: standard errors from 20 independent blocks of antithetic pairs (dispersion of the block quantiles divided by sqrt(20)).",
+    "Greeks: central finite differences on common random numbers (same seed, number of paths and batch size), 400,000 paths, bumps spot +-1% (strike kept at the original fixing), vol +-1 vol point on every quoted implied vol with a refit of the surface (ridge-regularised, slightly different fit from the base surface, see calibration.json), rate +-10 bp on the continuously compounded zero rate (DF exp(-dT), F exp(+dT)), dividend yield +-10 bp (F exp(-dT)). Sign convention: positive means the note gains when the risk factor rises. EUR amounts scale the per-unit figures linearly to a EUR 10,000,000 notional.",
+    "Rates and dividends are bumped with the surface sticky in moneyness by default (the smile moves with the forward) and sticky in strike (the quotes keep their strikes and vols, the surface is refitted) for the comparison.",
+    "Funding spread: continuously compounded, added to the discounting only, 0, 25, 50, 100 bp, same paths for every spread; the standard error of a difference to the zero-spread coupon is paired.",
+    "The historical shares come from the SX5E backtest (5556 launches, about 5.4 independent windows): real-world outcomes of one history, not risk-neutral probabilities; the comparison shows orders of magnitude, not a test of the model.",
+    "Timings are wall-clock on an Apple M4 shared with other processes: indicative, and they vary from run to run.",
+    "Issuer economics: the funding-spread rows are re-discounted on the same paths (no new simulation), so every difference carries a paired standard error; the risk-free value of the note issued at the coupon solved for a spread is its value on the parity-implied curve, the risk-free proxy of this project, and the investor credit premium is that value minus the target. The ECB AAA and all-issuers curves are euro-area government curves, sovereign proxies for a risk-free curve and not a bank funding curve; the ESTR is an overnight anchor, there being no free ESTR term curve; curve spreads are read on the valuation date only.",
+    "Term-sheet data: observation dates are the calendar anniversaries of the strike date (2026-10-23) moved to the following TARGET business day (weekends and the TARGET closing days of the data layer; not the exchange calendar of the index); the model keeps t = k years exactly and pays on the observation date, so the payment lag is 0 business days here (a real term sheet pays a few days later, not modelled). Barrier levels are the percentages of the strike-date close (6068.22 index points) rounded to the nearest 0.01 index point; the model prices the percentages."
+  ],
+  "coupon_quoted": 0.067,
+  "coupon_quoted_rule": "coupon_solved rounded down to the nearest 5 bp",
+  "coupon_rounding_stability": {
+    "distance_above_quoted_bp": 1.5109078478733884,
+    "distance_below_next_grid_point_bp": 3.4890921521266116,
+    "resolution_threshold_z": 2.0,
+    "resolved": true,
+    "z_to_nearest_boundary": 2.1012767479356484
+  },
+  "coupon_solved": 0.06715109078478734,
+  "coupon_solved_stderr": 7.190427673830901e-05,
+  "decomposition": {
+    "coupon_annuity": {
+      "stderr": 0.00047394290389565427,
+      "value": 1.5462907180823078
+    },
+    "coupon_rate": 0.067,
+    "end_probability_by_observation": [
+      {
+        "observation_year": 1.0,
+        "probability": {
+          "stderr": 0.00012814213150120333,
+          "value": 0.57562625
+        }
+      },
+      {
+        "observation_year": 2.0,
+        "probability": {
+          "stderr": 0.0001531046795545133,
+          "value": 0.12498825
+        }
+      },
+      {
+        "observation_year": 3.0,
+        "probability": {
+          "stderr": 0.00011196600740880422,
+          "value": 0.0565375
+        }
+      },
+      {
+        "observation_year": 4.0,
+        "probability": {
+          "stderr": 8.914564096660953e-05,
+          "value": 0.0341155
+        }
+      },
+      {
+        "observation_year": 5.0,
+        "probability": {
+          "stderr": 0.00017435276574037604,
+          "value": 0.2087325
+        }
+      }
+    ],
+    "expected_life_years": {
+      "stderr": 0.0005568599048068065,
+      "value": 2.17533975
+    },
+    "identity_checks": {
+      "abs_redemption_pieces_minus_total": 1.1102230246251565e-16,
+      "max_abs_last_redemption_minus_full_plus_loss": 0.0,
+      "max_abs_price_minus_legs": 1.1102230246251565e-16
+    },
+    "maturity": {
+      "expected_loss_given_loss": {
+        "stderr": 0.000312624511346519,
+        "value": 0.6957210068153096
+      },
+      "expected_principal_shortfall": {
+        "stderr": 0.00010157524082708736,
+        "value": 0.06701706528400173
+      },
+      "lowest_fitted_strike_definition": "lowest strike of the 5y expiry among the quotes kept in the surface fit (MarketSnapshot.quotes, after the calibration's quote filter, calibration.json: quote_filter), not the lowest strike Eurex settles: lower settlements exist and are excluded by the filter, so below this strike the surface is extrapolated (unfitted), not unquoted; the keys named *_lowest_quoted_* refer to this strike",
+      "lowest_fitted_strike_over_initial_level": 0.24659681970036432,
+      "lowest_quoted_log_moneyness": -1.4551103221967403,
+      "mean_terminal_perf_given_loss": {
+        "stderr": 0.000312624511346519,
+        "value": 0.30427899318469054
+      },
+      "p_alive_at_maturity": {
+        "stderr": 0.00017435276574037604,
+        "value": 0.2087325
+      },
+      "p_capital_loss": {
+        "stderr": 0.0001394359748883714,
+        "value": 0.0963275
+      },
+      "p_full_redemption": {
+        "stderr": 0.00014759469461873262,
+        "value": 0.112405
+      },
+      "p_terminal_below_lowest_quoted_strike": {
+        "stderr": 9.95429208965424e-05,
+        "value": 0.04340275
+      },
+      "pv_di_put_if_never_called": {
+        "stderr": 9.25477017756084e-05,
+        "value": 0.07618271085727919
+      },
+      "pv_principal_shortfall": {
+        "stderr": 8.584727618765983e-05,
+        "value": 0.0566401070366736
+      }
+    },
+    "price": {
+      "stderr": 0.00011114155687699378,
+      "value": 0.9797663697218955
+    },
+    "pv_coupons_by_year": [
+      {
+        "expected_coupon_periods_paid": {
+          "stderr": 0.00015021119383580033,
+          "value": 0.8818075
+        },
+        "observation_year": 1.0,
+        "pv": {
+          "stderr": 9.764590670455213e-06,
+          "value": 0.05732255411703723
+        }
+      },
+      {
+        "expected_coupon_periods_paid": {
+          "stderr": 0.00022030722483956726,
+          "value": 0.3095735
+        },
+        "observation_year": 2.0,
+        "pv": {
+          "stderr": 1.3813620657911406e-05,
+          "value": 0.019410761030901544
+        }
+      },
+      {
+        "expected_coupon_periods_paid": {
+          "stderr": 0.0002478678690456046,
+          "value": 0.19344825
+        },
+        "observation_year": 3.0,
+        "pv": {
+          "stderr": 1.5013058388643621e-05,
+          "value": 0.011716927585707297
+        }
+      },
+      {
+        "expected_coupon_periods_paid": {
+          "stderr": 0.00026215866858317403,
+          "value": 0.14580075
+        },
+        "observation_year": 4.0,
+        "pv": {
+          "stderr": 1.535295286435364e-05,
+          "value": 0.008538615390576786
+        }
+      },
+      {
+        "expected_coupon_periods_paid": {
+          "stderr": 0.00027145571074591555,
+          "value": 0.11677775
+        },
+        "observation_year": 5.0,
+        "pv": {
+          "stderr": 1.5371365337514533e-05,
+          "value": 0.0066126199872917815
+        }
+      }
+    ],
+    "pv_expected_coupons": {
+      "stderr": 3.175417456100883e-05,
+      "value": 0.10360147811151464
+    },
+    "pv_redemption": {
+      "early_by_year": [
+        {
+          "observation_year": 1.0,
+          "probability": {
+            "stderr": 0.00012814213150120333,
+            "value": 0.57562625
+          },
+          "pv": {
+            "stderr": 0.00012432798232988676,
+            "value": 0.5584927408355693
+          }
+        },
+        {
+          "observation_year": 2.0,
+          "probability": {
+            "stderr": 0.0001531046795545133,
+            "value": 0.12498825
+          },
+          "pv": {
+            "stderr": 0.00014328226817523617,
+            "value": 0.11696964460761018
+          }
+        },
+        {
+          "observation_year": 3.0,
+          "probability": {
+            "stderr": 0.00011196600740880422,
+            "value": 0.0565375
+          },
+          "pv": {
+            "stderr": 0.00010121860087651782,
+            "value": 0.05111057167700824
+          }
+        },
+        {
+          "observation_year": 4.0,
+          "probability": {
+            "stderr": 8.914564096660953e-05,
+            "value": 0.0341155
+          },
+          "pv": {
+            "stderr": 7.792072829716925e-05,
+            "value": 0.029819793513154218
+          }
+        }
+      ],
+      "early_total": {
+        "stderr": 0.00016262006086520468,
+        "value": 0.756392750633342
+      },
+      "maturity_full": {
+        "stderr": 0.00012474105313062416,
+        "value": 0.0950001496555704
+      },
+      "maturity_loss": {
+        "stderr": 4.397234687549048e-05,
+        "value": 0.024771991321468456
+      },
+      "par_at_end_date": {
+        "stderr": 1.7177767186514913e-05,
+        "value": 0.9328049986470546
+      },
+      "total": {
+        "stderr": 9.53328252524825e-05,
+        "value": 0.8761648916103809
+      }
+    },
+    "redemption_leg": {
+      "stderr": 9.53328252524825e-05,
+      "value": 0.8761648916103809
+    },
+    "terminal_perf_quantiles_alive": [
+      {
+        "quantile": 0.01,
+        "stderr": 1.9647982583736672e-05,
+        "value": 0.001657191366719649
+      },
+      {
+        "quantile": 0.05,
+        "stderr": 0.00021364180469505916,
+        "value": 0.022799910703465508
+      },
+      {
+        "quantile": 0.1,
+        "stderr": 0.0007174853783089152,
+        "value": 0.09243920744364538
+      },
+      {
+        "quantile": 0.25,
+        "stderr": 0.0006849156647929771,
+        "value": 0.35552050517420464
+      },
+      {
+        "quantile": 0.5,
+        "stderr": 0.0005552101688032006,
+        "value": 0.6350635430329739
+      },
+      {
+        "quantile": 0.75,
+        "stderr": 0.0004193395069791591,
+        "value": 0.8502013242790064
+      },
+      {
+        "quantile": 0.9,
+        "stderr": 0.00045424283011886107,
+        "value": 1.0117055123055834
+      },
+      {
+        "quantile": 0.95,
+        "stderr": 0.0006620866771645649,
+        "value": 1.0993095754195619
+      },
+      {
+        "quantile": 0.99,
+        "stderr": 0.0009537321534660498,
+        "value": 1.2553111611453198
+      }
+    ]
+  },
+  "figures": [
+    "results/figures/pricing_end_distribution.png",
+    "results/figures/pricing_terminal_perf.png",
+    "results/figures/pricing_price_vs_coupon.png",
+    "results/figures/pricing_skew_effect.png",
+    "results/figures/pricing_issuer_waterfall.png"
+  ],
+  "flat_bs": {
+    "antithetic": true,
+    "coupon_vs_flat_vol": [
+      {
+        "coupon": {
+          "stderr": 1.0728589232388288e-05,
+          "value": 0.02828230836273911
+        },
+        "flat_sigma": 0.1
+      },
+      {
+        "coupon": {
+          "stderr": 1.4444739545397248e-05,
+          "value": 0.030271918257885957
+        },
+        "flat_sigma": 0.11
+      },
+      {
+        "coupon": {
+          "stderr": 1.8508573749679785e-05,
+          "value": 0.032737679814550495
+        },
+        "flat_sigma": 0.12
+      },
+      {
+        "coupon": {
+          "stderr": 2.2820836857293364e-05,
+          "value": 0.03567228625066642
+        },
+        "flat_sigma": 0.13
+      },
+      {
+        "coupon": {
+          "stderr": 2.7249939544948857e-05,
+          "value": 0.03899904027752148
+        },
+        "flat_sigma": 0.14
+      },
+      {
+        "coupon": {
+          "stderr": 3.178046182896902e-05,
+          "value": 0.04269052633800471
+        },
+        "flat_sigma": 0.15
+      },
+      {
+        "coupon": {
+          "stderr": 3.632681211790631e-05,
+          "value": 0.046652662829412314
+        },
+        "flat_sigma": 0.16
+      },
+      {
+        "coupon": {
+          "stderr": 4.091737366145458e-05,
+          "value": 0.05088466009630714
+        },
+        "flat_sigma": 0.17
+      },
+      {
+        "coupon": {
+          "stderr": 4.550553859302599e-05,
+          "value": 0.05530697689618301
+        },
+        "flat_sigma": 0.18
+      },
+      {
+        "coupon": {
+          "stderr": 5.008742044429246e-05,
+          "value": 0.0598909869183031
+        },
+        "flat_sigma": 0.19
+      },
+      {
+        "coupon": {
+          "stderr": 5.466007448208732e-05,
+          "value": 0.06462487867338518
+        },
+        "flat_sigma": 0.2
+      },
+      {
+        "coupon": {
+          "stderr": 5.9216946136002705e-05,
+          "value": 0.06946243999249256
+        },
+        "flat_sigma": 0.21
+      },
+      {
+        "coupon": {
+          "stderr": 6.374727266280624e-05,
+          "value": 0.07438380207402921
+        },
+        "flat_sigma": 0.22
+      },
+      {
+        "coupon": {
+          "stderr": 6.827411857542327e-05,
+          "value": 0.07940792123252842
+        },
+        "flat_sigma": 0.23
+      },
+      {
+        "coupon": {
+          "stderr": 7.283088170753393e-05,
+          "value": 0.08453919414593762
+        },
+        "flat_sigma": 0.24
+      },
+      {
+        "coupon": {
+          "stderr": 7.734888832596505e-05,
+          "value": 0.08969255352893073
+        },
+        "flat_sigma": 0.25
+      },
+      {
+        "coupon": {
+          "stderr": 8.184971302458002e-05,
+          "value": 0.09489343341241052
+        },
+        "flat_sigma": 0.26
+      },
+      {
+        "coupon": {
+          "stderr": 8.633678408990923e-05,
+          "value": 0.10015154727203213
+        },
+        "flat_sigma": 0.27
+      },
+      {
+        "coupon": {
+          "stderr": 9.08203255111139e-05,
+          "value": 0.10546775621212075
+        },
+        "flat_sigma": 0.28
+      },
+      {
+        "coupon": {
+          "stderr": 9.532097176058156e-05,
+          "value": 0.11086046174313474
+        },
+        "flat_sigma": 0.29
+      },
+      {
+        "coupon": {
+          "stderr": 9.97822814884363e-05,
+          "value": 0.1162694070050729
+        },
+        "flat_sigma": 0.3
+      }
+    ],
+    "implied_flat_vol_of_note": {
+      "coupon_at_root": {
+        "stderr": 5.705877713963453e-05,
+        "value": 0.06715110728112922
+      },
+      "coupon_target_local_vol": {
+        "stderr": 7.190427673830901e-05,
+        "value": 0.06715109078478734
+      },
+      "flat_sigma": 0.20525615866971056,
+      "root_find": "Brent on [0.1, 0.3], xtol 1e-7, same seed for every sigma; stderr = sqrt(se_lv^2 + se_bs^2) / slope",
+      "slope_coupon_per_vol_point": 0.004846233388785801,
+      "stderr": 0.00018941072823512535
+    },
+    "model": "flat_bs",
+    "n_paths": 4000000,
+    "sampling": "exact log-normal at the observation dates on the market forward curve",
+    "seed": 20261023,
+    "skew_effect": {
+      "attribution_of_the_coupon_difference": {
+        "annuity": {
+          "coupon_bp": 83.8462931424334,
+          "stderr_bp": 0.2656449973472488
+        },
+        "max_abs_reconstruction_error_bp": 1.214306433183765e-13,
+        "put_as_borne": {
+          "coupon_bp": 113.5665335112261,
+          "stderr_bp": 0.5851544029578768
+        },
+        "redemption_timing": {
+          "coupon_bp": -67.81568726171318,
+          "stderr_bp": 0.12424756011108053
+        },
+        "total_coupon_difference_bp": 129.59713939194643
+      },
+      "coupon_difference_bp": {
+        "stderr": 0.8448946962780799,
+        "value": 129.59713939194643
+      },
+      "coupon_difference_lv_minus_flat_bs_5y_atm": {
+        "stderr": 8.448946962780799e-05,
+        "value": 0.012959713939194643
+      },
+      "explanation": [
+        "Direction: the solved local-vol coupon is 130 bp higher than the solved coupon of flat Black-Scholes at the 5y ATM-forward vol. Both are SOLVED coupons, each the coupon that prices the note at 98% in its model before any rounding: 6.72% under local vol against 5.42% under flat Black-Scholes (standard error of the difference 0.8 bp). The QUOTED local-vol coupon, the solved one rounded down to 5 bp, is 6.70%: it is not to be set against the solved Black-Scholes 5.42%. Flat Black-Scholes needs a vol of 20.53% to reproduce the solved local-vol coupon, 2.78 vol points higher than the ATM-forward vol: this is the implied flat vol of the note.",
+        "The put the client is short: the probability of a capital loss at maturity is 9.63% under local vol against 8.58% in flat Black-Scholes, and the PV of the principal not repaid is 5.664% against 3.657% of notional (higher under the skew). The 60% barrier sits on the low-strike, high-implied-vol part of the surface, so the down-and-in put is worth more there than at the ATM vol. Valued per unit of coupon annuity this term alone moves the coupon by +114 bp (standard error 0.6): the investor, who is short the put, is paid more.",
+        "The call feature also moves the coupon, through the redemption timing and the annuity. The skew changes the probability of redemption at the first observation to 57.6% from 47.7% (mechanism: the cash-or-nothing at 100% is worth more when implied vols fall with the strike) and moves the expected life to 2.18 from 2.56 years. Par comes back earlier, which moves the coupon by -68 bp, and fewer coupons are expected (annuity 1.546 against 1.767), which moves it by +84 bp.",
+        "Attribution of the +130 bp (exact identity, reconstruction error 1e-13 bp): put +114, redemption timing -68, annuity +84. The put term is 88% of the total; the annuity term adds to it (shorter coupon life) and the redemption timing term takes part of it back (par returned earlier). At the quoted coupon of 6.70% flat Black-Scholes at the ATM-forward vol values the note at 100.26% (margin -0.26% of notional), against 97.98% under local vol: a flat-vol model would read the skew premium as a loss for the issuer."
+      ],
+      "implied_flat_vol_minus_5y_atm_forward_vol_vol_points": {
+        "stderr": 0.018941072823512536,
+        "value": 2.7757761287318354
+      }
+    },
+    "variants": {
+      "1y_atm_forward_vol": {
+        "atm_forward_vol_maturity_years": 1.0,
+        "coupon_solved": {
+          "stderr": 4.4459432260452905e-05,
+          "value": 0.054283112976619564
+        },
+        "flat_sigma": 0.17770774360762054,
+        "price_of_lv_quoted_coupon": {
+          "stderr": 8.298336740116665e-05,
+          "value": 1.0024619223685838
+        },
+        "summary": {
+          "coupon_annuity": {
+            "stderr": 0.0005051523855022462,
+            "value": 1.7663066698073815
+          },
+          "end_probability": [
+            {
+              "stderr": 7.431803942237368e-05,
+              "value": 0.476834
+            },
+            {
+              "stderr": 0.00015237918705790195,
+              "value": 0.12326725
+            },
+            {
+              "stderr": 0.00011677611514474731,
+              "value": 0.06231225
+            },
+            {
+              "stderr": 9.63256555676353e-05,
+              "value": 0.04037475
+            },
+            {
+              "stderr": 0.00017362183158588942,
+              "value": 0.29721175
+            }
+          ],
+          "expected_life_years": {
+            "stderr": 0.00045121686960244696,
+            "value": 2.557863
+          },
+          "p_capital_loss": {
+            "stderr": 0.0001334516650454096,
+            "value": 0.08604475
+          },
+          "pv_principal_shortfall": {
+            "stderr": 5.7709300806114466e-05,
+            "value": 0.03669395890514415
+          },
+          "redemption_leg": {
+            "stderr": 6.343424558810018e-05,
+            "value": 0.8841193754914892
+          }
+        }
+      },
+      "5y_atm_forward_vol": {
+        "atm_forward_vol_maturity_years": 5.0,
+        "coupon_solved": {
+          "stderr": 4.436491254053098e-05,
+          "value": 0.0541913768455927
+        },
+        "flat_sigma": 0.1774983973823922,
+        "price_of_lv_quoted_coupon": {
+          "stderr": 8.287151548650095e-05,
+          "value": 1.0026316974049274
+        },
+        "summary": {
+          "coupon_annuity": {
+            "stderr": 0.0005049526412733687,
+            "value": 1.7669110201856406
+          },
+          "end_probability": [
+            {
+              "stderr": 7.423442811185325e-05,
+              "value": 0.47688875
+            },
+            {
+              "stderr": 0.0001523845926939492,
+              "value": 0.12328025
+            },
+            {
+              "stderr": 0.00011678877098338055,
+              "value": 0.062328
+            },
+            {
+              "stderr": 9.633626378582917e-05,
+              "value": 0.0403845
+            },
+            {
+              "stderr": 0.00017363413706204713,
+              "value": 0.2971185
+            }
+          ],
+          "expected_life_years": {
+            "stderr": 0.00045122070170043117,
+            "value": 2.55756375
+          },
+          "p_capital_loss": {
+            "stderr": 0.00013329742557942307,
+            "value": 0.085794
+          },
+          "pv_principal_shortfall": {
+            "stderr": 5.761998978611683e-05,
+            "value": 0.03657391107814687
+          },
+          "redemption_leg": {
+            "stderr": 6.334200101578875e-05,
+            "value": 0.8842486590524893
+          }
+        }
+      }
+    }
+  },
+  "funding_spread": {
+    "convention": "issuer funding spread, continuously compounded, added to the zero rate of the discount factors only: DF(t) exp(-s t); same paths for every spread",
+    "note_interpretation": "a wider spread lowers the PV of every cash flow, so the coupon that restores the 98% target model value is higher: the investor is paid for the issuer's funding level, which a structurer can pass on while keeping the 2% margin to par",
+    "rows": [
+      {
+        "coupon_quoted": 0.067,
+        "coupon_solved": {
+          "stderr": 7.190427673830901e-05,
+          "value": 0.06715109078478734
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.0,
+          "value": 0.0
+        },
+        "expected_life_years": 2.17533975,
+        "spread_bp": 0.0
+      },
+      {
+        "coupon_quoted": 0.07,
+        "coupon_solved": {
+          "stderr": 7.235541473916259e-05,
+          "value": 0.07016622974791978
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.006864112187768814,
+          "value": 30.151389631324356
+        },
+        "expected_life_years": 2.17533975,
+        "spread_bp": 25.0
+      },
+      {
+        "coupon_quoted": 0.073,
+        "coupon_solved": {
+          "stderr": 7.280886150171877e-05,
+          "value": 0.07318800603586424
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.013707179009355868,
+          "value": 60.36915251076899
+        },
+        "expected_life_years": 2.17533975,
+        "spread_bp": 50.0
+      },
+      {
+        "coupon_quoted": 0.079,
+        "coupon_solved": {
+          "stderr": 7.372231869763046e-05,
+          "value": 0.07925154451088533
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.027331807336026626,
+          "value": 121.00453726097984
+        },
+        "expected_life_years": 2.17533975,
+        "spread_bp": 100.0
+      }
+    ]
+  },
+  "generated_by": "scripts/run_pricing.py",
+  "greeks": {
+    "bumps": {
+      "div": 0.001,
+      "rate": 0.001,
+      "spot": 0.01,
+      "vol": 0.01
+    },
+    "coupon_rate": 0.067,
+    "delta_gamma_vega_identical_across_rules": true,
+    "mc": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "method": "central finite differences on common random numbers (same seed, n_paths and batch size); standard errors from paired path differences",
+    "model": "local_vol",
+    "notional_eur": 10000000.0,
+    "price_note": "the price in these tables is the note at the quoted coupon on the Greeks grid (400,000 paths, 252 steps per year); price_at_quoted uses 4,000,000 paths on the same 252-step grid, so the two differ by Monte Carlo noise only (the time-step bias is common to both)",
+    "rho_comment": "A 10 bp rate rise changes the value by -0.00186 through the lower discount factors (EUR -18,644) and by +0.00065 through the higher forward (EUR +6,543): net -0.00121, against -0.00121 from the full bump; the discounting effect dominates, so the note loses when rates rise.",
+    "rho_decomposition_consistent_with_total": true,
+    "rho_decomposition_sticky_moneyness": {
+      "discounting_only": {
+        "stderr": 1.7189702393449579e-06,
+        "value": -0.0018644212144540739
+      },
+      "forward_only": {
+        "stderr": 1.8318102874532762e-05,
+        "value": 0.0006542577489371218
+      },
+      "sum": {
+        "stderr": 1.8398580151895392e-05,
+        "value": -0.001210163465516952
+      }
+    },
+    "sign_checks": {
+      "delta": {
+        "consistent": true,
+        "expected_sign": "+",
+        "measured_sign": "+",
+        "reason": "the coupon digitals gain value when the index rises and the capital-loss put the client is short loses value (a gain for the client); a higher index also makes early redemption at par plus coupon more likely; nothing in the structure is short the index outright",
+        "z": 109.87401472469914
+      },
+      "dividend": {
+        "consistent": true,
+        "expected_sign": "-",
+        "measured_sign": "-",
+        "reason": "a higher dividend yield lowers the forward, hence the expected performance, while discounting is unchanged: with a positive delta the value falls",
+        "z": -35.716457835091724
+      },
+      "gamma": {
+        "consistent": true,
+        "expected_sign": "-",
+        "measured_sign": "-",
+        "reason": "above the 100% trigger the package is replaced by par plus coupon, while below it the value keeps falling with the index: the value is capped above and not below, so it is concave around the trigger, hence short gamma",
+        "z": -5.811597017450095
+      },
+      "rho": {
+        "consistent": null,
+        "expected_sign": "not predicted",
+        "measured_sign": "-",
+        "reason": "no sign predicted a priori: a rate rise lifts the forward (helps through the delta) and lowers the discount factors (hurts); the split is measured in rho_decomposition_sticky_moneyness",
+        "z": -65.90561925232078
+      },
+      "vega": {
+        "consistent": true,
+        "expected_sign": "-",
+        "measured_sign": "-",
+        "reason": "mainly because the client is short the down-and-in put, which is worth more at a higher vol; the coupon digitals do not offset it",
+        "z": -149.0213143166006
+      }
+    },
+    "sticky_comment": "Sticky strike keeps each quoted implied vol at its strike, so a move of the forward slides the at-the-money point along the skew (vol falls when the forward rises, because the skew slopes down). The note is short vega (-0.00645 per vol point), so the vol move is a further P&L: rho goes from -0.00121 (sticky moneyness) to -0.00091 (difference +0.00030, 11 standard errors, taking the two runs as independent: conservative) and the dividend sensitivity from -0.00065 to -0.00096 (difference -0.00030, 11 standard errors; a higher dividend lowers the forward, the ATM vol rises, and the short-vega note loses more). Delta, gamma and vega do not depend on the rule and are identical across the two runs: True.",
+    "sticky_moneyness": {
+      "delta": {
+        "eur": 58393.66887625852,
+        "eur_stderr": 531.4602276304364,
+        "per_unit_notional": 0.005839366887625852,
+        "stderr": 5.3146022763043636e-05,
+        "unit": "value change for a +1% move of the spot, strike kept at the original fixing"
+      },
+      "delta_equivalent_index_exposure_pct_of_notional": {
+        "stderr": 0.5314602276304363,
+        "value": 58.393668876258516
+      },
+      "dividend": {
+        "eur": -6542.577489371219,
+        "eur_stderr": 183.1810287453276,
+        "per_unit_notional": -0.0006542577489371218,
+        "stderr": 1.8318102874532762e-05,
+        "unit": "value change for +10 bp on the continuous dividend yield"
+      },
+      "gamma": {
+        "eur": -5520.6282662058875,
+        "eur_stderr": 949.9330820133375,
+        "per_unit_notional": -0.0005520628266205888,
+        "stderr": 9.499330820133375e-05,
+        "unit": "change of the 1% delta for a further +1% move of the spot"
+      },
+      "price": {
+        "stderr": 0.0003518842941231235,
+        "value": 0.9795823950480854
+      },
+      "rho": {
+        "eur": -12101.721850116328,
+        "eur_stderr": 183.62200351664524,
+        "per_unit_notional": -0.0012101721850116328,
+        "stderr": 1.8362200351664524e-05,
+        "unit": "value change for +10 bp on the continuously compounded zero rate"
+      },
+      "vega": {
+        "eur": -64466.4807684024,
+        "eur_stderr": 432.5990618458865,
+        "per_unit_notional": -0.00644664807684024,
+        "stderr": 4.325990618458865e-05,
+        "unit": "value change for a +1 vol point parallel shift of the quoted implied vols (surface refitted)"
+      }
+    },
+    "sticky_strike": {
+      "delta": {
+        "eur": 58393.66887625852,
+        "eur_stderr": 531.4602276304364,
+        "per_unit_notional": 0.005839366887625852,
+        "stderr": 5.3146022763043636e-05,
+        "unit": "value change for a +1% move of the spot, strike kept at the original fixing"
+      },
+      "delta_equivalent_index_exposure_pct_of_notional": {
+        "stderr": 0.5314602276304363,
+        "value": 58.393668876258516
+      },
+      "dividend": {
+        "eur": -9554.838640683345,
+        "eur_stderr": 195.21290513826833,
+        "per_unit_notional": -0.0009554838640683346,
+        "stderr": 1.9521290513826833e-05,
+        "unit": "value change for +10 bp on the continuous dividend yield"
+      },
+      "gamma": {
+        "eur": -5520.6282662058875,
+        "eur_stderr": 949.9330820133375,
+        "per_unit_notional": -0.0005520628266205888,
+        "stderr": 9.499330820133375e-05,
+        "unit": "change of the 1% delta for a further +1% move of the spot"
+      },
+      "price": {
+        "stderr": 0.0003518842941231235,
+        "value": 0.9795823950480854
+      },
+      "rho": {
+        "eur": -9090.557913086905,
+        "eur_stderr": 195.62721012544694,
+        "per_unit_notional": -0.0009090557913086905,
+        "stderr": 1.9562721012544692e-05,
+        "unit": "value change for +10 bp on the continuously compounded zero rate"
+      },
+      "vega": {
+        "eur": -64466.4807684024,
+        "eur_stderr": 432.5990618458865,
+        "per_unit_notional": -0.00644664807684024,
+        "stderr": 4.325990618458865e-05,
+        "unit": "value change for a +1 vol point parallel shift of the quoted implied vols (surface refitted)"
+      }
+    },
+    "units": "per unit of notional (0.001 = 0.1% of notional) and EUR for the stated notional; positive = the note gains when the risk factor rises"
+  },
+  "history_comparison": {
+    "caveat": "real-world outcomes of one overlapping-window sample, not risk-neutral probabilities: not a like-for-like check of the Monte Carlo",
+    "effective_independent_windows": 5.363835616438356,
+    "end_probability": [
+      0.5534557235421166,
+      0.11807055435565154,
+      0.0736141108711303,
+      0.06569474442044636,
+      0.18916486681065514
+    ],
+    "expected_life_years": 2.2190424766018717,
+    "n_launches": 5556,
+    "p_matured_capital_loss": 0.051115910727141826,
+    "source": "results/metrics/backtest.json: scenarios.sx5e_base.coupon_independent"
+  },
+  "issuer_economics": {
+    "checks": {
+      "credit_premium_rises_with_the_spread": true,
+      "max_abs_coupon_difference_to_funding_spread_rows": 0.0,
+      "risk_free_value_at_zero_spread_equals_target": true
+    },
+    "convention": "Rows re-discount the base-case paths with the issuer funding spread s added to the zero rate (DF(t) exp(-s t)) and solve the coupon for the target value on that curve; risk_free_value_at_coupon is the value of the note paying that coupon on the base (parity) curve, the risk-free proxy; investor_credit_premium = risk_free_value_at_coupon - target; margin_to_par_at_issuer_curve = 1 - target; margin_to_par_at_risk_free_curve = 1 - risk_free_value_at_coupon, i.e. the issuer-curve margin minus the credit premium; par = target + investor_credit_premium + margin_to_par_at_risk_free_curve. Every difference carries the standard error of the path-wise (paired) difference.",
+    "curve_spreads": {
+      "convention": "Parity-implied continuously compounded zero rate minus the ECB rate on the valuation date, in basis points. The ECB AAA curve is a sovereign proxy read at the tenor named; the ESTR is the published overnight rate (ACT/360) used as an overnight anchor as it stands: there is no free ESTR term curve, and no compounding conversion is applied.",
+      "inputs": {
+        "aaa_zero_rate_1y": 0.028535258085,
+        "aaa_zero_rate_5y": 0.031103920371,
+        "estr_rate": 0.02442,
+        "parity_zero_rate_1y": 0.030216957743737276,
+        "parity_zero_rate_5y": 0.03364599070697581
+      },
+      "parity_minus_aaa_1y_bp": 16.81699658737275,
+      "parity_minus_aaa_5y_bp": 25.4207033597581,
+      "parity_minus_estr_1y_bp": 57.96957743737275,
+      "unavailable_reasons": {}
+    },
+    "discount_curve_choice": [
+      {
+        "available": true,
+        "coupon_solved": {
+          "stderr": 7.190427673830901e-05,
+          "value": 0.06715109078478734
+        },
+        "curve": "parity",
+        "label": "Eurex put-call-parity implied curve (base case)",
+        "minus_base_bp": {
+          "stderr": 0.0,
+          "value": 0.0
+        },
+        "proxy": false
+      },
+      {
+        "available": true,
+        "coupon_solved": {
+          "stderr": 7.15266833516471e-05,
+          "value": 0.06416148945113663
+        },
+        "curve": "ecb_aaa",
+        "label": "ECB euro-area government zero curve, AAA-rated issuers (sovereign proxy for a risk-free curve, not a bank funding curve)",
+        "minus_base_bp": {
+          "stderr": 0.006480488126596682,
+          "value": -29.896013336507128
+        },
+        "proxy": true
+      },
+      {
+        "available": true,
+        "coupon_solved": {
+          "stderr": 7.20862802805536e-05,
+          "value": 0.06814224106323646
+        },
+        "curve": "ecb_all",
+        "label": "ECB euro-area government zero curve, all issuers (sovereign proxy, not a bank funding curve)",
+        "minus_base_bp": {
+          "stderr": 0.01000123693295581,
+          "value": 9.91150278449121
+        },
+        "proxy": true
+      }
+    ],
+    "discount_curve_choice_note": "The paths, hence the parity forward, are kept; only the discount factors change to exp(-z(t) t) with z the ECB zero rate read at the observation dates (linear in the tenor, continuously compounded as published). The ECB curves are euro-area government curves: sovereign proxies for a risk-free curve, not the funding curve of a bank.",
+    "mc": {
+      "antithetic": true,
+      "n_paths": 4000000,
+      "note": "the paths of the base case: no new simulation"
+    },
+    "rows": [
+      {
+        "coupon_solved": {
+          "stderr": 7.190427673830901e-05,
+          "value": 0.06715109078478734
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.0,
+          "value": 0.0
+        },
+        "investor_credit_premium": {
+          "stderr": 0.0,
+          "value": 0.0
+        },
+        "margin_to_par_at_issuer_curve": 0.020000000000000018,
+        "margin_to_par_at_risk_free_curve": {
+          "stderr": 0.0,
+          "value": 0.020000000000000018
+        },
+        "risk_free_value_at_coupon": {
+          "stderr": 0.0,
+          "value": 0.98
+        },
+        "spread_bp": 0.0
+      },
+      {
+        "coupon_solved": {
+          "stderr": 7.235541473916259e-05,
+          "value": 0.07016622974791978
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.006864112187768814,
+          "value": 30.151389631324356
+        },
+        "investor_credit_premium": {
+          "stderr": 1.1776945574803382e-06,
+          "value": 0.004662281392419998
+        },
+        "margin_to_par_at_issuer_curve": 0.020000000000000018,
+        "margin_to_par_at_risk_free_curve": {
+          "stderr": 1.1776945574803382e-06,
+          "value": 0.015337718607580042
+        },
+        "risk_free_value_at_coupon": {
+          "stderr": 1.1776945574803382e-06,
+          "value": 0.98466228139242
+        },
+        "spread_bp": 25.0
+      },
+      {
+        "coupon_solved": {
+          "stderr": 7.280886150171877e-05,
+          "value": 0.07318800603586424
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.013707179009355868,
+          "value": 60.36915251076899
+        },
+        "investor_credit_premium": {
+          "stderr": 2.3599915201116275e-06,
+          "value": 0.009334826018589733
+        },
+        "margin_to_par_at_issuer_curve": 0.020000000000000018,
+        "margin_to_par_at_risk_free_curve": {
+          "stderr": 2.3599915201116275e-06,
+          "value": 0.010665173981410314
+        },
+        "risk_free_value_at_coupon": {
+          "stderr": 2.3599915201116275e-06,
+          "value": 0.9893348260185897
+        },
+        "spread_bp": 50.0
+      },
+      {
+        "coupon_solved": {
+          "stderr": 7.372231869763046e-05,
+          "value": 0.07925154451088533
+        },
+        "difference_to_zero_spread_bp": {
+          "stderr": 0.027331807336026626,
+          "value": 121.00453726097984
+        },
+        "investor_credit_premium": {
+          "stderr": 4.738580845265865e-06,
+          "value": 0.01871081928124979
+        },
+        "margin_to_par_at_issuer_curve": 0.020000000000000018,
+        "margin_to_par_at_risk_free_curve": {
+          "stderr": 4.738580845265865e-06,
+          "value": 0.0012891807187502824
+        },
+        "risk_free_value_at_coupon": {
+          "stderr": 4.738580845265865e-06,
+          "value": 0.9987108192812497
+        },
+        "spread_bp": 100.0
+      }
+    ],
+    "target_price": 0.98,
+    "valuation_date": "2026-10-23"
+  },
+  "issuer_margin_at_quoted": {
+    "stderr": 0.00011114155687699378,
+    "value": 0.020233630278104542
+  },
+  "issuer_margin_at_solved_coupon": 0.020000000000000018,
+  "legs_at_solved_coupon": {
+    "coupon_annuity": {
+      "stderr": 0.00047394290389565427,
+      "value": 1.5462907180823078
+    },
+    "redemption_leg": {
+      "stderr": 9.53328252524825e-05,
+      "value": 0.8761648916103809
+    }
+  },
+  "levels_in_index_points": {
+    "coupon_barrier": {
+      "exact": 4854.576,
+      "pct": 0.8,
+      "points": 4854.58
+    },
+    "protection_barrier": {
+      "exact": 3640.9320000000002,
+      "pct": 0.6,
+      "points": 3640.93
+    },
+    "rounding": "nearest 0.01 index point",
+    "spot": {
+      "exact": 6068.22,
+      "pct": 1.0,
+      "points": 6068.22
+    },
+    "spot_definition": "the closing level of the underlying (EURO STOXX 50 price index) on the strike date, which is the valuation date",
+    "trigger": {
+      "exact": 6068.22,
+      "pct": 1.0,
+      "points": 6068.22
+    },
+    "trigger_step_down_pct_per_observation": 0.0
+  },
+  "market_summary": {
+    "atm_forward_vol_by_maturity": {
+      "1y": 0.17770774360762054,
+      "2y": 0.17687729841310942,
+      "3y": 0.17705054728666436,
+      "4y": 0.17725926721191793,
+      "5y": 0.1774983973823922
+    },
+    "discount_factors_at_observations": [
+      0.970235010713235,
+      0.9358451263027541,
+      0.9040118802035506,
+      0.8740834375329166,
+      0.8451594649310119
+    ],
+    "forwards_at_observations": [
+      6101.081555536426,
+      6161.08215177993,
+      6222.323636475886,
+      6316.228176465969,
+      6412.024488239115
+    ]
+  },
+  "mc": {
+    "antithetic": true,
+    "coupon_stderr_bp": 0.71904276738309,
+    "escalation": [
+      {
+        "coupon_stderr_bp": 0.71904276738309,
+        "n_paths": 4000000,
+        "runtime_seconds": 9.069202165992465
+      }
+    ],
+    "escalation_rule": "adaptive path count: while the solved coupon's standard error exceeds 1 bp, the base solve is repeated on the same seed with n (se / target)^2 x 1.1 paths rounded up to 1,000,000 (at least 1,000,000 more), up to 16,000,000 paths; only the last attempt is used and every other block of this file runs on its path count; at the cap the file is published with its standard error and stderr_target_met false instead of failing (the attempts are listed in escalation)",
+    "max_paths": 16000000,
+    "n_paths": 4000000,
+    "n_paths_requested": 4000000,
+    "paths_escalated": false,
+    "runtime_note": "wall time of the 4,000,000-path local-vol simulation at 252 steps per year plus the pricer call, on a machine shared with other processes: indicative",
+    "runtime_seconds": 9.069202165992465,
+    "seed": 20261023,
+    "stderr_target_bp": 1.0,
+    "stderr_target_met": true,
+    "steps_per_year": 252
+  },
+  "model": "local_vol",
+  "observation_schedule": {
+    "business_day_convention": "following (the date moves forward to the next TARGET business day, never back, month end not preserved)",
+    "calendar": "TARGET closing days (1 Jan, Good Friday, Easter Monday, 1 May, 25 and 26 Dec) and weekends: autocall.backtest.history.target_closing_days, the rule of the data layer",
+    "model_time_convention": "the model observes at t = k / obs_per_year years exactly; act365_years_from_strike is the actual time to the observation date, ACT/365, shown for comparison only",
+    "payment_lag_assumption": "the model pays every cash flow on its observation date (no payment lag, autocall.product); a payment lag of 0 TARGET business days is assumed here, so payment_date is the observation date; a real term sheet pays a few business days after the observation, which the model does not include",
+    "payment_lag_business_days": 0,
+    "rows": [
+      {
+        "act365_years_from_strike": 1.0054794520547945,
+        "anniversary": "2027-10-23",
+        "anniversary_weekday": "Saturday",
+        "autocall_trigger_level_points": 6068.22,
+        "autocall_trigger_pct": 1.0,
+        "coupon_barrier_level_points": 4854.58,
+        "days_rolled_forward": 2,
+        "is_maturity": false,
+        "k": 1,
+        "model_time_years": 1.0,
+        "observation_date": "2027-10-25",
+        "observation_weekday": "Monday",
+        "payment_date": "2027-10-25",
+        "protection_barrier_level_points": null
+      },
+      {
+        "act365_years_from_strike": 2.0027397260273974,
+        "anniversary": "2028-10-23",
+        "anniversary_weekday": "Monday",
+        "autocall_trigger_level_points": 6068.22,
+        "autocall_trigger_pct": 1.0,
+        "coupon_barrier_level_points": 4854.58,
+        "days_rolled_forward": 0,
+        "is_maturity": false,
+        "k": 2,
+        "model_time_years": 2.0,
+        "observation_date": "2028-10-23",
+        "observation_weekday": "Monday",
+        "payment_date": "2028-10-23",
+        "protection_barrier_level_points": null
+      },
+      {
+        "act365_years_from_strike": 3.0027397260273974,
+        "anniversary": "2029-10-23",
+        "anniversary_weekday": "Tuesday",
+        "autocall_trigger_level_points": 6068.22,
+        "autocall_trigger_pct": 1.0,
+        "coupon_barrier_level_points": 4854.58,
+        "days_rolled_forward": 0,
+        "is_maturity": false,
+        "k": 3,
+        "model_time_years": 3.0,
+        "observation_date": "2029-10-23",
+        "observation_weekday": "Tuesday",
+        "payment_date": "2029-10-23",
+        "protection_barrier_level_points": null
+      },
+      {
+        "act365_years_from_strike": 4.002739726027397,
+        "anniversary": "2030-10-23",
+        "anniversary_weekday": "Wednesday",
+        "autocall_trigger_level_points": 6068.22,
+        "autocall_trigger_pct": 1.0,
+        "coupon_barrier_level_points": 4854.58,
+        "days_rolled_forward": 0,
+        "is_maturity": false,
+        "k": 4,
+        "model_time_years": 4.0,
+        "observation_date": "2030-10-23",
+        "observation_weekday": "Wednesday",
+        "payment_date": "2030-10-23",
+        "protection_barrier_level_points": null
+      },
+      {
+        "act365_years_from_strike": 5.002739726027397,
+        "anniversary": "2031-10-23",
+        "anniversary_weekday": "Thursday",
+        "autocall_trigger_level_points": null,
+        "autocall_trigger_pct": null,
+        "coupon_barrier_level_points": 4854.58,
+        "days_rolled_forward": 0,
+        "is_maturity": true,
+        "k": 5,
+        "model_time_years": 5.0,
+        "observation_date": "2031-10-23",
+        "observation_weekday": "Thursday",
+        "payment_date": "2031-10-23",
+        "protection_barrier_level_points": 3640.93
+      }
+    ],
+    "strike_date": "2026-10-23",
+    "strike_weekday": "Friday"
+  },
+  "price_at_quoted": 0.9797663697218955,
+  "price_at_quoted_stderr": 0.00011114155687699378,
+  "provenance": {
+    "code_dirty": true,
+    "generated_at": "2026-10-27T07:12:01+00:00",
+    "git_commit": "5e894b2286cf7a7fc2552a318c1c14e0795d4da6",
+    "inputs": {},
+    "uv_lock_sha256": "c9d267f0bc3cd51b8d59a152a7c184fec1889c996b005ee9ca6df84a9d14abae",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "script_runtime_seconds": 130.32949375000317,
+  "spec": {
+    "autocall_trigger": 1.0,
+    "coupon_barrier": 0.8,
+    "coupon_rate": 0.067,
+    "first_call_obs": 1,
+    "maturity_years": 5,
+    "memory": true,
+    "obs_per_year": 1,
+    "protection_barrier": 0.6,
+    "trigger_step_down": 0.0
+  },
+  "spec_note": "coupon_rate is the quoted coupon; the 8% default of BASE_SPEC is a placeholder that every solve overrides",
+  "spot": 6068.22,
+  "static_view": {
+    "client_long": [
+      "a zero-coupon bond paying 100% at maturity (5 years)",
+      "a strip of digital (cash-or-nothing) calls on the index struck at the 80% coupon barrier, one per annual observation, each paying the coupon of its own period",
+      "with memory, a path-dependent catch-up leg: at each observation where the index is at or above 80% of its initial level, the coupons missed since the last payment; the amount depends on the earlier observations, so no strip of European digitals replicates it (its value: validation.json static_replication.local_vol.memory)"
+    ],
+    "client_short": [
+      "a European down-and-in put struck at 100% with a 60% barrier observed at maturity only: it pays 1 - S_T/S_0 when S_T < 60% S_0 and nothing otherwise (equivalently a 60%-strike put plus 40% of a cash-or-nothing put at 60%)",
+      "the early-redemption feature: at each observation from 1 to 4 (of 5) the issuer redeems at par if the index is at or above 100% of its initial level, which ends the remaining coupons and the put"
+    ],
+    "text": "Held to maturity (no early redemption) and without its memory, the note would be exactly: long a zero-coupon bond, long the annual coupon digitals at 80%, short a European down-and-in put struck at 100% with a 60% barrier. The memory adds a path-dependent leg: at each observation where the index is at or above 80% of its initial level it pays the coupons missed since the last payment, an amount that depends on the earlier observations and that no strip of European options replicates. The autocall adds a path dependence on top: at observations 1 to 4 the whole remaining package, coupons and put included, is cancelled and replaced by par if the index is at or above 100% of its initial level, so the client is also short that knock-out. The numeric check of the static replication against Black-Scholes closed forms (no autocall, no memory: validation.json static_replication.spec) and the value of the memory leg (static_replication.local_vol.memory) are in the validation section."
+  },
+  "target_price": 0.98,
+  "terminal_distribution_vs_surface": {
+    "lowest_fitted_strike_definition": "lowest strike of the 5y expiry among the quotes kept in the surface fit (MarketSnapshot.quotes, after the calibration's quote filter, calibration.json: quote_filter), not the lowest strike Eurex settles: lower settlements exist and are excluded by the filter, so below this strike the surface is extrapolated (unfitted), not unquoted; the keys named *_lowest_quoted_* refer to this strike",
+    "lowest_fitted_strike_over_initial_level": 0.24659681970036432,
+    "lowest_quoted_log_moneyness": -1.4551103221967403,
+    "maturity_years": 5.0,
+    "max_relative_difference": 0.005207446418513451,
+    "reading": "P(S_T < F e^k): the local-vol paths reproduce the surface-implied distribution, including below the lowest strike kept in the fit, where it is the extrapolation of the fitted surface that carries the mass; the residual differences are of the order of the weak error of the Euler scheme in the wing, an attribution this table does not test",
+    "rows": [
+      {
+        "local_vol_mc": {
+          "stderr": 0.00016378515864771707,
+          "value": 0.15592625
+        },
+        "log_moneyness": -0.5,
+        "strike_over_initial_level": 0.6408946021972228,
+        "surface_implied": 0.155955291817421
+      },
+      {
+        "local_vol_mc": {
+          "stderr": 0.0001224438301261624,
+          "value": 0.06968075
+        },
+        "log_moneyness": -1.0,
+        "strike_over_initial_level": 0.3887222258769473,
+        "surface_implied": 0.0698308049363046
+      },
+      {
+        "local_vol_mc": {
+          "stderr": 9.95429208965424e-05,
+          "value": 0.04340275
+        },
+        "log_moneyness": -1.4551103221967403,
+        "strike_over_initial_level": 0.24659681970036432,
+        "surface_implied": 0.04356448671770412
+      },
+      {
+        "local_vol_mc": {
+          "stderr": 8.255249983772517e-05,
+          "value": 0.028934
+        },
+        "log_moneyness": -2.0,
+        "strike_over_initial_level": 0.14300291522653055,
+        "surface_implied": 0.02908546097960908
+      },
+      {
+        "local_vol_mc": {
+          "stderr": 6.294641755593199e-05,
+          "value": 0.016386
+        },
+        "log_moneyness": -3.0,
+        "strike_over_initial_level": 0.0526078325394232,
+        "surface_implied": 0.016419198870621682
+      },
+      {
+        "local_vol_mc": {
+          "stderr": 5.561094108323813e-05,
+          "value": 0.0126925
+        },
+        "log_moneyness": -3.5,
+        "strike_over_initial_level": 0.031908263376188094,
+        "surface_implied": 0.012718199827105958
+      }
+    ]
+  },
+  "timestep_check": {
+    "check_steps_per_year": 52,
+    "coupon_quoted_headline": 0.067,
+    "coupon_quoted_on_check_grid": 0.0675,
+    "coupon_solved_check": {
+      "stderr": 7.223857302653983e-05,
+      "value": 0.06755931231493742
+    },
+    "coupon_solved_headline": {
+      "stderr": 7.190427673830901e-05,
+      "value": 0.06715109078478734
+    },
+    "difference_check_minus_headline_bp": {
+      "stderr": 0.7976958955601163,
+      "value": 4.082215301500769
+    },
+    "headline_steps_per_year": 252,
+    "independent_seeds": [
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011433140433203992,
+          "value": 0.06756560514483763
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011382422418168312,
+          "value": 0.067225461595225
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.262647920277877,
+          "value": 3.401435496126343
+        },
+        "n_paths": 1600000,
+        "seed": 7
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011414713810492194,
+          "value": 0.06752737074983495
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011422010370479631,
+          "value": 0.06743985203047152
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2594284222994314,
+          "value": 0.875187193634247
+        },
+        "n_paths": 1600000,
+        "seed": 123
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011420869746222548,
+          "value": 0.06752447486395434
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011407171391341921,
+          "value": 0.06736486198505792
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2621765669855287,
+          "value": 1.596128788964174
+        },
+        "n_paths": 1600000,
+        "seed": 1001
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.0001142782270372011,
+          "value": 0.06760175707572734
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011421440364419108,
+          "value": 0.0674444091230057
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2600199781785133,
+          "value": 1.5734795272163982
+        },
+        "n_paths": 1600000,
+        "seed": 1002
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011420690553432286,
+          "value": 0.06752304544189666
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011395981721796151,
+          "value": 0.06735040019296255
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2595737098166444,
+          "value": 1.7264524893410849
+        },
+        "n_paths": 1600000,
+        "seed": 1003
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.0001140395883197012,
+          "value": 0.06738749647813759
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011392104034597847,
+          "value": 0.06722726925264051
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2607629888762926,
+          "value": 1.6022722549707824
+        },
+        "n_paths": 1600000,
+        "seed": 1004
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011389727386772041,
+          "value": 0.06733380071073967
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011367652754198105,
+          "value": 0.06719817221938439
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2620010043119319,
+          "value": 1.3562849135528854
+        },
+        "n_paths": 1600000,
+        "seed": 1005
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011390767859273511,
+          "value": 0.06739574239163947
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011376505623807672,
+          "value": 0.06720914245327882
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.260034265591572,
+          "value": 1.865999383606487
+        },
+        "n_paths": 1600000,
+        "seed": 1006
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011426401981428697,
+          "value": 0.06760060355765347
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011380824013317129,
+          "value": 0.06724214365015686
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.259182480780886,
+          "value": 3.5845990749661105
+        },
+        "n_paths": 1600000,
+        "seed": 1007
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.0001142597569742476,
+          "value": 0.0675744155786295
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.0001137440323468818,
+          "value": 0.06717527084003731
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2598431936324257,
+          "value": 3.991447385921915
+        },
+        "n_paths": 1600000,
+        "seed": 1008
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.0001138219216936163,
+          "value": 0.06729794562111993
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011350702044500147,
+          "value": 0.06711177514451695
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.2562039978004125,
+          "value": 1.861704766029787
+        },
+        "n_paths": 1600000,
+        "seed": 1009
+      },
+      {
+        "coupon_solved_check_grid": {
+          "stderr": 0.00011397687830258293,
+          "value": 0.0674319211725178
+        },
+        "coupon_solved_headline_grid": {
+          "stderr": 0.00011349647258765728,
+          "value": 0.06708481368316704
+        },
+        "difference_check_minus_headline_bp": {
+          "stderr": 1.25980361748865,
+          "value": 3.471074893507536
+        },
+        "n_paths": 1600000,
+        "seed": 1010
+      }
+    ],
+    "n_paths": 4000000,
+    "pooled_coupon_solved_headline_grid": {
+      "chi2": 13.631349163550306,
+      "coupon_quoted": 0.067,
+      "dof": 12,
+      "n_estimates": 13,
+      "rounding_stability": {
+        "distance_above_quoted_bp": 2.376118227441909,
+        "distance_below_next_grid_point_bp": 2.623881772558091,
+        "resolution_threshold_z": 2.0,
+        "resolved": true,
+        "z_to_nearest_boundary": 7.949209075394045
+      },
+      "stderr": 2.9891253392704655e-05,
+      "value": 0.0672376118227442
+    },
+    "pooled_difference_check_minus_headline_bp": {
+      "chi2": 12.084532386737466,
+      "dof": 12,
+      "n_estimates": 13,
+      "stderr": 0.33097927239905484,
+      "value": 2.558926717139816
+    },
+    "quoted_coupon_differs": true,
+    "reading": "Same seed (20261023) and 4,000,000 paths on 52 Euler steps per year, coarser than the 252-step headline grid: the solved coupon is 6.7559% +- 0.72 bp, +4.08 +- 0.80 bp from the headline (standard error of the path-wise difference; 1.02 bp if the two runs were independent). Rounded down to 5 bp the 52-step coupon would print 6.75% against 6.70% on the 252-step grid. The same comparison on 12 independent seed(s) with 1,600,000 paths gives differences from +0.88 to +3.99 bp, each with a standard error of 1.26 bp (seeds 7, 123, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010; independent_seeds); pooled with the headline seed (inverse-variance weights, 13 estimates) +2.56 +- 0.33 bp (chi-square 12.1 on 12 dof). Pooled over the same seeds the 252-step coupon is 6.7238% +- 0.30 bp, which prints 6.70%. Up to Monte Carlo noise, the 52-step coupon minus the 252-step coupon, +2.56 +- 0.33 bp (pooled over the seeds), is the log-Euler time-step bias of the 52-step grid relative to the 252-step grid: what the move from 52 to 252 steps per year buys. The 252-step grid keeps a bias of its own, which this check does not measure; its dt -> 0 extrapolation is in results/metrics/validation.json (timestep_convergence), and the comparison of the pooled difference above with the slope of that fit is validation.json: timestep_convergence.pricing_check_comparison (scripts/run_validation.py runs after this script).",
+    "runtime_seconds": 57.10268604103476,
+    "seed": 20261023
+  },
+  "valuation_date": "2026-10-23"
+}

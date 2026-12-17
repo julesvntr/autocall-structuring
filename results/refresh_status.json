@@ -1,0 +1,794 @@
+{
+  "changes": "vs 2026-10-23: 26090 numeric leaves changed (3778 with |z| > 2 against Monte Carlo noise), 2 type change(s), +3157 / -226 leaves, +2 / -0 files (changes.json)",
+  "checks": {
+    "analyses_outputs": {
+      "run_backtest.py": [
+        "metrics/backtest.json",
+        "figures/backtest_sx5e_history.png",
+        "figures/backtest_life_distribution.png",
+        "figures/backtest_irr_by_launch.png",
+        "figures/backtest_worstof_vs_index.png"
+      ],
+      "run_backtest_historical_terms.py": [
+        "metrics/backtest_historical_terms.json",
+        "figures/backtest_hist_coupon_series.png",
+        "figures/backtest_hist_irr_comparison.png",
+        "figures/backtest_hist_coupon_vs_irr.png"
+      ],
+      "run_benchmark_terms.py": [
+        "metrics/benchmark.json",
+        "figures/benchmark_margins.png"
+      ],
+      "run_client.py": [
+        "metrics/client.json",
+        "figures/client_payoff.png",
+        "figures/client_irr_vs_index.png"
+      ],
+      "run_dividends.py": [
+        "metrics/dividends.json",
+        "figures/dividends_term_structure.png",
+        "figures/dividends_seasonal_profile.png"
+      ],
+      "run_hedging.py": [
+        "metrics/hedging.json",
+        "figures/hedging_pnl_distribution.png",
+        "figures/hedging_history_pnl_vs_vol_gap.png"
+      ],
+      "run_inlife.py": [
+        "metrics/inlife.json",
+        "figures/inlife_price_path.png",
+        "figures/inlife_pnl_explain.png"
+      ],
+      "run_market_history.py": [
+        "metrics/market_history.json",
+        "figures/market_history_coupon.png"
+      ],
+      "run_model_risk.py": [
+        "metrics/model_risk.json",
+        "figures/model_risk_coupon_vs_mixing.png",
+        "figures/model_risk_forward_skew.png"
+      ],
+      "run_pde.py": [
+        "metrics/pde.json",
+        "figures/pde_vs_mc_timestep.png",
+        "figures/pde_gamma_map.png"
+      ],
+      "run_pricing.py": [
+        "metrics/pricing.json"
+      ],
+      "run_priips.py": [
+        "metrics/priips.json",
+        "figures/priips_value_distribution.png",
+        "figures/priips_vev_runs.png"
+      ],
+      "run_risk.py": [
+        "metrics/risk.json"
+      ],
+      "run_sensitivity.py": [
+        "metrics/sensitivity.json",
+        "tables/sensitivity.csv"
+      ],
+      "run_structuring.py": [
+        "metrics/structuring.json",
+        "figures/structuring_heatmap_5y.png",
+        "figures/structuring_maturity.png"
+      ],
+      "run_validation.py": [
+        "metrics/validation.json"
+      ]
+    },
+    "health": {
+      "local": {
+        "basket_closes": {
+          "detail": "20769 rows, all 3 tickers: last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "ecb_estr": {
+          "detail": "1844 rows, last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "ecb_yield_curve": {
+          "detail": "170790 rows, last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "eurex_archive": {
+          "detail": "54 business dates, newest last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "fexd_settlements": {
+          "detail": "756 rows, last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "overlap_yahoo_vs_stoxx_3m": {
+          "detail": "65 common days, max relative difference 0.0, 0 above 0.0005",
+          "informational": false,
+          "passed": true
+        },
+        "overlap_yahoo_vs_stoxx_file": {
+          "detail": "2380 common days, max relative difference 0.049909193838858945, 10 above 0.0005; official file takes precedence on those days, not enforced",
+          "informational": true,
+          "passed": false
+        },
+        "quality_sx5t_sx5e_reversals": {
+          "detail": "4 one-day reversals of ln(SX5T / SX5E) over the whole history to 2026-12-10; none in the last 31 days",
+          "flags": [
+            {
+              "date": "1998-03-23",
+              "direction": "down",
+              "move": -0.00248,
+              "next_date": "1998-03-24",
+              "previous_date": "1998-03-20",
+              "reversal": 0.002632,
+              "sx5e": 3111.1,
+              "sx5t": 3756.72
+            },
+            {
+              "date": "2001-03-05",
+              "direction": "up",
+              "move": 0.015117,
+              "next_date": "2001-03-06",
+              "previous_date": "2001-03-02",
+              "reversal": -0.015119,
+              "sx5e": 4347.4,
+              "sx5t": 5582.17
+            },
+            {
+              "date": "2001-05-07",
+              "direction": "up",
+              "move": 0.009839,
+              "next_date": "2001-05-08",
+              "previous_date": "2001-05-04",
+              "reversal": -0.00962,
+              "sx5e": 4440.65,
+              "sx5t": 5691.18
+            },
+            {
+              "date": "2001-11-12",
+              "direction": "up",
+              "move": 0.048445,
+              "next_date": "2001-11-13",
+              "previous_date": "2001-11-09",
+              "reversal": -0.048444,
+              "sx5e": 3567.55,
+              "sx5t": 4798.21
+            }
+          ],
+          "informational": true,
+          "last_date": "2026-12-10",
+          "n_flags": 4,
+          "passed": true,
+          "recent": [],
+          "recent_days": 31,
+          "tolerance_log_points": 0.002
+        },
+        "quality_vendor_revisions": {
+          "detail": "0 vendor revisions recorded (0 whole-series replacements); none in the last 31 days",
+          "informational": true,
+          "last_date": null,
+          "n_flags": 0,
+          "n_whole_series_replacements": 0,
+          "passed": true,
+          "recent": [],
+          "recent_days": 31
+        },
+        "quality_vstoxx_cross_tenor": {
+          "by_column": {
+            "V6I4": {
+              "high": 87,
+              "low": 24
+            },
+            "V6I5": {
+              "low": 5
+            },
+            "V6I6": {
+              "high": 5,
+              "low": 322
+            },
+            "V6I7": {
+              "high": 111,
+              "low": 7
+            }
+          },
+          "columns": [
+            "V6I4",
+            "V6I5",
+            "V6I6",
+            "V6I7"
+          ],
+          "detail": "561 cross-tenor VSTOXX outliers (V6I4, V6I5, V6I6, V6I7) in 129 runs over the whole history to 2026-12-10; none in the last 31 days",
+          "informational": true,
+          "interpolation": "linear in total variance between the nearest published tenors (nominal tenors)",
+          "isolation_ratio": 0.5,
+          "last_date": "2026-12-10",
+          "n_episodes": 129,
+          "n_flags": 561,
+          "passed": true,
+          "recent": [],
+          "recent_days": 31,
+          "recent_episodes": [],
+          "tolerance_vol_points": 1.5
+        },
+        "quality_vstoxx_cross_tenor_short_end": {
+          "by_column": {
+            "V6I2": {
+              "high": 49,
+              "low": 200
+            },
+            "V6I3": {
+              "high": 12,
+              "low": 408
+            }
+          },
+          "columns": [
+            "V6I2",
+            "V6I3"
+          ],
+          "detail": "669 cross-tenor VSTOXX outliers (V6I2, V6I3) in 208 runs over the whole history to 2026-12-10; last 31 days: V6I2 low 2026-12-08..2026-12-09 (2 dates)",
+          "informational": true,
+          "interpolation": "linear in total variance between the nearest published tenors (nominal tenors)",
+          "isolation_ratio": 0.5,
+          "last_date": "2026-12-10",
+          "n_episodes": 208,
+          "n_flags": 669,
+          "passed": false,
+          "recent": [
+            {
+              "column": "V6I2",
+              "date": "2026-12-08",
+              "deviation": -1.523017,
+              "interpolated": 20.114217,
+              "kind": "low",
+              "lower": "V6I1",
+              "lower_value": 20.8911,
+              "upper": "V6I3",
+              "upper_value": 19.8485,
+              "value": 18.5912
+            },
+            {
+              "column": "V6I2",
+              "date": "2026-12-09",
+              "deviation": -1.509508,
+              "interpolated": 18.797408,
+              "kind": "low",
+              "lower": "V6I1",
+              "lower_value": 18.6639,
+              "upper": "V6I3",
+              "upper_value": 18.8417,
+              "value": 17.2879
+            }
+          ],
+          "recent_days": 31,
+          "recent_episodes": [
+            {
+              "column": "V6I2",
+              "first": "2026-12-08",
+              "kind": "low",
+              "last": "2026-12-09",
+              "max_abs_deviation": 1.523017,
+              "n_dates": 2
+            }
+          ],
+          "tolerance_vol_points": 1.5
+        },
+        "quality_vstoxx_spikes": {
+          "by_column": {
+            "V6I5": {
+              "one_day": 1
+            },
+            "V6I6": {
+              "one_day": 17,
+              "two_day_run": 16
+            },
+            "V6I7": {
+              "one_day": 2
+            },
+            "V6I8": {
+              "one_day": 10,
+              "two_day_run": 2
+            }
+          },
+          "columns": [
+            "V6I4",
+            "V6I5",
+            "V6I6",
+            "V6I7",
+            "V6I8"
+          ],
+          "detail": "48 suspected VSTOXX bad prints (V6I4, V6I5, V6I6, V6I7, V6I8) over the whole history to 2026-12-10; none in the last 31 days",
+          "informational": true,
+          "last_date": "2026-12-10",
+          "n_contradicted_by_cross_tenor": 2,
+          "n_flags": 48,
+          "passed": true,
+          "recent": [],
+          "recent_days": 31,
+          "reference": {
+            "V6I4": "V2TX",
+            "V6I5": "V6I4",
+            "V6I6": "V6I4",
+            "V6I7": "V6I4",
+            "V6I8": "V6I4"
+          },
+          "suspect_unconfirmed": []
+        },
+        "quality_vstoxx_spikes_short_end": {
+          "by_column": {
+            "V2TX": {
+              "one_day": 15,
+              "two_day_run": 2
+            },
+            "V6I1": {
+              "one_day": 59,
+              "two_day_run": 30
+            },
+            "V6I3": {
+              "one_day": 18,
+              "two_day_run": 6
+            }
+          },
+          "columns": [
+            "V2TX",
+            "V6I1",
+            "V6I2",
+            "V6I3"
+          ],
+          "detail": "130 suspected VSTOXX bad prints (V2TX, V6I1, V6I2, V6I3) over the whole history to 2026-12-10; none in the last 31 days",
+          "informational": true,
+          "last_date": "2026-12-10",
+          "n_contradicted_by_cross_tenor": 0,
+          "n_flags": 130,
+          "passed": true,
+          "recent": [],
+          "recent_days": 31,
+          "reference": {
+            "V2TX": "V6I4",
+            "V6I1": "V2TX",
+            "V6I2": "V2TX",
+            "V6I3": "V2TX"
+          },
+          "suspect_unconfirmed": []
+        },
+        "sx5e_dividend_points": {
+          "detail": "2812 rows, last date 2026-12-11 (0 business days old)",
+          "last_date": "2026-12-11",
+          "passed": true
+        },
+        "sx5e_history": {
+          "detail": "10170 rows, last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "sx5t_history": {
+          "detail": "7427 rows, last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        },
+        "vstoxx_term_structure": {
+          "detail": "7113 rows, last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "passed": true
+        }
+      },
+      "sources": {
+        "ecb": {
+          "detail": "AAA 5Y = 2.9665% (continuous); last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "latency_s": 2.764,
+          "ok": true
+        },
+        "eurex": {
+          "detail": "52 business dates offered; last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "latency_s": 2.092,
+          "ok": true
+        },
+        "stoxx": {
+          "detail": "h_3msx5e.txt: 65 rows; last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "latency_s": 0.134,
+          "ok": true
+        },
+        "yahoo": {
+          "detail": "^STOXX50E: 23 bars; last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "latency_s": 0.092,
+          "ok": true
+        }
+      }
+    },
+    "post": {
+      "arbitrage": {
+        "detail": "spec grid True, wide grid True, far grid False (model svi_theta)",
+        "far_grid_informational": false,
+        "passed": true,
+        "spec_grid": true,
+        "wide_grid": true
+      },
+      "calibration_rmse": {
+        "detail": "RMSE 0.2371 vol points (limit 0.3)",
+        "limit": 0.3,
+        "passed": true,
+        "value": 0.23707585226626923
+      },
+      "coupon_drift": {
+        "atm_vol_5y_move_points": 0.0733628816456472,
+        "coupon": 0.06664640674276556,
+        "detail": "coupon -5 bp vs 2026-10-23 (48 days earlier; limit 300 bp), 5y ATM vol +0.07 points, 5y zero rate -23.42 bp, 5y dividend yield +6.44 bp",
+        "difference_bp": -5.046840420217801,
+        "div_yield_5y_move_bp": 6.4363242963865614,
+        "explained_by": [],
+        "gap_days": 48,
+        "limit_bp": 300.0,
+        "passed": true,
+        "previous_coupon": 0.06715109078478734,
+        "previous_valuation_date": "2026-10-23",
+        "zero_rate_5y_move_bp": -23.41524812703978
+      },
+      "tests": {
+        "detail": "56 files green in 646.0s (2748 passed, 393 skipped, 7 warnings in 644.79s (0:10:44))",
+        "files": [
+          "tests/test_app.py",
+          "tests/test_backtest.py",
+          "tests/test_benchmark.py",
+          "tests/test_build_site.py",
+          "tests/test_charts.py",
+          "tests/test_client.py",
+          "tests/test_data.py",
+          "tests/test_data_quality.py",
+          "tests/test_dividends.py",
+          "tests/test_doc_refs.py",
+          "tests/test_engine.py",
+          "tests/test_hedging.py",
+          "tests/test_heston.py",
+          "tests/test_historical_terms.py",
+          "tests/test_inlife.py",
+          "tests/test_jumps.py",
+          "tests/test_market.py",
+          "tests/test_market_history.py",
+          "tests/test_metrics_diff.py",
+          "tests/test_model_risk_sensitivities.py",
+          "tests/test_ops.py",
+          "tests/test_ops_doctor.py",
+          "tests/test_pde.py",
+          "tests/test_plotting.py",
+          "tests/test_pricer.py",
+          "tests/test_pricing.py",
+          "tests/test_priips.py",
+          "tests/test_product.py",
+          "tests/test_publish_site.py",
+          "tests/test_refresh.py",
+          "tests/test_regimes.py",
+          "tests/test_rehearse.py",
+          "tests/test_render_docs.py",
+          "tests/test_render_products.py",
+          "tests/test_risk.py",
+          "tests/test_sensitivity.py",
+          "tests/test_site_allowlist.py",
+          "tests/test_site_charts.py",
+          "tests/test_site_guards.py",
+          "tests/test_site_page.py",
+          "tests/test_site_render.py",
+          "tests/test_site_share_image.py",
+          "tests/test_slv.py",
+          "tests/test_structuring.py",
+          "tests/test_surrogate.py",
+          "tests/test_teacher_anchors.py",
+          "tests/test_teacher_anchors_script.py",
+          "tests/test_teacher_cev.py",
+          "tests/test_teacher_crosschecks.py",
+          "tests/test_teacher_heston.py",
+          "tests/test_teacher_merton.py",
+          "tests/test_teacher_regime.py",
+          "tests/test_teachers_core.py",
+          "tests/test_train_teachers_script.py",
+          "tests/test_validation.py",
+          "tests/test_workflows.py"
+        ],
+        "passed": true
+      },
+      "valuation_dates": {
+        "detail": "all metrics dated 2026-12-10",
+        "expected": "2026-12-10",
+        "found": {
+          "backtest_historical_terms": "2026-12-10",
+          "benchmark": "2026-12-10",
+          "calibration": "2026-12-10",
+          "client": "2026-12-10",
+          "dividends": "2026-12-10",
+          "hedging": "2026-12-10",
+          "inlife": "2026-12-10",
+          "market_history": "2026-12-10",
+          "model_risk": "2026-12-10",
+          "pde": "2026-12-10",
+          "pricing": "2026-12-10",
+          "priips": "2026-12-10",
+          "risk": "2026-12-10",
+          "sensitivity": "2026-12-10",
+          "structuring": "2026-12-10",
+          "validation": "2026-12-10"
+        },
+        "passed": true
+      }
+    }
+  },
+  "command": [
+    "--timeout-minutes",
+    "60",
+    "--deadline-minutes",
+    "240"
+  ],
+  "docs": {
+    "changed": [
+      "README.md",
+      "docs/fiche_produit.md",
+      "docs/note.md",
+      "docs/results.md",
+      "docs/term_sheet.md"
+    ],
+    "rendered": [
+      "README.md",
+      "docs/fiche_produit.md",
+      "docs/note.md",
+      "docs/results.md",
+      "docs/term_sheet.md"
+    ],
+    "status": "ok",
+    "written": {
+      "README.md": "written",
+      "docs/fiche_produit.md": "written",
+      "docs/note.md": "written",
+      "docs/results.md": "written",
+      "docs/term_sheet.md": "written"
+    }
+  },
+  "dry_run": false,
+  "duration_seconds": 3514.9,
+  "finished_at": "2026-12-11T13:01:56+00:00",
+  "host": "local",
+  "logs": "results/logs/20261211T120321Z",
+  "python": "3.13.13",
+  "reason": null,
+  "sources": {
+    "ecb": {
+      "detail": "3 files, 3 written",
+      "failed": [],
+      "files_written": 3,
+      "health": "AAA 5Y = 2.9665% (continuous); last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "start_period": "2026-11-10",
+      "status": "ok"
+    },
+    "eurex": {
+      "dates": [],
+      "dates_written": [],
+      "detail": "0 business dates attempted, 0 with files written (0 files)",
+      "health": "52 business dates offered; last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "skipped_products": [],
+      "status": "ok"
+    },
+    "stoxx": {
+      "detail": "12 files, 0 written",
+      "failed": [],
+      "files_written": 0,
+      "health": "h_3msx5e.txt: 65 rows; last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "status": "ok"
+    },
+    "yahoo": {
+      "detail": "5 files, 4 written",
+      "failed": [],
+      "files_written": 4,
+      "health": "^STOXX50E: 23 bars; last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "status": "ok"
+    }
+  },
+  "started_at": "2026-12-11T12:03:21+00:00",
+  "status": "ok",
+  "steps": [
+    {
+      "name": "fetch",
+      "seconds": 24.2,
+      "status": "ok",
+      "summary": {
+        "ecb": {
+          "detail": "3 files, 3 written",
+          "failed": [],
+          "files_written": 3,
+          "health": "AAA 5Y = 2.9665% (continuous); last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "start_period": "2026-11-10",
+          "status": "ok"
+        },
+        "eurex": {
+          "dates": [],
+          "dates_written": [],
+          "detail": "0 business dates attempted, 0 with files written (0 files)",
+          "health": "52 business dates offered; last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "skipped_products": [],
+          "status": "ok"
+        },
+        "stoxx": {
+          "detail": "12 files, 0 written",
+          "failed": [],
+          "files_written": 0,
+          "health": "h_3msx5e.txt: 65 rows; last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "status": "ok"
+        },
+        "yahoo": {
+          "detail": "5 files, 4 written",
+          "failed": [],
+          "files_written": 4,
+          "health": "^STOXX50E: 23 bars; last date 2026-12-10 (1 business days old)",
+          "last_date": "2026-12-10",
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "name": "build",
+      "seconds": 0.8,
+      "status": "ok",
+      "summary": {
+        "basket": "no change; 20769 rows to 2026-12-10",
+        "dividends": "no change; 2812 rows to 2026-12-11",
+        "ecb_estr": "no change; 1844 rows to 2026-12-10",
+        "ecb_yield_curve": "no change; 170790 rows to 2026-12-10",
+        "fesx": "no change; 636 rows to 2026-12-10",
+        "fexd": "no change; 756 rows to 2026-12-10",
+        "sx5e": "no change; 10170 rows to 2026-12-10",
+        "sx5t": "no change; 7427 rows to 2026-12-10",
+        "vstoxx": "no change; 7113 rows to 2026-12-10"
+      }
+    },
+    {
+      "name": "health",
+      "seconds": 5.8,
+      "status": "ok",
+      "summary": {
+        "local": "15 of 17 checks passed, noted (not enforced): ['overlap_yahoo_vs_stoxx_file', 'quality_vstoxx_cross_tenor_short_end']",
+        "sources": "ok"
+      }
+    },
+    {
+      "name": "calibrate",
+      "seconds": 137.0,
+      "status": "ok",
+      "summary": {
+        "compact_records": [],
+        "log": "results/logs/20261211T120321Z/calibrate_market.log",
+        "published": "2026-12-10",
+        "returncode": 0,
+        "seconds": 137.0,
+        "tail": "wrote data/processed/market_20261210.json: spot 6120.96 (eurex_overview), 2043 quotes, final RMSE 0.237 vp, arbitrage passed True, 122.7s\nupdated data/processed/market_latest.json -> 2026-12-10\n2026-12-10: calibration 122.7s; final RMSE 0.237 vp; arbitrage passed True",
+        "valuation_date": "2026-12-10"
+      }
+    },
+    {
+      "name": "analyses",
+      "seconds": 2700.3,
+      "status": "ok",
+      "summary": {
+        "run_backtest.py": "11.0s",
+        "run_backtest_historical_terms.py": "98.5s",
+        "run_benchmark_terms.py": "3.2s",
+        "run_client.py": "4.2s",
+        "run_dividends.py": "33.0s",
+        "run_hedging.py": "184.6s",
+        "run_inlife.py": "109.8s",
+        "run_market_history.py": "67.4s",
+        "run_model_risk.py": "1501.3s",
+        "run_pde.py": "66.6s",
+        "run_pricing.py": "116.9s",
+        "run_priips.py": "4.5s",
+        "run_risk.py": "329.3s",
+        "run_sensitivity.py": "103.2s",
+        "run_structuring.py": "22.3s",
+        "run_validation.py": "44.5s"
+      }
+    },
+    {
+      "name": "checks",
+      "seconds": 646.0,
+      "status": "ok",
+      "summary": {
+        "arbitrage": "ok",
+        "calibration_rmse": "ok",
+        "coupon_drift": "ok",
+        "tests": "ok",
+        "valuation_dates": "ok"
+      }
+    },
+    {
+      "name": "docs",
+      "seconds": 0.1,
+      "status": "ok",
+      "summary": {
+        "changed": [
+          "README.md",
+          "docs/fiche_produit.md",
+          "docs/note.md",
+          "docs/results.md",
+          "docs/term_sheet.md"
+        ],
+        "rendered": [
+          "README.md",
+          "docs/fiche_produit.md",
+          "docs/note.md",
+          "docs/results.md",
+          "docs/term_sheet.md"
+        ]
+      }
+    },
+    {
+      "name": "publish",
+      "seconds": 0.4,
+      "status": "ok",
+      "summary": {
+        "archive": {
+          "changes": 29477,
+          "figures_in_manifest": 56,
+          "metrics": 21
+        },
+        "docs": {
+          "README.md": "written",
+          "docs/fiche_produit.md": "written",
+          "docs/note.md": "written",
+          "docs/results.md": "written",
+          "docs/term_sheet.md": "written"
+        },
+        "moved": [
+          "metrics",
+          "figures",
+          "tables"
+        ],
+        "note_docx": "docs/note.md changed: rebuild docs/Autocall_structuring_note.docx by hand with `make note` (needs node; the refresh never does)",
+        "row": {
+          "arbitrage_passed": true,
+          "atm_fwd_vol_1y": 0.17605145299860114,
+          "atm_fwd_vol_2y": 0.17619865442914026,
+          "atm_fwd_vol_3y": 0.17678197143972568,
+          "atm_fwd_vol_4y": 0.1775641383507197,
+          "atm_fwd_vol_5y": 0.17823202619884868,
+          "calibration_rmse_vol_points": 0.23707585226626923,
+          "coupon_quoted": 0.0665,
+          "coupon_solved": 0.06664640674276556,
+          "coupon_solved_stderr": 7.238127996994891e-05,
+          "div_yield_1y": 0.024423192699310016,
+          "div_yield_2y": 0.02595085395937853,
+          "div_yield_3y": 0.02624343236057836,
+          "div_yield_4y": 0.024405852310310318,
+          "div_yield_5y": 0.023267675682716725,
+          "expected_life_years": 2.174325,
+          "p_capital_loss": 0.09820875,
+          "refreshed_at": "2026-12-11T13:01:56+00:00",
+          "skew_90_110_1y": 4.974464432418377,
+          "skew_90_110_5y": 2.084098442033064,
+          "source_ecb": "ok",
+          "source_eurex": "ok",
+          "source_stoxx": "ok",
+          "source_yahoo": "ok",
+          "spot": 6120.96,
+          "valuation_date": "2026-12-10",
+          "zero_rate_1y": 0.03092241427349725,
+          "zero_rate_2y": 0.03204856970865385,
+          "zero_rate_3y": 0.0317097212957317,
+          "zero_rate_4y": 0.03150203779255916,
+          "zero_rate_5y": 0.031304465894271834
+        },
+        "timeseries_row": "appended",
+        "valuation_date": "2026-12-10"
+      }
+    }
+  ],
+  "up_to_date": false,
+  "valuation_date": "2026-12-10"
+}

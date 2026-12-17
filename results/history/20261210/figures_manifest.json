@@ -1,0 +1,287 @@
+{
+  "files": [
+    {
+      "name": "backtest_decrement_vs_price.png",
+      "sha256": "e72ac7c0722694cd3dd10f381d3efde7e89a0bb8bc50e84c96986b4269e01c84",
+      "size_bytes": 112414
+    },
+    {
+      "name": "backtest_hist_coupon_series.png",
+      "sha256": "334b75c3bc481b382101cfc568894fcae4a66611499a78a7014932605986c0a0",
+      "size_bytes": 298958
+    },
+    {
+      "name": "backtest_hist_coupon_vs_irr.png",
+      "sha256": "787168b1f1a0cf7bba40375c1bc0874cafeca1cc42640ee24212ac37303709e0",
+      "size_bytes": 72962
+    },
+    {
+      "name": "backtest_hist_irr_comparison.png",
+      "sha256": "7e9a1b83958c5e7f7f1beee7a628631768240e905dc5bff18c971ff7328adb08",
+      "size_bytes": 72399
+    },
+    {
+      "name": "backtest_irr_by_launch.png",
+      "sha256": "7a234537f77b10505f8ff52146543560a4270a6188cc5791bbf0577accd1a97e",
+      "size_bytes": 45427
+    },
+    {
+      "name": "backtest_life_distribution.png",
+      "sha256": "ffa3d9fb2ab6fcef971fa059611368eafa93160115bc7b388c8446be4757fa89",
+      "size_bytes": 34178
+    },
+    {
+      "name": "backtest_sx5e_history.png",
+      "sha256": "9cf9e1b4559cecc8959f5d8ae0093ec063ddbacf4ec83736f7e9bd12f41f2012",
+      "size_bytes": 83348
+    },
+    {
+      "name": "backtest_worstof_vs_index.png",
+      "sha256": "3b3edfb4058c882964e858a6a1d3ef144c00643f80f82aa19394ed2a2749697b",
+      "size_bytes": 97412
+    },
+    {
+      "name": "benchmark_margins.png",
+      "sha256": "2c366239f60e4d2cefa01de022fc4f00e60d930ccb8eb101973cbaade71caabd",
+      "size_bytes": 105436
+    },
+    {
+      "name": "calib_atm_term.png",
+      "sha256": "0ce1c623bec4fc7cbdc138bc87ebb3ef8746a939562cdb286cdfe29b56927163",
+      "size_bytes": 120696
+    },
+    {
+      "name": "calib_forward_div.png",
+      "sha256": "cb70f6fdb571f970b35d5d615d1a4562c6dc7b36f73cafb05ab72553ce96b6bf",
+      "size_bytes": 133785
+    },
+    {
+      "name": "calib_localvol.png",
+      "sha256": "236f29e71625a0c706a8c37b2f536d6c873e359dc0ac1c33183001c1d4248436",
+      "size_bytes": 225857
+    },
+    {
+      "name": "calib_smiles.png",
+      "sha256": "703002d96381339cee603024ff843a174dfd77a33243851e2bfd1d46092da9b8",
+      "size_bytes": 266671
+    },
+    {
+      "name": "client_irr_vs_index.png",
+      "sha256": "59a4f8eac6d032884a6851011625ca55be5ff397db17cb6a17d7d5613d0679f9",
+      "size_bytes": 190043
+    },
+    {
+      "name": "client_payoff.png",
+      "sha256": "a45fac58562470f4b217da715692f966469848d713145cf49e73e49b71a9a779",
+      "size_bytes": 164883
+    },
+    {
+      "name": "dividends_seasonal_profile.png",
+      "sha256": "234f656edf3152b15ff49e83726ccd489e003076355754b8bda46264c0a9f219",
+      "size_bytes": 158703
+    },
+    {
+      "name": "dividends_term_structure.png",
+      "sha256": "29fe482149dc69c2d832d9d02d14bff8540fe11beea9d1ef89d75d49f3be88e3",
+      "size_bytes": 72216
+    },
+    {
+      "name": "hedging_history_pnl_vs_vol_gap.png",
+      "sha256": "e001937d000bbd28251e7a9de3f81ab6c72edce2c61625db9d988721a4964c0c",
+      "size_bytes": 94032
+    },
+    {
+      "name": "hedging_pnl_distribution.png",
+      "sha256": "6ed1f30264f7bcc3d2bcf3db8f1416928a57f3f5c22e1c1e343cad4adb420a6c",
+      "size_bytes": 197737
+    },
+    {
+      "name": "inlife_pnl_explain.png",
+      "sha256": "9be20166dbab87b66b0b556c13edd82a996e7c348d10ecfe418e9ae4ea135333",
+      "size_bytes": 248890
+    },
+    {
+      "name": "inlife_price_path.png",
+      "sha256": "65db3538e376edf100d7f7d49af828995d03b478905d1271761530fcdfc9fc0d",
+      "size_bytes": 211697
+    },
+    {
+      "name": "market_history_coupon.png",
+      "sha256": "ba063cf77053769c2cc99f92937f8a006e09d7ea2d8620a2b81ef339b91270aa",
+      "size_bytes": 156744
+    },
+    {
+      "name": "model_risk_coupon_vs_mixing.png",
+      "sha256": "3badb98a3ae450a700632a5942d3902b11c73fd6b91f624ee2c3ac3ed8d4a5e5",
+      "size_bytes": 101489
+    },
+    {
+      "name": "model_risk_forward_skew.png",
+      "sha256": "9b42a7fccf606ebaeb0ffac019efae455daa5fe30e3d99874be2fe9e221d074b",
+      "size_bytes": 95858
+    },
+    {
+      "name": "pde_gamma_map.png",
+      "sha256": "b7c76eaa6e68c395ffc3f1418bde97de69b83be9ff24ca3a2b15b7c87f3e68f2",
+      "size_bytes": 108938
+    },
+    {
+      "name": "pde_vs_mc_timestep.png",
+      "sha256": "327a628453677c0c5574faba11bee8efe7b43e71975a41683c4ea808cf8ff89d",
+      "size_bytes": 59576
+    },
+    {
+      "name": "pricing_end_distribution.png",
+      "sha256": "5000449e2ca3752a5ed1af2fcb7a07a0f96e611bc51abccab059bf4f3f00860c",
+      "size_bytes": 50923
+    },
+    {
+      "name": "pricing_issuer_waterfall.png",
+      "sha256": "498c8e90b99f9f0487b89ac11fec7da464bc1af33bd5ef3b54c83e6849aca78c",
+      "size_bytes": 95873
+    },
+    {
+      "name": "pricing_price_vs_coupon.png",
+      "sha256": "cceff0cfb78d749d5bdd9918ccb7d715329a47f804ac4fa1887f7e56a0bb04a0",
+      "size_bytes": 92187
+    },
+    {
+      "name": "pricing_skew_effect.png",
+      "sha256": "a71d70c563b08bbd886dee6ba67a14975720f3c03a2d27f70edf0130a5a27377",
+      "size_bytes": 82925
+    },
+    {
+      "name": "pricing_terminal_perf.png",
+      "sha256": "58cf91e1b8d2f1de67388e88015fa274efc4ef0ef8173bdfa10a7306908622ff",
+      "size_bytes": 53150
+    },
+    {
+      "name": "priips_value_distribution.png",
+      "sha256": "eadf59e9c9e11f9a888b41957f7c1a646085b0077ddfdae92cc57f7ac41d8ee7",
+      "size_bytes": 55731
+    },
+    {
+      "name": "priips_vev_runs.png",
+      "sha256": "1caac3f7cc26ad1511cea17a6634bb90580d63b9d91f09ff1bc567f2f80e8f42",
+      "size_bytes": 41170
+    },
+    {
+      "name": "risk_crisis_attribution.png",
+      "sha256": "7703688aa6c8a1444af2201cb6e908730b66f8ed735df362d2760375269d9455",
+      "size_bytes": 98468
+    },
+    {
+      "name": "risk_delta_profile.png",
+      "sha256": "ce1cb36df1b7700f3fd6d874615bf45aae5b710e0724e4bdee40d84d45dd976e",
+      "size_bytes": 99326
+    },
+    {
+      "name": "risk_scenario_pnl.png",
+      "sha256": "9de404687e85407bb25f53626ef96a38ecd464aa40cea2207aae1aaca4dc399a",
+      "size_bytes": 82530
+    },
+    {
+      "name": "risk_vega_buckets.png",
+      "sha256": "172c6512f00b073872a58b16cee5a75ab3e07d0f02d2eb70b8fcfc20985482d5",
+      "size_bytes": 51629
+    },
+    {
+      "name": "risk_vega_profile.png",
+      "sha256": "1fe8d08366719f793c6d69c5ead93dfdd0d8104d36f41cbdd09c8d9c38c1c6d6",
+      "size_bytes": 98458
+    },
+    {
+      "name": "sensitivity_barriers.png",
+      "sha256": "3e2660a9d765fa499f58d66e9e50c224d74c5d6e6de38505ebc76da56523b390",
+      "size_bytes": 92991
+    },
+    {
+      "name": "sensitivity_correlation.png",
+      "sha256": "f72bd28068ceeb20cc7f462bb28acc4af701affc718d17a3a191c2feaddcf404",
+      "size_bytes": 85776
+    },
+    {
+      "name": "sensitivity_frequency_maturity.png",
+      "sha256": "77f1248e737439895b3bba8471904fb93d5e226cdd706f2e78588d27f62852c4",
+      "size_bytes": 104046
+    },
+    {
+      "name": "sensitivity_tornado.png",
+      "sha256": "1b370848b68a55f341920916edd4e415d883bcd6f27f422f404a7832fe4e96b0",
+      "size_bytes": 244839
+    },
+    {
+      "name": "structuring_heatmap_5y.png",
+      "sha256": "cb18381000350f435a25d0e3bc058430c9876bf5950e6cb8002d481d27115a0e",
+      "size_bytes": 83610
+    },
+    {
+      "name": "structuring_maturity.png",
+      "sha256": "c41114c5abececb3a9575631973481500b42ebf095bc9fff0c4823cee3b858c0",
+      "size_bytes": 152296
+    },
+    {
+      "name": "surrogate_error_hist.png",
+      "sha256": "67379b29e0aa032924d2d9e16d124da095b000c2ed87e2be7b512ea0472c7717",
+      "size_bytes": 158049
+    },
+    {
+      "name": "surrogate_extrapolation.png",
+      "sha256": "11a73dd7d7b1a71cbaf655d460c9d9ed05b787fd9a0cc5077d6ffb6ce0c35ee8",
+      "size_bytes": 241399
+    },
+    {
+      "name": "surrogate_greeks.png",
+      "sha256": "96f02e781ebc167018506b5edf12822891a166332d7c703bc43b29a5e187e4db",
+      "size_bytes": 164395
+    },
+    {
+      "name": "surrogate_pred_vs_mc.png",
+      "sha256": "aea166dd32a92416703f7652f0ff83b7ca81c6cf9d18c60dfbefd999cb0d4e45",
+      "size_bytes": 127335
+    },
+    {
+      "name": "teachers_accuracy.png",
+      "sha256": "a81a92e1727ca9be7e8a421b132473a165acb2d056146b5f173144de0a4b9080",
+      "size_bytes": 99031
+    },
+    {
+      "name": "teachers_coupon_gap.png",
+      "sha256": "cb70f75c80208ca73ea981573f947ee866bef855b1e5d82e0d3e0fc719eafae1",
+      "size_bytes": 106366
+    },
+    {
+      "name": "teachers_smile_fit.png",
+      "sha256": "fc70b9de84c8af2ad9376909e4bc65b620506609c846d99a5903276de572cc29",
+      "size_bytes": 190882
+    },
+    {
+      "name": "teachers_tail.png",
+      "sha256": "eabb5133eba54fd7bb4ec7e46aa373b7af5d4e6fc00c3573d52933e8688ca4ce",
+      "size_bytes": 184678
+    },
+    {
+      "name": "validation_convergence.png",
+      "sha256": "85dc46bd443dd43d8e5d32a308be0d5268acf3132a5f47d186a790388596ddf5",
+      "size_bytes": 58151
+    },
+    {
+      "name": "validation_digitals.png",
+      "sha256": "6976eaeafdeabe4e50977c9698bcf9762b053792cfcf944044d7ef070ceb48de",
+      "size_bytes": 199139
+    },
+    {
+      "name": "validation_timestep.png",
+      "sha256": "4099c96bbd76d01df160e3ed2519b0bf5d44f5a6f4f078967d0045aca359adfc",
+      "size_bytes": 143524
+    },
+    {
+      "name": "validation_vanilla_repricing.png",
+      "sha256": "425eef21268c2df4481f0237e7dbab2800840b02c41a7c59ab3805631b63791b",
+      "size_bytes": 214622
+    }
+  ],
+  "note": "fingerprints of the figures published with these metrics; the PNG are not archived (regenerable from the code and the committed data)",
+  "source": "results/figures/*.png",
+  "valuation_date": "2026-12-10"
+}

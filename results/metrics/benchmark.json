@@ -1,0 +1,816 @@
+{
+  "assumptions": [
+    "External facts come only from data/reference/public_terms.json, hand-entered from the documents named by url, with the sha256 of the document bytes and the retrieval date (sha256_source says which fetch the hash belongs to: sec.gov refuses requests without a contact e-mail in the User-Agent, so the four SEC hashes are those of a copy downloaded on 2026-10-26, the documents being re-read online on 2026-10-27). The documents are not kept in the repository.",
+    "Each entry's payoff is mapped onto AutocallSpec: a call premium accruing per year and paid only on a call (or at maturity at or above the call level) is a memory coupon whose barrier is the 100% trigger; a threshold equal to the starting value with 1-to-1 downside is a protection barrier of 100%. Features the payoff cannot express are listed and the entry is not priced (no number).",
+    "Priced entries run on the processed market record of their pricing date (local vol, 400,000 antithetic paths, 252 steps a year, seed 20261023), observations on exact anniversaries, payment on the observation date, discounting on the parity-implied EUR curve of that record with no issuer spread. The model value at the disclosed coupon and the coupon for the disclosed estimated value come from the same paths; standard errors are those of autocall.mc.price_note.",
+    "The gap to the issuer's disclosed value is a finding, not a validation and not a calibration target: the US notes are USD-denominated on a EUR index (a quanto; the model has no quanto drift and no USD discounting), their estimated values use the issuer's internal funding rate (disclosed as below its conventional debt spreads), the issuer's model is not disclosed and the printed schedule differs from exact anniversaries (like_for_like.flags of each entry). The reference product's terms are not changed by it.",
+    "Fees: implied margin = issue price - disclosed estimated value; margin per year = that margin / the model's expected life (straight line, no discounting). The reference row is this project's note at config.TARGET_PRICE 0.98 (a design choice, not a market quote) with its expected life on the snapshot of the run.",
+    "Starting values must equal the SX5E close of the pricing date (data/processed/sx5e_history.csv, cut at the valuation date) and the spot of the pricing-date record within 0.005 index points, or the entry fails.",
+    "Timings are wall-clock on a machine shared with other processes, with os.getloadavg() (1, 5, 15 minutes) at start and end: indicative."
+  ],
+  "entries": [
+    {
+      "currency": "USD",
+      "disclosed": {
+        "coupon_rate": 0.1317,
+        "coupon_text": "Call Premium of 13.17% if called on the first Observation Date, 26.34% on the second, 39.51% on the final one (Call Amounts $11.317, $12.634, $13.951 per $10 unit)",
+        "entry_costs": null,
+        "estimated_value": 0.971,
+        "fees": {
+          "hedging_related_charge": 0.005,
+          "text": "underwriting discount $0.20 per unit; hedging-related charge $0.05 per unit",
+          "underwriting_discount": 0.02
+        }
+      },
+      "document_type": "SEC Rule 424(b)(2) term sheet (pricing supplement), Autocallable Strategic Accelerated Redemption Securities linked to the EURO STOXX 50 Index, due October 25, 2029, CUSIP 06368N300",
+      "finding": "disclosed coupon 13.17% per year against 10.47% (SE 3.7 bp) for the disclosed value in this model, a gap of +270 bp; model value at the disclosed coupon 99.65% against 97.10% disclosed (+2.55 points). A finding, not a validation: not like for like on currency_quanto, issuer_internal_funding, model, schedule.",
+      "id": "bmo_20261015_sx5e_stars_3y",
+      "issuer": "Bank of Montreal",
+      "like_for_like": {
+        "flags": [
+          {
+            "detail": "USD-denominated note paying on the EUR level of the index (a quanto): the model prices in EUR, on the EUR parity-implied curve, with no quanto drift (correlation of the index with EUR/USD) and no USD discounting",
+            "item": "currency_quanto",
+            "like_for_like": false
+          },
+          {
+            "detail": "the issuer's estimated value discounts the debt component at its internal funding rate (disclosed: the debt component is valued at the issuer's internal funding rate for structured notes, which 'generally represents a discount from the credit spreads for our conventional fixed-rate debt'); the model discounts at the parity-implied EUR curve with no issuer spread",
+            "item": "issuer_internal_funding",
+            "like_for_like": false
+          },
+          {
+            "detail": "issuer's internal pricing models (not disclosed) against this repository's local volatility calibrated to the Eurex OESX settlements of the pricing date",
+            "item": "model",
+            "like_for_like": false
+          },
+          {
+            "detail": "the model observes on exact anniversaries of the pricing date and pays on the observation date; printed: observation_dates ['2027-10-21', '2028-10-19', '2029-10-18']; maturity_date 2029-10-25; call_settlement fifth business day after the Observation Date; the maturity date for the final one",
+            "item": "schedule",
+            "like_for_like": false
+          }
+        ],
+        "is_like_for_like": false
+      },
+      "model": {
+        "coupon_annuity": {
+          "stderr": 0.0011192800160767969,
+          "value": 0.9466909008796568
+        },
+        "coupon_for_disclosed_value": {
+          "stderr": 0.0003655498283858441,
+          "value": 0.10472621768400085
+        },
+        "coupon_gap_disclosed_minus_model_bp": {
+          "stderr": 3.655498283858441,
+          "value": 269.7378231599916
+        },
+        "discount_curve": "parity-implied EUR curve of the pricing-date record, no issuer funding spread",
+        "end_probability": [
+          0.5735525,
+          0.1271925,
+          0.299255
+        ],
+        "expected_life_years": {
+          "stderr": 0.0008259852109611853,
+          "value": 1.7257025
+        },
+        "market_record": {
+          "fingerprint": "69bd0258146d9d4ced7ff34521601b55793ceafa18ddae0140ec2ccd67082265",
+          "kind": "compact",
+          "spot": 6168.26,
+          "valuation_date": "2026-10-15"
+        },
+        "model_implied_margin_to_issue_price": {
+          "stderr": 0.0003708449156146824,
+          "value": 0.003464165719135104
+        },
+        "p_capital_loss": {
+          "stderr": 0.0005588207638608113,
+          "value": 0.2431675
+        },
+        "redemption_leg": {
+          "stderr": 0.00026088193365037367,
+          "value": 0.8718566426350142
+        },
+        "value_at_disclosed_coupon": {
+          "stderr": 0.0003708449156146824,
+          "value": 0.9965358342808649
+        },
+        "value_gap_model_minus_disclosed_points": {
+          "stderr": 0.03708449156146824,
+          "value": 2.553583428086492
+        }
+      },
+      "pricing_date": "2026-10-15",
+      "retrieved_on": "2026-10-27",
+      "sha256": "7eaa24fd1b964ded163d8dcf104c98a788068945c7eb1dc5720761b56a0f37c2",
+      "sha256_source": "bytes (180,421) of a copy downloaded from this url on 2026-10-26 (not kept); a curl of 2026-10-27 was refused by sec.gov (HTTP 403 'Undeclared Automated Tool': SEC asks for a contact e-mail in the User-Agent, which this project does not send), so the hash could not be recomputed on 2026-10-27; every term entered here matches the text re-read online on 2026-10-27",
+      "snapshot": {
+        "available": true,
+        "kind": "compact",
+        "reason": null
+      },
+      "starting_value_check": {
+        "difference_to_history_close": 0.0,
+        "difference_to_record_spot": 0.0,
+        "document_value": 6168.26,
+        "history_close": 6168.26,
+        "reason": null,
+        "record_spot": 6168.26,
+        "status": "match",
+        "tolerance_index_points": 0.005
+      },
+      "status": "priced",
+      "status_reason": null,
+      "terms": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 1.0,
+        "coupon_rate": 0.1317,
+        "first_call_obs": 1,
+        "maturity_years": 3,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 1.0,
+        "trigger_step_down": 0.0
+      },
+      "underlying": "SX5E",
+      "unsupported_features": [],
+      "url": "https://www.sec.gov/Archives/edgar/data/927971/000121465926013032/r1016261424b2.htm"
+    },
+    {
+      "currency": "USD",
+      "disclosed": {
+        "coupon_rate": 0.1309,
+        "coupon_text": "Call Premium of 13.09% if called on the first Observation Date, 26.18% on the second, 39.27% on the final one (Call Amounts $11.309, $12.618, $13.927 per $10 unit)",
+        "entry_costs": null,
+        "estimated_value": 0.9656,
+        "fees": {
+          "hedging_related_charge": 0.005,
+          "text": "underwriting discount $0.20 per unit; hedging-related charge $0.05 per unit",
+          "underwriting_discount": 0.02
+        }
+      },
+      "document_type": "SEC Rule 424(b)(2) term sheet, Autocallable Strategic Accelerated Redemption Securities linked to the EURO STOXX 50 Index, due October 25, 2029, CUSIP 06749E441",
+      "finding": "disclosed coupon 13.09% per year against 9.71% (SE 3.6 bp) for the disclosed value in this model, a gap of +338 bp; model value at the disclosed coupon 99.82% against 96.56% disclosed (+3.26 points). A finding, not a validation: not like for like on currency_quanto, issuer_internal_funding, model, schedule.",
+      "id": "barclays_20261001_sx5e_stars_3y",
+      "issuer": "Barclays Bank PLC",
+      "like_for_like": {
+        "flags": [
+          {
+            "detail": "USD-denominated note paying on the EUR level of the index (a quanto): the model prices in EUR, on the EUR parity-implied curve, with no quanto drift (correlation of the index with EUR/USD) and no USD discounting",
+            "item": "currency_quanto",
+            "like_for_like": false
+          },
+          {
+            "detail": "the issuer's estimated value discounts the debt component at its internal funding rate (disclosed: the estimated value uses the issuer's internal funding rates, 'which may vary from the levels at which our benchmark debt securities trade in the secondary market'); the model discounts at the parity-implied EUR curve with no issuer spread",
+            "item": "issuer_internal_funding",
+            "like_for_like": false
+          },
+          {
+            "detail": "issuer's internal pricing models (not disclosed) against this repository's local volatility calibrated to the Eurex OESX settlements of the pricing date",
+            "item": "model",
+            "like_for_like": false
+          },
+          {
+            "detail": "the model observes on exact anniversaries of the pricing date and pays on the observation date; printed: observation_dates ['2027-10-14', '2028-10-19', '2029-10-18']; maturity_date 2029-10-25; call_settlement fifth business day after the Observation Date; the maturity date for the final one",
+            "item": "schedule",
+            "like_for_like": false
+          }
+        ],
+        "is_like_for_like": false
+      },
+      "model": {
+        "coupon_annuity": {
+          "stderr": 0.0011244851903379513,
+          "value": 0.9634574815047372
+        },
+        "coupon_for_disclosed_value": {
+          "stderr": 0.0003616864529210466,
+          "value": 0.0970819375928691
+        },
+        "coupon_gap_disclosed_minus_model_bp": {
+          "stderr": 3.6168645292104658,
+          "value": 338.18062407130896
+        },
+        "discount_curve": "parity-implied EUR curve of the pricing-date record, no issuer funding spread",
+        "end_probability": [
+          0.5780875,
+          0.127615,
+          0.2942975
+        ],
+        "expected_life_years": {
+          "stderr": 0.0008370601429099431,
+          "value": 1.71621
+        },
+        "market_record": {
+          "fingerprint": "1387adc3170a80feebffc547d8801e0df95ea030a7e453d0ce445fa00284cad3",
+          "kind": "compact",
+          "spot": 6175.45,
+          "valuation_date": "2026-10-01"
+        },
+        "model_implied_margin_to_issue_price": {
+          "stderr": 0.00037922375534463605,
+          "value": 0.0018177347638557162
+        },
+        "p_capital_loss": {
+          "stderr": 0.0005578579622336945,
+          "value": 0.2339
+        },
+        "redemption_leg": {
+          "stderr": 0.0002706553865889894,
+          "value": 0.8720656809071743
+        },
+        "value_at_disclosed_coupon": {
+          "stderr": 0.00037922375534463605,
+          "value": 0.9981822652361443
+        },
+        "value_gap_model_minus_disclosed_points": {
+          "stderr": 0.03792237553446361,
+          "value": 3.258226523614427
+        }
+      },
+      "pricing_date": "2026-10-01",
+      "retrieved_on": "2026-10-27",
+      "sha256": "a55867daf015a5c7e05ba560010dfd2051ba54595b1fdf8d160f76b767ec3fd8",
+      "sha256_source": "bytes (160,519) of a copy downloaded from this url on 2026-10-26 (not kept); a curl of 2026-10-27 was refused by sec.gov (HTTP 403 'Undeclared Automated Tool': SEC asks for a contact e-mail in the User-Agent, which this project does not send), so the hash could not be recomputed on 2026-10-27; every term entered here matches the text re-read online on 2026-10-27",
+      "snapshot": {
+        "available": true,
+        "kind": "compact",
+        "reason": null
+      },
+      "starting_value_check": {
+        "difference_to_history_close": 0.0,
+        "difference_to_record_spot": 0.0,
+        "document_value": 6175.45,
+        "history_close": 6175.45,
+        "reason": null,
+        "record_spot": 6175.45,
+        "status": "match",
+        "tolerance_index_points": 0.005
+      },
+      "status": "priced",
+      "status_reason": null,
+      "terms": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 1.0,
+        "coupon_rate": 0.1309,
+        "first_call_obs": 1,
+        "maturity_years": 3,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 1.0,
+        "trigger_step_down": 0.0
+      },
+      "underlying": "SX5E",
+      "unsupported_features": [],
+      "url": "https://www.sec.gov/Archives/edgar/data/312070/000095010326015210/dp254603_424b2-9695baml.htm"
+    },
+    {
+      "currency": "USD",
+      "disclosed": {
+        "coupon_rate": 0.1006,
+        "coupon_text": "Call Premium of 10.06% per Observation Date elapsed, 50.30% on the final one (Call Amounts $11.006 to $15.030 per $10 unit)",
+        "entry_costs": null,
+        "estimated_value": 0.9718,
+        "fees": {
+          "hedging_related_charge": 0.005,
+          "text": "underwriting discount $0.20 per unit; hedging-related charge $0.05 per unit",
+          "underwriting_discount": 0.02
+        }
+      },
+      "document_type": "SEC Rule 424(b)(2) term sheet, Autocallable Strategic Accelerated Redemption Securities linked to the EURO STOXX 50 Index, due September 25, 2031, CUSIP 09711Y882",
+      "finding": null,
+      "id": "bofa_20260910_sx5e_stars_5y_buffer",
+      "issuer": "BofA Finance LLC (guarantor Bank of America Corporation)",
+      "like_for_like": {
+        "flags": [
+          {
+            "detail": "USD-denominated note paying on the EUR level of the index (a quanto): the model prices in EUR, on the EUR parity-implied curve, with no quanto drift (correlation of the index with EUR/USD) and no USD discounting",
+            "item": "currency_quanto",
+            "like_for_like": false
+          },
+          {
+            "detail": "the issuer's estimated value discounts the debt component at its internal funding rate (disclosed: the economic terms are based on BAC's internal funding rate, 'typically lower than the rate it would pay' on conventional fixed or floating rate debt); the model discounts at the parity-implied EUR curve with no issuer spread",
+            "item": "issuer_internal_funding",
+            "like_for_like": false
+          },
+          {
+            "detail": "issuer's internal pricing models (not disclosed) against this repository's local volatility calibrated to the Eurex OESX settlements of the pricing date",
+            "item": "model",
+            "like_for_like": false
+          },
+          {
+            "detail": "the model observes on exact anniversaries of the pricing date and pays on the observation date; printed: observation_dates ['2027-09-16', '2028-09-21', '2029-09-20', '2030-09-19', '2031-09-18']; maturity_date 2031-09-25; call_settlement approximately the fifth business day after the Observation Date; the maturity date for the final one",
+            "item": "schedule",
+            "like_for_like": false
+          }
+        ],
+        "is_like_for_like": false
+      },
+      "model": null,
+      "pricing_date": "2026-09-10",
+      "retrieved_on": "2026-10-27",
+      "sha256": "c1e48576d119e04b0bf6865bbe4ca86c0edf62cfae6b93c695945d1818d44ce4",
+      "sha256_source": "bytes (192,535) of a copy downloaded from this url on 2026-10-26 (not kept); a curl of 2026-10-27 was refused by sec.gov (HTTP 403 'Undeclared Automated Tool': SEC asks for a contact e-mail in the User-Agent, which this project does not send), so the hash could not be recomputed on 2026-10-27; every term entered here matches the text re-read online on 2026-10-27",
+      "snapshot": {
+        "available": false,
+        "kind": null,
+        "reason": "no processed market record of 2026-09-10 (FileNotFoundError: no processed record for 2026-09-10: data/processed/market_20260910.json); the Eurex API keeps 21 business days, so a date outside the archive cannot be calibrated"
+      },
+      "starting_value_check": {
+        "difference_to_history_close": 0.0,
+        "document_value": 6268.97,
+        "history_close": 6268.97,
+        "reason": null,
+        "record_spot": null,
+        "status": "match",
+        "tolerance_index_points": 0.005
+      },
+      "status": "not_priced",
+      "status_reason": "unsupported: buffered downside: below the 85% Threshold Value the redemption is the index performance plus 15 points (Ending Value 70 pays 85%), whereas autocall.product pays the performance itself below the protection barrier (a down-and-in put struck at 100%)",
+      "terms": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 1.0,
+        "coupon_rate": 0.1006,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.85,
+        "trigger_step_down": 0.0
+      },
+      "underlying": "SX5E",
+      "unsupported_features": [
+        "buffered downside: below the 85% Threshold Value the redemption is the index performance plus 15 points (Ending Value 70 pays 85%), whereas autocall.product pays the performance itself below the protection barrier (a down-and-in put struck at 100%)"
+      ],
+      "url": "https://www.sec.gov/Archives/edgar/data/1682472/000191870426027523/bofa-424b2.htm"
+    },
+    {
+      "currency": "USD",
+      "disclosed": {
+        "coupon_rate": 0.1231,
+        "coupon_text": "Call Premium of 12.31% if called on the first Observation Date, 24.62% on the second, 36.93% on the final one (Call Amounts $11.231, $12.462, $13.693 per $10 unit)",
+        "entry_costs": null,
+        "estimated_value": 0.9695,
+        "fees": {
+          "hedging_related_charge": 0.005,
+          "text": "underwriting discount $0.20 per unit; hedging-related charge $0.05 per unit",
+          "underwriting_discount": 0.02
+        }
+      },
+      "document_type": "SEC Rule 424(b)(2) pricing supplement, Autocallable Strategic Accelerated Redemption Securities linked to the EURO STOXX 50 Index, due August 30, 2029, CUSIP 13609H340",
+      "finding": null,
+      "id": "cibc_20260813_sx5e_stars_3y",
+      "issuer": "Canadian Imperial Bank of Commerce",
+      "like_for_like": {
+        "flags": [
+          {
+            "detail": "USD-denominated note paying on the EUR level of the index (a quanto): the model prices in EUR, on the EUR parity-implied curve, with no quanto drift (correlation of the index with EUR/USD) and no USD discounting",
+            "item": "currency_quanto",
+            "like_for_like": false
+          },
+          {
+            "detail": "the issuer's estimated value discounts the debt component at its internal funding rate (disclosed: the economic terms are based on the issuer's internal funding rate for market-linked notes, typically lower than the rate it would pay on its conventional debt); the model discounts at the parity-implied EUR curve with no issuer spread",
+            "item": "issuer_internal_funding",
+            "like_for_like": false
+          },
+          {
+            "detail": "issuer's internal pricing models (not disclosed) against this repository's local volatility calibrated to the Eurex OESX settlements of the pricing date",
+            "item": "model",
+            "like_for_like": false
+          },
+          {
+            "detail": "the model observes on exact anniversaries of the pricing date and pays on the observation date; printed: observation_dates ['2027-08-19', '2028-08-24', '2029-08-23']; maturity_date 2029-08-30; call_settlement approximately the fifth business day after the Observation Date; the maturity date for the final one",
+            "item": "schedule",
+            "like_for_like": false
+          }
+        ],
+        "is_like_for_like": false
+      },
+      "model": null,
+      "pricing_date": "2026-08-13",
+      "retrieved_on": "2026-10-27",
+      "sha256": "3c7a0ad0e96641a15559b68c6d5742100f40f714acb07bed384fa70927d9ad4c",
+      "sha256_source": "bytes (184,521) of a copy downloaded from this url on 2026-10-26 (not kept); a curl of 2026-10-27 was refused by sec.gov (HTTP 403 'Undeclared Automated Tool': SEC asks for a contact e-mail in the User-Agent, which this project does not send), so the hash could not be recomputed on 2026-10-27; every term entered here matches the text re-read online on 2026-10-27",
+      "snapshot": {
+        "available": false,
+        "kind": null,
+        "reason": "no processed market record of 2026-08-13 (FileNotFoundError: no processed record for 2026-08-13: data/processed/market_20260813.json); the Eurex API keeps 21 business days, so a date outside the archive cannot be calibrated"
+      },
+      "starting_value_check": {
+        "difference_to_history_close": 0.0,
+        "document_value": 6545.47,
+        "history_close": 6545.47,
+        "reason": null,
+        "record_spot": null,
+        "status": "match",
+        "tolerance_index_points": 0.005
+      },
+      "status": "no_snapshot",
+      "status_reason": "no processed market record of 2026-08-13 (FileNotFoundError: no processed record for 2026-08-13: data/processed/market_20260813.json); the Eurex API keeps 21 business days, so a date outside the archive cannot be calibrated",
+      "terms": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 1.0,
+        "coupon_rate": 0.1231,
+        "first_call_obs": 1,
+        "maturity_years": 3,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 1.0,
+        "trigger_step_down": 0.0
+      },
+      "underlying": "SX5E",
+      "unsupported_features": [],
+      "url": "https://www.sec.gov/Archives/edgar/data/1045520/000191870426023855/form424b2.htm"
+    },
+    {
+      "currency": "EUR",
+      "disclosed": {
+        "coupon_rate": 0.04,
+        "coupon_text": "Coupon 4.00 percent per Observation Date if the Performance is at or above the 85 percent Coupon Threshold, no memory; Autocall Additional Coupon 2.60 percent on a call; Final Additional Coupon 2.60 percent at maturity at or above the 100 percent Redemption Threshold",
+        "entry_costs": {
+          "ex_ante_entry_costs": 0.046,
+          "ex_ante_exit_costs": 0.01,
+          "ex_ante_running_costs_per_year": 0.0,
+          "text": "Exante entry costs 4.60%; Exante exit costs 1.00%; Ex-ante running costs on yearly basis: 0"
+        },
+        "estimated_value": null,
+        "fees": {
+          "distribution_fee_max": 0.045,
+          "distribution_fee_per_year_as_printed": 0.009,
+          "text": "the Distributor purchases at a discount of up to 4.50 per cent of the Issue Price (0.00 per cent Placement Fee and 4.50 per cent Distribution Fee), 'equivalent to approximately 0.90 per cent. per annum for 5 years'"
+        }
+      },
+      "document_type": "Final Terms no. 52 dated 24 June 2025 (English translation, public offer in Spain), up to 100,000 Autocallable Notes with Conditional Coupons (product no. N55) relating to the EURO STOXX 50 Price Index, ISIN XS3083834740",
+      "finding": null,
+      "id": "db_xs3083834740_sx5e_5y",
+      "issuer": "Deutsche Bank AG, Frankfurt am Main",
+      "like_for_like": {
+        "flags": [
+          {
+            "detail": "EUR note on a EUR index: same currency as the model",
+            "item": "currency_quanto",
+            "like_for_like": true
+          },
+          {
+            "detail": "the issuer's estimated value discounts the debt component at its internal funding rate (disclosed: not described in the document); the model discounts at the parity-implied EUR curve with no issuer spread",
+            "item": "issuer_internal_funding",
+            "like_for_like": false
+          },
+          {
+            "detail": "issuer's internal pricing models (not disclosed) against this repository's local volatility calibrated to the Eurex OESX settlements of the pricing date",
+            "item": "model",
+            "like_for_like": false
+          },
+          {
+            "detail": "the model observes on exact anniversaries of the pricing date and pays on the observation date; printed: observation_dates ['2026-08-05', '2027-08-05', '2028-08-07', '2029-08-06']; settlement coupons and early redemption on the fifth Business Day after the Observation Date; at maturity the later of 2030-08-12 and five Business Days after the Valuation Date",
+            "item": "schedule",
+            "like_for_like": false
+          }
+        ],
+        "is_like_for_like": false
+      },
+      "model": null,
+      "pricing_date": "2025-08-12",
+      "retrieved_on": "2026-10-27",
+      "sha256": "c9393a2b991de642b96ac43183c500152c9fac862577e7501e8efee9c2c5c313",
+      "sha256_source": "bytes (323,695, application/pdf) fetched with curl on 2026-10-27; identical to the copy of 2026-10-26",
+      "snapshot": {
+        "available": false,
+        "kind": null,
+        "reason": "no processed market record of 2025-08-12 (FileNotFoundError: no processed record for 2025-08-12: data/processed/market_20250812.json); the Eurex API keeps 21 business days, so a date outside the archive cannot be calibrated"
+      },
+      "starting_value_check": {
+        "document_value": null,
+        "history_close": null,
+        "reason": "the Final Terms are dated before the Initial Valuation Date (12 August 2025) and print no Initial Reference Level",
+        "record_spot": null,
+        "status": "not_disclosed",
+        "tolerance_index_points": 0.005
+      },
+      "status": "not_priced",
+      "status_reason": "unsupported: Autocall Additional Coupon of 2.60 percent of the Nominal Amount paid on an early redemption on top of the 100% Autocall Redemption Level: a call bonus autocall.product has no field for | Final Additional Coupon of 2.60 percent paid at maturity when the Final Performance is at or above the 100% Redemption Threshold",
+      "terms": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.85,
+        "coupon_rate": 0.04,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": false,
+        "obs_per_year": 1,
+        "protection_barrier": 0.7,
+        "trigger_step_down": 0.0
+      },
+      "underlying": "SX5E",
+      "unsupported_features": [
+        "Autocall Additional Coupon of 2.60 percent of the Nominal Amount paid on an early redemption on top of the 100% Autocall Redemption Level: a call bonus autocall.product has no field for",
+        "Final Additional Coupon of 2.60 percent paid at maturity when the Final Performance is at or above the 100% Redemption Threshold"
+      ],
+      "url": "https://xmarkets.db.com/ES/Download/Translation/XS3083834740"
+    },
+    {
+      "currency": "EUR",
+      "disclosed": {
+        "coupon_rate": 0.072,
+        "coupon_text": "1.80% per quarter elapsed (i = 4 to 19), paid only with an automatic early redemption at or above 100% of the Prix Initial; 36% at maturity if the index is at or above 70% (the brochure's 7.20% per year elapsed)",
+        "entry_costs": null,
+        "estimated_value": null,
+        "fees": null
+      },
+      "document_type": "Termes et conditions, Autocall Euro Stoxx Banks Octobre 2030 (EMTN, offre au public en France), ISIN FR0014011EY3",
+      "finding": null,
+      "id": "cic_fr0014011ey3_sx7e_quarterly",
+      "issuer": "Credit Industriel et Commercial (CIC)",
+      "like_for_like": {
+        "flags": [
+          {
+            "detail": "EUR note on a EUR index: same currency as the model",
+            "item": "currency_quanto",
+            "like_for_like": true
+          },
+          {
+            "detail": "the issuer's estimated value discounts the debt component at its internal funding rate (disclosed: not described in the document); the model discounts at the parity-implied EUR curve with no issuer spread",
+            "item": "issuer_internal_funding",
+            "like_for_like": false
+          },
+          {
+            "detail": "issuer's internal pricing models (not disclosed) against this repository's local volatility calibrated to the Eurex OESX settlements of the pricing date",
+            "item": "model",
+            "like_for_like": false
+          },
+          {
+            "detail": "the model observes on exact anniversaries of the pricing date and pays on the observation date; printed: ",
+            "item": "schedule",
+            "like_for_like": false
+          }
+        ],
+        "is_like_for_like": false
+      },
+      "model": null,
+      "pricing_date": "2025-10-20",
+      "retrieved_on": "2026-10-27",
+      "sha256": "d56be9accd3f5f433ed7d68326def0c6a5536fd9d027180d08b3f2061a1014da",
+      "sha256_source": "bytes (1,705,940, application/pdf) fetched with curl on 2026-10-27; identical to the copy of 2026-10-26",
+      "snapshot": {
+        "available": false,
+        "kind": null,
+        "reason": "underlying SX7E has no market record in this repository"
+      },
+      "starting_value_check": {
+        "document_value": null,
+        "history_close": null,
+        "reason": "Prix Initial = closing level of the EURO STOXX Banks index on 20 October 2025; not printed in the document, and this repository holds no SX7E history",
+        "record_spot": null,
+        "status": "not_disclosed",
+        "tolerance_index_points": 0.005
+      },
+      "status": "not_priced",
+      "status_reason": "unsupported: underlying EURO STOXX Banks (SX7E): no calibrated market and no history in this repository (the model and the data cover the EURO STOXX 50) | maturity coupon barrier of 70% below the 100% intermediate coupon barrier: autocall.product has one coupon barrier for every observation",
+      "terms": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 1.0,
+        "coupon_rate": 0.072,
+        "first_call_obs": 4,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 4,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "underlying": "SX7E",
+      "unsupported_features": [
+        "underlying EURO STOXX Banks (SX7E): no calibrated market and no history in this repository (the model and the data cover the EURO STOXX 50)",
+        "maturity coupon barrier of 70% below the 100% intermediate coupon barrier: autocall.product has one coupon barrier for every observation"
+      ],
+      "url": "https://www.cic.fr/telechargements/cicbp/Termes-et-conditions-Autocall-SX7E-Octobre-2030.pdf"
+    }
+  ],
+  "fees": {
+    "reading": "disclosed estimated values put the issuers' total margin to the issue price at 2.90%, 3.44%, 2.82%, 3.05% against the reference note's 2%; entry costs are a PRIIPs ex-ante figure, not an estimated value",
+    "rows": [
+      {
+        "currency": "USD",
+        "disclosed_estimated_value": 0.971,
+        "distribution_fee_max": null,
+        "distribution_fee_per_year_as_printed": null,
+        "entry_costs": null,
+        "hedging_related_charge": 0.005,
+        "id": "bmo_20261015_sx5e_stars_3y",
+        "implied_margin_disclosed": 0.029,
+        "implied_margin_per_year_of_expected_life": {
+          "stderr": 8.0433767760987e-06,
+          "value": 0.01680475052913234
+        },
+        "issue_price": 1.0,
+        "issuer": "Bank of Montreal",
+        "itemised_fees": 0.025,
+        "margin_not_itemised": 0.004,
+        "model_expected_life_years": {
+          "stderr": 0.0008259852109611853,
+          "value": 1.7257025
+        },
+        "model_implied_margin": {
+          "stderr": 0.0003708449156146824,
+          "value": 0.003464165719135104
+        },
+        "source": "disclosed in the document (data/reference/public_terms.json); the per-year figure divides by this model's expected life",
+        "underwriting_discount": 0.02
+      },
+      {
+        "currency": "USD",
+        "disclosed_estimated_value": 0.9656,
+        "distribution_fee_max": null,
+        "distribution_fee_per_year_as_printed": null,
+        "entry_costs": null,
+        "hedging_related_charge": 0.005,
+        "id": "barclays_20261001_sx5e_stars_3y",
+        "implied_margin_disclosed": 0.0344,
+        "implied_margin_per_year_of_expected_life": {
+          "stderr": 9.776293908158369e-06,
+          "value": 0.020044167089109142
+        },
+        "issue_price": 1.0,
+        "issuer": "Barclays Bank PLC",
+        "itemised_fees": 0.025,
+        "margin_not_itemised": 0.0094,
+        "model_expected_life_years": {
+          "stderr": 0.0008370601429099431,
+          "value": 1.71621
+        },
+        "model_implied_margin": {
+          "stderr": 0.00037922375534463605,
+          "value": 0.0018177347638557162
+        },
+        "source": "disclosed in the document (data/reference/public_terms.json); the per-year figure divides by this model's expected life",
+        "underwriting_discount": 0.02
+      },
+      {
+        "currency": "USD",
+        "disclosed_estimated_value": 0.9718,
+        "distribution_fee_max": null,
+        "distribution_fee_per_year_as_printed": null,
+        "entry_costs": null,
+        "hedging_related_charge": 0.005,
+        "id": "bofa_20260910_sx5e_stars_5y_buffer",
+        "implied_margin_disclosed": 0.0282,
+        "implied_margin_per_year_of_expected_life": null,
+        "issue_price": 1.0,
+        "issuer": "BofA Finance LLC (guarantor Bank of America Corporation)",
+        "itemised_fees": 0.025,
+        "margin_not_itemised": 0.0032,
+        "model_expected_life_years": null,
+        "model_implied_margin": null,
+        "source": "disclosed in the document (data/reference/public_terms.json); the per-year figure divides by this model's expected life",
+        "underwriting_discount": 0.02
+      },
+      {
+        "currency": "USD",
+        "disclosed_estimated_value": 0.9695,
+        "distribution_fee_max": null,
+        "distribution_fee_per_year_as_printed": null,
+        "entry_costs": null,
+        "hedging_related_charge": 0.005,
+        "id": "cibc_20260813_sx5e_stars_3y",
+        "implied_margin_disclosed": 0.0305,
+        "implied_margin_per_year_of_expected_life": null,
+        "issue_price": 1.0,
+        "issuer": "Canadian Imperial Bank of Commerce",
+        "itemised_fees": 0.025,
+        "margin_not_itemised": 0.0055,
+        "model_expected_life_years": null,
+        "model_implied_margin": null,
+        "source": "disclosed in the document (data/reference/public_terms.json); the per-year figure divides by this model's expected life",
+        "underwriting_discount": 0.02
+      },
+      {
+        "currency": "EUR",
+        "disclosed_estimated_value": null,
+        "distribution_fee_max": 0.045,
+        "distribution_fee_per_year_as_printed": 0.009,
+        "entry_costs": {
+          "ex_ante_entry_costs": 0.046,
+          "ex_ante_exit_costs": 0.01,
+          "ex_ante_running_costs_per_year": 0.0,
+          "text": "Exante entry costs 4.60%; Exante exit costs 1.00%; Ex-ante running costs on yearly basis: 0"
+        },
+        "hedging_related_charge": null,
+        "id": "db_xs3083834740_sx5e_5y",
+        "implied_margin_disclosed": null,
+        "implied_margin_per_year_of_expected_life": null,
+        "issue_price": 1.0,
+        "issuer": "Deutsche Bank AG, Frankfurt am Main",
+        "itemised_fees": null,
+        "margin_not_itemised": null,
+        "model_expected_life_years": null,
+        "model_implied_margin": null,
+        "source": "disclosed in the document (data/reference/public_terms.json); the per-year figure divides by this model's expected life",
+        "underwriting_discount": null
+      },
+      {
+        "currency": "EUR",
+        "disclosed_estimated_value": null,
+        "distribution_fee_max": null,
+        "distribution_fee_per_year_as_printed": null,
+        "entry_costs": null,
+        "hedging_related_charge": null,
+        "id": "cic_fr0014011ey3_sx7e_quarterly",
+        "implied_margin_disclosed": null,
+        "implied_margin_per_year_of_expected_life": null,
+        "issue_price": 1.0,
+        "issuer": "Credit Industriel et Commercial (CIC)",
+        "itemised_fees": null,
+        "margin_not_itemised": null,
+        "model_expected_life_years": null,
+        "model_implied_margin": null,
+        "source": "disclosed in the document (data/reference/public_terms.json); the per-year figure divides by this model's expected life",
+        "underwriting_discount": null
+      }
+    ]
+  },
+  "figures": [
+    "results/figures/benchmark_margins.png"
+  ],
+  "generated_by": "scripts/run_benchmark_terms.py",
+  "provenance": {
+    "code_dirty": false,
+    "generated_at": "2026-12-11T12:21:05+00:00",
+    "git_commit": "d2899a9b14408c12b5741d6a74090efb5fb59655",
+    "inputs": {
+      "data/processed/market_20261001.json": "a988d27eadbed547a52b7560fe8ef537fb384b852996c120c138ba99387fda46",
+      "data/processed/market_20261015.json": "9f039b92d9be1b208a68affe4827f20fcf170bc5f250e223c384b0302ba25517",
+      "data/processed/market_20261210.json": "07cc02da193cf79b8efdb40ee30f165fbfb7a8d1300ff6ac571c0c7105e5da44",
+      "data/processed/market_latest.json": "35d11837c077dd8a3be55ba62e0af2e946642865cddfa985dff4acc4f49a227e",
+      "data/processed/sx5e_history.csv": "90006c472cdcef2ffc21224a4b337ff3f8b9553fc20437bbc2f18f14fd40e200",
+      "data/reference/public_terms.json": "76cc54cc259e6aced3278a0fadffc96c96a583cf1c1386e2f131a61758f273a1"
+    },
+    "uv_lock_sha256": "c73f86d367b35abf0a9a2ba0ff8f2e40075eb0d47d5f395f41d924be071593ff",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "reference": {
+    "expected_life_years": {
+      "stderr": 0.0017747980394284737,
+      "value": 2.1786275
+    },
+    "implied_margin": 0.02,
+    "margin_per_year_of_expected_life": {
+      "stderr": 7.478473747095741e-06,
+      "value": 0.009180091594363882
+    },
+    "source": "autocall.analysis.config.TARGET_PRICE (a design choice of the reference product, not a market quote) and the expected life of the reference note on this run's paths",
+    "target_price": 0.98,
+    "valuation_date": "2026-12-10"
+  },
+  "runtime": {
+    "loadavg_1_5_15_at_end": [
+      4.98,
+      3.83,
+      3.63
+    ],
+    "loadavg_1_5_15_at_start": [
+      4.89,
+      3.79,
+      3.62
+    ],
+    "note": "wall time on a shared machine: indicative",
+    "seconds": 2.4095193749963073
+  },
+  "settings": {
+    "mc": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "model": "local_vol",
+    "model_currency": "EUR",
+    "modelled_underlyings": [
+      "SX5E"
+    ],
+    "starting_value_tolerance_index_points": 0.005,
+    "statuses": [
+      "not_retrieved",
+      "starting_value_mismatch",
+      "not_priced",
+      "no_snapshot",
+      "priced"
+    ]
+  },
+  "status_counts": {
+    "no_snapshot": 1,
+    "not_priced": 3,
+    "not_retrieved": 0,
+    "priced": 2,
+    "starting_value_mismatch": 0
+  },
+  "store": {
+    "file": "data/reference/public_terms.json",
+    "n_entries": 6,
+    "schema_version": 1
+  },
+  "valuation_date": "2026-12-10"
+}

@@ -1,0 +1,102 @@
+<!-- target: docs/term_sheet.md -->
+# Indicative term sheet: Phoenix autocallable note with memory coupon on the EURO STOXX 50
+
+> **Disclaimer: illustrative, non-binding, hypothetical product.** Written for a personal project: no offer, no solicitation, no investment advice. The issuer is hypothetical: no issuer name, logo, ISIN or LEI is attached to this note, and the index is used as an illustration, without a licence from its administrator. Every figure is read from `results/metrics/*.json`, market snapshot of {{pricing:valuation_date|date:long}}; Monte Carlo figures carry their standard error (SE).
+
+<!-- assert pricing:spec.maturity_years == 5 -->
+<!-- assert pricing:spec.obs_per_year == 1 -->
+<!-- assert pricing:spec.first_call_obs == 1 -->
+<!-- assert pricing:spec.trigger_step_down == 0.0 -->
+<!-- assert pricing:spec.memory == true -->
+<!-- assert pricing:observation_schedule.rows|len == 5 -->
+<!-- assert pricing:observation_schedule.payment_lag_business_days == 0 -->
+<!-- assert pricing:observation_schedule.business_day_convention == "following (the date moves forward to the next TARGET business day, never back, month end not preserved)" -->
+<!-- assert pricing:levels_in_index_points.rounding == "nearest 0.01 index point" -->
+<!-- assert pricing:model == "local_vol" -->
+<!-- assert pricing:target_price == 0.98 -->
+<!-- assert structuring:margin.base_target_price == 0.98 -->
+<!-- assert priips:crm_assumption.rank == "senior" -->
+<!-- assert pricing:coupon_quoted_rule == "coupon_solved rounded down to the nearest 5 bp" -->
+## Terms
+
+| Item | Term |
+|---|---|
+| Issuer | Hypothetical Issuer, senior unsecured debt (rating not specified: see the risk indicator) |
+| Product | Phoenix autocallable note with memory coupon; capital at risk |
+| Underlying | EURO STOXX 50 price index (SX5E); dividends are not paid to the investor |
+| Currency, settlement | EUR, cash |
+| Issue price | par |
+| Strike date | {{pricing:observation_schedule.strike_date|date:long}} ({{pricing:observation_schedule.strike_weekday|text}}) |
+| Initial level | {{pricing:levels_in_index_points.spot.points|num:2}} index points: {{pricing:levels_in_index_points.spot_definition|text}} |
+| Maturity | {{pricing:spec.maturity_years}} years: final observation date {{pricing:observation_schedule.rows[4].observation_date|date:long}} |
+| Conditional coupon | {{pricing:coupon_quoted|pct:2}} a year, with memory |
+| Coupon barrier | {{pricing:spec.coupon_barrier|pct:0}} of the initial level: {{pricing:levels_in_index_points.coupon_barrier.points|num:2}} points |
+| Autocall trigger | {{pricing:spec.autocall_trigger|pct:0}} of the initial level: {{pricing:levels_in_index_points.trigger.points|num:2}} points, flat, at every annual observation but the final one |
+| Protection barrier | {{pricing:spec.protection_barrier|pct:0}} of the initial level: {{pricing:levels_in_index_points.protection_barrier.points|num:2}} points, observed on the final observation date only (European barrier) |
+
+Levels are the percentages times the initial level, rounded to the {{pricing:levels_in_index_points.rounding|text}}; the model prices the percentages.
+
+## Payoff, per note of par
+
+- **Automatic early redemption.** On each annual observation date but the final one, if the index closes at or above the autocall trigger, the note is redeemed early at par plus the coupon of the year and every coupon missed before (memory).
+- **Conditional coupon with memory.** Otherwise, if the index closes at or above the coupon barrier, the coupon of the year is paid together with every coupon missed before; below the coupon barrier no coupon is paid and the missed coupon is kept in memory.
+- **Final observation.** At or above the coupon barrier: par plus the coupon and every missed coupon. Below the coupon barrier but at or above the protection barrier: par, no coupon. Below the protection barrier: par times the final performance of the index (final level divided by the initial level), so the loss equals the fall of the index and can be total.
+
+The note never pays more than par plus its coupons: its annual internal rate of return (IRR) cannot exceed the coupon, whatever the rise of the index.
+
+## Observation schedule
+
+| Observation | Anniversary of the strike date | Observation date | Payment date | Autocall trigger (points) | Coupon barrier (points) | Protection barrier (points) |
+|---|---|---|---|---|---|---|
+| {{pricing:observation_schedule.rows[0].k}} | {{pricing:observation_schedule.rows[0].anniversary}} ({{pricing:observation_schedule.rows[0].anniversary_weekday|text}}) | {{pricing:observation_schedule.rows[0].observation_date}} | {{pricing:observation_schedule.rows[0].payment_date}} | {{pricing:observation_schedule.rows[0].autocall_trigger_level_points|num:2}} | {{pricing:observation_schedule.rows[0].coupon_barrier_level_points|num:2}} | none |
+| {{pricing:observation_schedule.rows[1].k}} | {{pricing:observation_schedule.rows[1].anniversary}} ({{pricing:observation_schedule.rows[1].anniversary_weekday|text}}) | {{pricing:observation_schedule.rows[1].observation_date}} | {{pricing:observation_schedule.rows[1].payment_date}} | {{pricing:observation_schedule.rows[1].autocall_trigger_level_points|num:2}} | {{pricing:observation_schedule.rows[1].coupon_barrier_level_points|num:2}} | none |
+| {{pricing:observation_schedule.rows[2].k}} | {{pricing:observation_schedule.rows[2].anniversary}} ({{pricing:observation_schedule.rows[2].anniversary_weekday|text}}) | {{pricing:observation_schedule.rows[2].observation_date}} | {{pricing:observation_schedule.rows[2].payment_date}} | {{pricing:observation_schedule.rows[2].autocall_trigger_level_points|num:2}} | {{pricing:observation_schedule.rows[2].coupon_barrier_level_points|num:2}} | none |
+| {{pricing:observation_schedule.rows[3].k}} | {{pricing:observation_schedule.rows[3].anniversary}} ({{pricing:observation_schedule.rows[3].anniversary_weekday|text}}) | {{pricing:observation_schedule.rows[3].observation_date}} | {{pricing:observation_schedule.rows[3].payment_date}} | {{pricing:observation_schedule.rows[3].autocall_trigger_level_points|num:2}} | {{pricing:observation_schedule.rows[3].coupon_barrier_level_points|num:2}} | none |
+| {{pricing:observation_schedule.rows[4].k}} (final) | {{pricing:observation_schedule.rows[4].anniversary}} ({{pricing:observation_schedule.rows[4].anniversary_weekday|text}}) | {{pricing:observation_schedule.rows[4].observation_date}} | {{pricing:observation_schedule.rows[4].payment_date}} | none | {{pricing:observation_schedule.rows[4].coupon_barrier_level_points|num:2}} | {{pricing:observation_schedule.rows[4].protection_barrier_level_points|num:2}} |
+
+Observation dates are the anniversaries of the strike date moved forward to the next TARGET business day when they fall on a weekend or a TARGET closing day (not the exchange calendar of the index). The model observes at whole years from the strike and pays on the observation date: a payment lag of {{pricing:observation_schedule.payment_lag_business_days}} business days is a model assumption, while a real note pays a few business days later.
+
+## Scenarios
+
+Coupon {{client:settings.coupon_rate|pct:2}}. Archetypal index paths, not probabilities (`client.json: scenario_table`); levels as a percentage of the initial level. IRR: effective annual rate for an investor paying par at the start, with no fees, tax or issuer default. The last column is the price index over the same period on the same path, without dividends.
+
+| Scenario | End (year) | Coupons received | Redemption | Total received | Note IRR | Price index, same period (IRR) |
+|---|---|---|---|---|---|---|
+| Called at the first observation: index at {{client:scenario_table[name="called_at_1"].path[0]|pct:0}} | {{client:scenario_table[name="called_at_1"].end_time_years|num:0}} | {{client:scenario_table[name="called_at_1"].coupons_received|pct:2}} | {{client:scenario_table[name="called_at_1"].redemption|pct:0}} | {{client:scenario_table[name="called_at_1"].total_received|pct:2}} | {{client:scenario_table[name="called_at_1"].irr|pct:2}} | {{client:scenario_table[name="called_at_1"].index_price_irr_same_period|pct:2}} |
+| Index at {{client:scenario_table[name="called_at_2_after_missed_coupons"].path[0]|pct:0}} at the first observation, {{client:scenario_table[name="called_at_2_after_missed_coupons"].path[1]|pct:0}} at the second: called, the missed coupon is paid (memory) | {{client:scenario_table[name="called_at_2_after_missed_coupons"].end_time_years|num:0}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].coupons_received|pct:2}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].redemption|pct:0}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].total_received|pct:2}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].irr|pct:2}} | {{client:scenario_table[name="called_at_2_after_missed_coupons"].index_price_irr_same_period|pct:2}} |
+| Index at {{client:scenario_table[name="maturity_band_80_100"].path[0]|pct:0}} at every observation: never called | {{client:scenario_table[name="maturity_band_80_100"].end_time_years|num:0}} | {{client:scenario_table[name="maturity_band_80_100"].coupons_received|pct:2}} | {{client:scenario_table[name="maturity_band_80_100"].redemption|pct:0}} | {{client:scenario_table[name="maturity_band_80_100"].total_received|pct:2}} | {{client:scenario_table[name="maturity_band_80_100"].irr|pct:2}} | {{client:scenario_table[name="maturity_band_80_100"].index_price_irr_same_period|pct:2}} |
+| Index at {{client:scenario_table[name="maturity_band_60_80"].path[0]|pct:0}} at every observation: never called | {{client:scenario_table[name="maturity_band_60_80"].end_time_years|num:0}} | {{client:scenario_table[name="maturity_band_60_80"].coupons_received|pct:2}} | {{client:scenario_table[name="maturity_band_60_80"].redemption|pct:0}} | {{client:scenario_table[name="maturity_band_60_80"].total_received|pct:2}} | {{client:scenario_table[name="maturity_band_60_80"].irr|pct:2}} | {{client:scenario_table[name="maturity_band_60_80"].index_price_irr_same_period|pct:2}} |
+| Index at {{client:scenario_table[name="maturity_below_protection_at_50"].path[0]|pct:0}} at every observation: capital loss | {{client:scenario_table[name="maturity_below_protection_at_50"].end_time_years|num:0}} | {{client:scenario_table[name="maturity_below_protection_at_50"].coupons_received|pct:2}} | {{client:scenario_table[name="maturity_below_protection_at_50"].redemption|pct:0}} | {{client:scenario_table[name="maturity_below_protection_at_50"].total_received|pct:2}} | {{client:scenario_table[name="maturity_below_protection_at_50"].irr|pct:2}} | {{client:scenario_table[name="maturity_below_protection_at_50"].index_price_irr_same_period|pct:2}} |
+| Index at {{client:scenario_table[name="maturity_below_protection_at_30"].path[0]|pct:0}} at every observation: capital loss | {{client:scenario_table[name="maturity_below_protection_at_30"].end_time_years|num:0}} | {{client:scenario_table[name="maturity_below_protection_at_30"].coupons_received|pct:2}} | {{client:scenario_table[name="maturity_below_protection_at_30"].redemption|pct:0}} | {{client:scenario_table[name="maturity_below_protection_at_30"].total_received|pct:2}} | {{client:scenario_table[name="maturity_below_protection_at_30"].irr|pct:2}} | {{client:scenario_table[name="maturity_below_protection_at_30"].index_price_irr_same_period|pct:2}} |
+
+## Costs and model value
+
+- **Model value at issue.** At the {{pricing:coupon_quoted|pct:2}} coupon the note is worth {{pricing:price_at_quoted|pct:2}} of par (SE {{pricing:price_at_quoted_stderr|pct:2}}) under local volatility calibrated to Eurex settlements ({{pricing:mc.n_paths|int}} Monte Carlo paths), discounted on the parity-implied curve with no issuer credit spread. The coupon is solved for a model value of {{pricing:target_price|pct:0}}, at {{pricing:coupon_solved|pct:3}} (SE {{pricing:coupon_solved_stderr|bp:1}} bp), then rounded down to the quotation grid.
+- **Margin.** The issue price exceeds the model value by {{pricing:issuer_margin_at_quoted.value|pct:2}} of par (same SE): the issuer's margin, distribution included, contained in the price and not charged on top.
+- **Margin per year of expected life.** Spread over the expected life of the note under the pricing model (risk-neutral, not a forecast), {{structuring:margin.expected_life_years.value|num:2}} years (SE {{structuring:margin.expected_life_years.stderr|num:3}}), the {{structuring:margin.margin_per_year_of_expected_life[target_price=0.98].issuer_margin_to_par|pct:0}} target margin comes to {{structuring:margin.margin_per_year_of_expected_life[target_price=0.98].value|pct:2}} a year (SE {{structuring:margin.margin_per_year_of_expected_life[target_price=0.98].stderr|bp:2}} bp): a straight-line, undiscounted reading (`structuring.json: margin`).
+
+## Risk indicator (estimate of PRIIPs type, not a KID)
+
+{% if priips:figures|len == 0 %}
+Not computed on this date: {{priips:unavailable_reason|text}}.
+{% elif priips:sri.value == null %}
+No summary risk indicator is published on this date: {{priips:sri.reason|text}}. Market risk class {{priips:sri.mrm_class}} (VaR-equivalent volatility, VEV, {{priips:market_risk.vev|pct:2}}, SE {{priips:market_risk.vev_se|pct:2}}).
+{% else %}
+<!-- assert priips:rhp.years == 5.0 -->
+- **Summary risk indicator: {{priips:sri.value}}** on a scale from 1 to 7, an {{priips:sri.label|text}}: there is no manufacturer, no rating agency assessment and one model run on one date. Market risk class {{priips:sri.mrm_class}}: VaR-equivalent volatility (VEV) {{priips:market_risk.vev|pct:2}} (SE {{priips:market_risk.vev_se|pct:2}}), {{priips:market_risk.near_boundary.z_to_nearest_boundary|num:0}} SE from the nearest class boundary ({{priips:market_risk.near_boundary.nearest_boundary|pct:0}}). Credit risk class {{priips:sri.crm}}, under the assumption of an issuer of credit quality step {{priips:crm_assumption.credit_quality_step}}, senior unsecured.
+- **The SRI depends on the issuer's rating.** SRI for each credit quality step the issuer could have (step: SRI): {% for q in priips:sri.by_credit_quality_step sep ", " %}{{q:key}}: {{q:value}}{% endfor %}.
+- **Costs.** Entry cost {{priips:costs.entry_cost.value|pct:2}} (SE {{priips:costs.entry_cost.stderr|pct:2}}), a lower bound since the fair value carries no issuer credit spread; reduction in yield {{priips:costs.riy_at_rhp.value|pct:2}} a year over a recommended holding period assumed equal to the maturity, {{priips:rhp.years|num:0}} years, entry cost only (no exit spread, no recurring cost). It spreads the entry cost over that whole period, never shorter than the expected life, which is why it differs from the margin per year of expected life above.
+{% endif %}
+
+Method: Category 3 of Annex II of Delegated Regulation (EU) 2017/653, read in the FCA Handbook copy of the UK onshored text; the EU text as amended by Delegated Regulation (EU) 2021/2268 could not be retrieved, so differences with it are not verified. No performance scenario of a KID is published (`priips.json: scenarios`). The class can change from one date to the next with the five-year return window.
+
+## Main risks
+
+- **Capital loss.** Below the protection barrier ({{pricing:spec.protection_barrier|pct:0}} of the initial level, {{pricing:levels_in_index_points.protection_barrier.points|num:2}} points) on the final observation date, the investor bears the whole fall of the index, up to the total amount invested. Under the pricing model, a risk-neutral probability and not a forecast, a capital loss has probability {{pricing:decomposition.maturity.p_capital_loss.value|pct:2}} (SE {{pricing:decomposition.maturity.p_capital_loss.stderr|pct:2}}).
+- **Issuer credit and bail-in.** The note is a senior unsecured debt of the issuer: if the issuer defaults or is put in resolution, the investor can lose part or all of the amount invested whatever the index does; if the issuer is an EU credit institution or investment firm, the EU bank recovery and resolution framework (BRRD) lets the resolution authority write the claim down or convert it into equity (bail-in). Issuer credit is not priced in the model value above.
+- **Liquidity and secondary-market spread.** No secondary market is modelled. Before maturity the note can be sold only if the issuer or a market maker buys it back, at a price that moves with the index, volatility, rates and the issuer's credit, minus a bid-offer spread not estimated here; that price can be well below par.
+- **Reinvestment after an early call.** Under the pricing model (risk-neutral, not a forecast) the note is called at the first observation with probability {{pricing:decomposition.end_probability_by_observation[0].probability.value|pct:2}} (SE {{pricing:decomposition.end_probability_by_observation[0].probability.stderr|pct:2}}); after a call the investor must reinvest, possibly at a lower coupon.
+- **No dividends.** The underlying is a price index: the investor does not receive the dividends of its stocks, which a direct holder of the stocks receives.
+- **Capped upside.** The return is capped at the coupon: however strongly the index rises, the investor receives only par plus the coupon and any coupon kept in memory, and the note ends early if the rise is observed before the final observation date.
+
+Sources: `pricing.json` (terms, levels, schedule, model value, margin), `client.json` (scenarios), `structuring.json` (margin per year of expected life), `priips.json` (risk indicator). The French version is `docs/fiche_produit.md`.

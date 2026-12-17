@@ -1,0 +1,83 @@
+[project]
+name = "autocall-structuring"
+version = "0.1.0"
+description = "Euro Stoxx 50 autocallable pricing and structuring toolkit: local-vol Monte Carlo calibrated to Eurex settlement prices, neural-network surrogate, historical backtest"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.1",
+    "scipy>=1.14",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "torch>=2.6",
+    "streamlit>=1.40",
+    "yfinance>=1.7.0",
+    # CA bundle of autocall.data.http: the uv-managed Python's default store lacks the Sectigo root
+    # of data-api.ecb.europa.eu (docs/data_sources.md, "TLS"); declared rather than inherited from yfinance.
+    "certifi>=2024.8.30",
+    "scienceplots>=2.2.2",
+]
+
+[dependency-groups]
+# Dev tools are pinned through uv.lock like everything else. ruff and pyright are the static checks of `make check` and of
+# tests.yml (no formatter is ever run); pandas-stubs and scipy-stubs give pyright the pandas and scipy types of the core.
+# No runtime package comes from this group.
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.17.3",
+    "pyright>=1.1.414",
+    "pandas-stubs>=3.0.5.260914",
+    "scipy-stubs>=1.18.1.1",
+]
+
+# torch on Linux (GitHub runners) comes from the PyTorch CPU index: the PyPI Linux wheels pull the CUDA
+# stack (nvidia-*, triton, about 3 GB). macOS and Windows keep the PyPI wheels. `explicit = true`: only
+# packages listed under [tool.uv.sources] are taken from that index.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autocall"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+# Static checks (make check; tests.yml runs the same two commands before pytest). Lint only: `ruff format` is never run, it
+# would reflow most of the code base for no functional gain. E501 is not selected: the line length below documents the
+# house width (99 % of the lines are shorter than 180 characters) and would bound a formatter that nobody runs.
+[tool.ruff]
+line-length = 250
+target-version = "py313"
+
+[tool.ruff.lint]
+# Defects only: undefined names and unused variables (F), syntax errors (E9), mutable defaults and assertions that test
+# nothing (B006, B015, B017, B018), pylint errors (PLE), useless loop else and misplaced global statements (PLW0120, PLW0602,
+# PLW0604), leftover breakpoints (T100). The existing `# noqa: E731` and `# noqa: ARG001` are deliberate.
+select = ["F", "E9", "B006", "B015", "B017", "B018", "PLE", "PLW0120", "PLW0602", "PLW0604", "T100"]
+
+[tool.ruff.lint.per-file-ignores]
+# `m1.local_vol_model` is a bare property access whose side effect (tabulating the later date's local vol once) is the point,
+# so B018 is a false positive there.
+"src/autocall/analysis/market_history.py" = ["B018"]
+
+# Type check of the numerical core only (basic mode); scripts, the app and the data layer are not checked.
+[tool.pyright]
+include = [
+    "src/autocall/product.py",
+    "src/autocall/mc",
+    "src/autocall/market",
+    "src/autocall/analysis/pricer.py",
+    "src/autocall/analysis/config.py",
+    "src/autocall/results.py",
+]
+typeCheckingMode = "basic"
+pythonVersion = "3.13"

@@ -1,0 +1,1466 @@
+{
+  "assumptions": [
+    "Coupon 6.65% (results/metrics/pricing.json: coupon_quoted), the reference terms of autocall.analysis.config.BASE_SPEC; every block uses this coupon. Cash flows come from autocall.product.cashflow_components and IRRs from autocall.backtest.irr: effective annual rate for an investor paying 100% at the start, no fees, no tax, no issuer default.",
+    "scenario_table: archetypal deterministic paths, not probabilities. Called at k: index at 90% before (coupon, no call) and 105% at k; after missed coupons: 70% before; maturity rows: flat paths at the stated level. Model times (years from the strike, observations on anniversaries, payment on the observation date). The index column is the price index held over the same period on the same path (no dividends).",
+    "irr_q is risk-neutral, not a forecast: IRRs of the local-vol paths of the snapshot (400,000 antithetic paths, 252 steps a year, seed 20261023). Under Q every asset earns the risk-free rate, so the mean IRR is not the return a client should expect, and averaging IRRs over notes of different lives is not a valuation. yield_spread_to_curve is the valuation-consistent reading: the constant spread over the discount curve at which the expected cash flows are worth the 100% paid (negative because the model value at the coupon is below par). mean_minus_zero_5y is descriptive, not a Q identity: the mean of the path IRRs rises with the coupon and is not pinned to the zero rate (at the coupon that makes the note worth par it lies above it), so a mean close to the zero rate is not a fair-value statement. Quantile standard errors come from 20 blocks of antithetic pairs. The lowest quantiles are set by paths that end below the lowest strike kept in the surface fit on the expiry nearest to 5 years (irr_q.left_wing.expiry_years; strike over the initial level with that expiry's forward), where the surface is extrapolated (irr_q.left_wing lists them): they are a property of the extrapolation, not of quoted options.",
+    "vs_index: one launch per trading day on the calendar common to the SX5E price index and the chained total-return series of autocall.backtest.history (SX5T, the NET return index, up to its last date before the STOXX dividend file starts; SX5E price plus the STOXX distribution points, gross, after it; level continuous at the switch, return basis not). Launches whose scheduled window holds a calendar gap are dropped (vs_index.launches.n_excluded_discontinuity). The note IRR and the index returns use the same launch date, end date (call or maturity) and ACT/365 life: identical holding periods. The index is held to the note's end date; what a client does with the proceeds of an early call is not modelled. An IRR higher by more than 1e-10 a year counts as better; closer IRRs are ties (share_equal): a capital loss with no coupon ever paid pays exactly the price index, and only root-finder noise would separate the two.",
+    "One history with overlapping windows: 8,834 launches are about 8.0 independent windows of 5 years; shares are descriptive, not probabilities. Today's coupon is replayed on every launch: a note actually issued in 1990, 2005 or 2015 would have carried the coupon of its own market (see results/metrics/backtest_historical_terms.json for re-struck coupons). SX5E values before 1998-02-26 are STOXX back-calculations.",
+    "vs_bond: a zero-coupon bond bought at launch on the ECB AAA zero curve of that day (sovereign proxy, continuously compounded as published) plus an issuer spread s in [0.0, 0.005, 0.01] (stated inputs, not measured; the same s for every date), yield exp(z + s) - 1. five_year_zero holds the bond of the note's scheduled maturity (the ex-ante alternative); holding_period_zero the zero that matures on the note's own end date (same holding period; its tenor is known only ex post). Launches without a curve row on their own date are dropped, never filled from a neighbouring date. Rates were far lower over most of the sample than on the valuation date while the coupon is today's, which flatters the note against the bond; the comparison carries no credit loss on either side.",
+    "breakeven: the note's maturity payment above the coupon barrier is fixed, so the price index matches its IRR at P* = (1 + IRR)^T; below the protection barrier the note pays the index performance, so with no coupon received before it equals the price index (and trails the total-return index by the dividends), while with a coupon received every year it beats the price index at every final level below P*. Called at k: the note wins when the index's annualised total return over the k years is below the note's IRR.",
+    "Timings are wall-clock on a machine shared with other processes, with os.getloadavg() (1, 5, 15 minutes) at start and end: indicative."
+  ],
+  "breakeven": {
+    "at_call": [
+      {
+        "breakeven_index_total_return_per_year": 0.06649999999999995,
+        "breakeven_price_index_level_points": 6528.00384,
+        "breakeven_price_index_performance_at_call": 1.0665,
+        "call_obs": 1,
+        "history": "coupon_every_year",
+        "note_irr": 0.06649999999999995
+      },
+      {
+        "breakeven_index_total_return_per_year": 0.0665000000000014,
+        "breakeven_price_index_level_points": 6962.116095360017,
+        "breakeven_price_index_performance_at_call": 1.1374222500000029,
+        "call_obs": 2,
+        "history": "coupon_every_year",
+        "note_irr": 0.0665000000000014
+      },
+      {
+        "breakeven_index_total_return_per_year": 0.06442472725881501,
+        "breakeven_price_index_level_points": 6935.047680000016,
+        "breakeven_price_index_performance_at_call": 1.1330000000000027,
+        "call_obs": 2,
+        "history": "missed_coupons_before_call",
+        "note_irr": 0.06442472725881501
+      },
+      {
+        "breakeven_index_total_return_per_year": 0.06650000000000006,
+        "breakeven_price_index_level_points": 7425.09681570144,
+        "breakeven_price_index_performance_at_call": 1.213060829625,
+        "call_obs": 3,
+        "history": "coupon_every_year",
+        "note_irr": 0.06650000000000006
+      },
+      {
+        "breakeven_index_total_return_per_year": 0.06251095721110764,
+        "breakeven_price_index_level_points": 7342.091519999999,
+        "breakeven_price_index_performance_at_call": 1.1994999999999998,
+        "call_obs": 3,
+        "history": "missed_coupons_before_call",
+        "note_irr": 0.06251095721110764
+      },
+      {
+        "breakeven_index_total_return_per_year": 0.06649999999999999,
+        "breakeven_price_index_level_points": 7918.865753945585,
+        "breakeven_price_index_performance_at_call": 1.2937293747950624,
+        "call_obs": 4,
+        "history": "coupon_every_year",
+        "note_irr": 0.06649999999999999
+      },
+      {
+        "breakeven_index_total_return_per_year": 0.060738730471748194,
+        "breakeven_price_index_level_points": 7749.135359999996,
+        "breakeven_price_index_performance_at_call": 1.2659999999999993,
+        "call_obs": 4,
+        "history": "missed_coupons_before_call",
+        "note_irr": 0.060738730471748194
+      }
+    ],
+    "below_protection_barrier": "below 60% at maturity the note pays the index performance: with no coupon received before, equal to the price index and below the total-return index by the dividends; with coupons received before, above the price index by those coupons",
+    "maturity": [
+      {
+        "breakeven_index_level_points": 8445.470326582967,
+        "breakeven_index_performance": 1.379762378218934,
+        "coupons_received_before_maturity": 0.266,
+        "history": "coupon_every_year",
+        "level_before_maturity": 0.9,
+        "note_beats_price_index_for_final_performance_in": [
+          0.0,
+          1.379762378218934
+        ],
+        "note_equals_price_index_below": null,
+        "note_irr_if_final_level_at_or_above_coupon_barrier": 0.06649999999999996,
+        "total_received": 1.3325
+      },
+      {
+        "breakeven_index_level_points": 8156.179200000004,
+        "breakeven_index_performance": 1.3325000000000007,
+        "coupons_received_before_maturity": 0.0,
+        "history": "no_coupon_before_maturity",
+        "level_before_maturity": 0.7,
+        "note_beats_price_index_for_final_performance_in": [
+          0.6,
+          1.3325000000000007
+        ],
+        "note_equals_price_index_below": 0.6,
+        "note_irr_if_final_level_at_or_above_coupon_barrier": 0.05909140495551796,
+        "total_received": 1.3325
+      }
+    ],
+    "spot": 6120.96
+  },
+  "figures": [
+    "results/figures/client_payoff.png",
+    "results/figures/client_irr_vs_index.png"
+  ],
+  "generated_by": "scripts/run_client.py",
+  "irr_q": {
+    "coupon_rate": 0.0665,
+    "ecb_aaa_zero_rate_5y": {
+      "continuous": 0.029664641564999997,
+      "effective_annual": 0.030109020272373426,
+      "mean_minus": {
+        "stderr": 0.0001621715607673475,
+        "value": 0.0035826879321846396
+      }
+    },
+    "label": "risk-neutral, not a forecast",
+    "left_wing": {
+      "expiry_years": 5.027397260273973,
+      "lowest_fitted_strike_over_initial_level": 0.24505959849435383,
+      "p_maturity_below_lowest_fitted_strike": {
+        "stderr": 0.00029465252471224746,
+        "value": 0.0375475
+      },
+      "quantiles_set_by_the_extrapolated_wing": [
+        0.01
+      ]
+    },
+    "mean": {
+      "stderr": 0.0001621715607673475,
+      "value": 0.033691708204558066
+    },
+    "mean_minus_zero_5y": {
+      "stderr": 0.0001621715607673475,
+      "value": 0.0018921043477283378
+    },
+    "model_value_at_coupon": {
+      "stderr": 0.0003526516004406886,
+      "value": 0.9794641603507102
+    },
+    "n_paths": 400000,
+    "p_below_zero_rate_5y": {
+      "stderr": 0.000485136528212425,
+      "value": 0.1257875
+    },
+    "p_negative": {
+      "stderr": 0.0004448623879712367,
+      "value": 0.0986075
+    },
+    "p_zero": {
+      "stderr": 0.0001488669944133357,
+      "value": 0.0090275
+    },
+    "quantiles": [
+      {
+        "q": 0.01,
+        "stderr": 0.0029680118840314036,
+        "value": -0.522531885713027
+      },
+      {
+        "q": 0.05,
+        "stderr": 0.0009759821548288578,
+        "value": -0.1800813536177844
+      },
+      {
+        "q": 0.1,
+        "stderr": 0.0029838930794982184,
+        "value": 0.0
+      },
+      {
+        "q": 0.25,
+        "stderr": 6.367565748859375e-18,
+        "value": 0.06649999999999995
+      },
+      {
+        "q": 0.5,
+        "stderr": 6.367565748859375e-18,
+        "value": 0.06649999999999995
+      },
+      {
+        "q": 0.75,
+        "stderr": 6.367565748859375e-18,
+        "value": 0.06649999999999995
+      },
+      {
+        "q": 0.9,
+        "stderr": 0.0,
+        "value": 0.0665000000000014
+      },
+      {
+        "q": 0.95,
+        "stderr": 0.0,
+        "value": 0.0665000000000014
+      },
+      {
+        "q": 0.99,
+        "stderr": 0.0,
+        "value": 0.0665000000000014
+      }
+    ],
+    "seconds": 2.527514332999999,
+    "yield_spread_to_curve": {
+      "stderr_bp": 1.88220471672352,
+      "value_bp": -108.23930145290475
+    },
+    "zero_rate_5y": {
+      "continuous": 0.031304465894271834,
+      "effective_annual": 0.03179960385682973,
+      "source": "parity-implied discount curve of the snapshot (the curve the note is priced on)"
+    }
+  },
+  "provenance": {
+    "code_dirty": false,
+    "generated_at": "2026-12-11T12:21:09+00:00",
+    "git_commit": "d2899a9b14408c12b5741d6a74090efb5fb59655",
+    "inputs": {
+      "data/processed/ecb_estr.csv": "cb0c4b0352cd08a0857dbc27b878fbea4141d91dfb557e180775e011e0df2e1d",
+      "data/processed/ecb_yield_curve.csv": "1bb4073c65762bfe097b48ffb760af5ff49e9acde4be9f483c05474d3e5c95d6",
+      "data/processed/market_20261210.json": "07cc02da193cf79b8efdb40ee30f165fbfb7a8d1300ff6ac571c0c7105e5da44",
+      "data/processed/market_latest.json": "35d11837c077dd8a3be55ba62e0af2e946642865cddfa985dff4acc4f49a227e",
+      "data/processed/sx5e_dividend_points.csv": "76dc870428554eb7aaccd1ef2288571b6ffbed7b716badcab17361634f8ab316",
+      "data/processed/sx5e_history.csv": "90006c472cdcef2ffc21224a4b337ff3f8b9553fc20437bbc2f18f14fd40e200",
+      "data/processed/sx5t_history.csv": "1ab4fe7c8188f6dc6fa1c96ec7271fe09fd8c51ead5c976da4729759b93f5322"
+    },
+    "uv_lock_sha256": "c73f86d367b35abf0a9a2ba0ff8f2e40075eb0d47d5f395f41d924be071593ff",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "runtime": {
+    "loadavg_1_5_15_at_end": [
+      4.9,
+      3.83,
+      3.63
+    ],
+    "loadavg_1_5_15_at_start": [
+      4.98,
+      3.83,
+      3.63
+    ],
+    "note": "wall time on a shared machine: indicative",
+    "seconds": 3.3864882080015377
+  },
+  "scenario_table": [
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        1.0665,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "coupons_received": 0.0665,
+      "description": "index at 105% at observation 1: called",
+      "end_obs": 1,
+      "end_time_years": 1.0,
+      "index_price_irr_same_period": 0.050000000000000044,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.06649999999999995,
+      "name": "called_at_1",
+      "note_minus_index_price_irr_bp": 164.99999999999903,
+      "path": [
+        1.05,
+        1.05,
+        1.05,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.0665
+    },
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        0.0665,
+        1.0665,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "coupons_received": 0.133,
+      "description": "index at 90% at the observations before 2 (coupon, no call), 105% at observation 2: called",
+      "end_obs": 2,
+      "end_time_years": 2.0,
+      "index_price_irr_same_period": 0.02469507659595993,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.0665000000000014,
+      "name": "called_at_2",
+      "note_minus_index_price_irr_bp": 418.0492340404148,
+      "path": [
+        0.9,
+        1.05,
+        1.05,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.133
+    },
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        0.0665,
+        0.0665,
+        1.0665,
+        0.0,
+        0.0
+      ],
+      "coupons_received": 0.1995,
+      "description": "index at 90% at the observations before 3 (coupon, no call), 105% at observation 3: called",
+      "end_obs": 3,
+      "end_time_years": 3.0,
+      "index_price_irr_same_period": 0.01639635681485352,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.06650000000000006,
+      "name": "called_at_3",
+      "note_minus_index_price_irr_bp": 501.0364318514654,
+      "path": [
+        0.9,
+        0.9,
+        1.05,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.1995
+    },
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        0.0665,
+        0.0665,
+        0.0665,
+        1.0665,
+        0.0
+      ],
+      "coupons_received": 0.266,
+      "description": "index at 90% at the observations before 4 (coupon, no call), 105% at observation 4: called",
+      "end_obs": 4,
+      "end_time_years": 4.0,
+      "index_price_irr_same_period": 0.012272234429039353,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.06649999999999999,
+      "name": "called_at_4",
+      "note_minus_index_price_irr_bp": 542.2776557096064,
+      "path": [
+        0.9,
+        0.9,
+        0.9,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.266
+    },
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        0.0,
+        1.133,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "coupons_received": 0.133,
+      "description": "index at 70% before 2 (no coupon), 105% at observation 2: called, memory pays the missed coupons",
+      "end_obs": 2,
+      "end_time_years": 2.0,
+      "index_price_irr_same_period": 0.02469507659595993,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.06442472725881501,
+      "name": "called_at_2_after_missed_coupons",
+      "note_minus_index_price_irr_bp": 397.29650662855084,
+      "path": [
+        0.7,
+        1.05,
+        1.05,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.133
+    },
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        0.0,
+        0.0,
+        1.1995,
+        0.0,
+        0.0
+      ],
+      "coupons_received": 0.1995,
+      "description": "index at 70% before 3 (no coupon), 105% at observation 3: called, memory pays the missed coupons",
+      "end_obs": 3,
+      "end_time_years": 3.0,
+      "index_price_irr_same_period": 0.01639635681485352,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.06251095721110764,
+      "name": "called_at_3_after_missed_coupons",
+      "note_minus_index_price_irr_bp": 461.14600396254116,
+      "path": [
+        0.7,
+        0.7,
+        1.05,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.1995
+    },
+    {
+      "called": true,
+      "capital_loss": false,
+      "cashflows": [
+        0.0,
+        0.0,
+        0.0,
+        1.266,
+        0.0
+      ],
+      "coupons_received": 0.266,
+      "description": "index at 70% before 4 (no coupon), 105% at observation 4: called, memory pays the missed coupons",
+      "end_obs": 4,
+      "end_time_years": 4.0,
+      "index_price_irr_same_period": 0.012272234429039353,
+      "index_price_performance_at_end": 1.05,
+      "irr": 0.060738730471748194,
+      "name": "called_at_4_after_missed_coupons",
+      "note_minus_index_price_irr_bp": 484.66496042708843,
+      "path": [
+        0.7,
+        0.7,
+        0.7,
+        1.05,
+        1.05
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.266
+    },
+    {
+      "called": false,
+      "capital_loss": false,
+      "cashflows": [
+        0.0665,
+        0.0665,
+        0.0665,
+        0.0665,
+        1.0665
+      ],
+      "coupons_received": 0.3325,
+      "description": "index at 90% at every observation: no call, ends in the 80-100% band",
+      "end_obs": 5,
+      "end_time_years": 5.0,
+      "index_price_irr_same_period": -0.0208516376390232,
+      "index_price_performance_at_end": 0.9,
+      "irr": 0.06649999999999996,
+      "name": "maturity_band_80_100",
+      "note_minus_index_price_irr_bp": 873.5163763902316,
+      "path": [
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.3325
+    },
+    {
+      "called": false,
+      "capital_loss": false,
+      "cashflows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "coupons_received": 0.0,
+      "description": "index at 70% at every observation: no call, ends in the 60-80% band",
+      "end_obs": 5,
+      "end_time_years": 5.0,
+      "index_price_irr_same_period": -0.06885008490516231,
+      "index_price_performance_at_end": 0.7,
+      "irr": 0.0,
+      "name": "maturity_band_60_80",
+      "note_minus_index_price_irr_bp": 688.5008490516232,
+      "path": [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7
+      ],
+      "redemption": 1.0,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 1.0
+    },
+    {
+      "called": false,
+      "capital_loss": true,
+      "cashflows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ],
+      "coupons_received": 0.0,
+      "description": "index at 50% at every observation: no coupon, capital loss at maturity",
+      "end_obs": 5,
+      "end_time_years": 5.0,
+      "index_price_irr_same_period": -0.12944943670387588,
+      "index_price_performance_at_end": 0.5,
+      "irr": -0.12944943670387588,
+      "name": "maturity_below_protection_at_50",
+      "note_minus_index_price_irr_bp": 0.0,
+      "path": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "redemption": 0.5,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 0.5
+    },
+    {
+      "called": false,
+      "capital_loss": true,
+      "cashflows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.4
+      ],
+      "coupons_received": 0.0,
+      "description": "index at 40% at every observation: no coupon, capital loss at maturity",
+      "end_obs": 5,
+      "end_time_years": 5.0,
+      "index_price_irr_same_period": -0.1674467925981269,
+      "index_price_performance_at_end": 0.4,
+      "irr": -0.16744679259812684,
+      "name": "maturity_below_protection_at_40",
+      "note_minus_index_price_irr_bp": 5.551115123125783e-13,
+      "path": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "redemption": 0.4,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 0.4
+    },
+    {
+      "called": false,
+      "capital_loss": true,
+      "cashflows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.3
+      ],
+      "coupons_received": 0.0,
+      "description": "index at 30% at every observation: no coupon, capital loss at maturity",
+      "end_obs": 5,
+      "end_time_years": 5.0,
+      "index_price_irr_same_period": -0.2139969144033772,
+      "index_price_performance_at_end": 0.3,
+      "irr": -0.21399691440337779,
+      "name": "maturity_below_protection_at_30",
+      "note_minus_index_price_irr_bp": -5.828670879282072e-12,
+      "path": [
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3
+      ],
+      "redemption": 0.3,
+      "times_years": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "total_received": 0.3
+    }
+  ],
+  "settings": {
+    "bond_tenor_years": 5.0,
+    "coupon_rate": 0.0665,
+    "coupon_source": "results/metrics/pricing.json: coupon_quoted",
+    "issuer_spreads": [
+      0.0,
+      0.005,
+      0.01
+    ],
+    "mc": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "model": "local_vol",
+    "q_quantiles": [
+      0.01,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9,
+      0.95,
+      0.99
+    ],
+    "scenario_levels": {
+      "call": 1.05,
+      "coupon_zone": 0.9,
+      "loss": [
+        0.5,
+        0.4,
+        0.3
+      ],
+      "maturity_bands": {
+        "60_80": 0.7,
+        "80_100": 0.9
+      },
+      "missed_coupon": 0.7
+    },
+    "spec": {
+      "autocall_trigger": 1.0,
+      "coupon_barrier": 0.8,
+      "first_call_obs": 1,
+      "maturity_years": 5,
+      "memory": true,
+      "obs_per_year": 1,
+      "protection_barrier": 0.6,
+      "trigger_step_down": 0.0
+    },
+    "spot": 6120.96
+  },
+  "valuation_date": "2026-12-10",
+  "vs_bond": {
+    "by_spread": [
+      {
+        "five_year_zero": {
+          "by_outcome": {
+            "called_at_1": {
+              "mean_alternative_irr": 0.012873479706571033,
+              "mean_difference": 0.053523951582761964,
+              "mean_note_irr": 0.066397431289333,
+              "n_launches": 2530,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.5851063829787234
+            },
+            "called_at_2": {
+              "mean_alternative_irr": -0.003384358044868773,
+              "mean_difference": 0.06972863122743359,
+              "mean_note_irr": 0.06634427318256482,
+              "n_launches": 624,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.14431082331174838
+            },
+            "called_at_3": {
+              "mean_alternative_irr": 0.013578274339012266,
+              "mean_difference": 0.05236462436537928,
+              "mean_note_irr": 0.06594289870439154,
+              "n_launches": 386,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.08926919518963922
+            },
+            "called_at_4": {
+              "mean_alternative_irr": 0.01157280795850873,
+              "mean_difference": 0.05442181306805641,
+              "mean_note_irr": 0.06599462102656514,
+              "n_launches": 248,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.05735430157261795
+            },
+            "matured_capital_loss": {
+              "mean_alternative_irr": 0.0421379243277291,
+              "mean_difference": -0.14963528428987385,
+              "mean_note_irr": -0.10749735996214473,
+              "n_launches": 189,
+              "share_note_better": 0.0,
+              "share_of_launches": 0.04370952821461609
+            },
+            "matured_full_redemption": {
+              "mean_alternative_irr": 0.027890301902275344,
+              "mean_difference": 0.009391400999199547,
+              "mean_note_irr": 0.03728170290147488,
+              "n_launches": 347,
+              "share_note_better": 0.579250720461095,
+              "share_of_launches": 0.08024976873265495
+            }
+          },
+          "capital_loss_launches": {
+            "mean_alternative_irr": 0.0421379243277291,
+            "mean_difference": -0.14963528428987385,
+            "mean_note_irr": -0.10749735996214473,
+            "n_launches": 189,
+            "share_alternative_better": 1.0,
+            "share_alternative_irr_negative": 0.0,
+            "share_equal": 0.0,
+            "share_note_better": 0.0
+          },
+          "irr_tie_tolerance": 1e-10,
+          "mean_alternative_irr": 0.012999846661476836,
+          "mean_bond_yield": 0.012999846661476836,
+          "mean_difference": 0.04338884492418056,
+          "mean_difference_when_alternative_better": -0.0994629899194201,
+          "mean_difference_when_note_better": 0.055385677381590004,
+          "mean_note_irr": 0.05638869158565741,
+          "median_alternative_irr": 0.008307875529439221,
+          "median_difference": 0.057815614764917894,
+          "median_note_irr": 0.0664332829478675,
+          "n_launches": 4324,
+          "share_alternative_better": 0.0774745605920444,
+          "share_equal": 0.0,
+          "share_note_better": 0.9225254394079556,
+          "worst_note_launch": {
+            "alternative_irr": 0.045986043542512414,
+            "launch_date": "2007-06-18",
+            "note_irr": -0.1378913450496605
+          }
+        },
+        "holding_period_zero": {
+          "by_outcome": {
+            "called_at_1": {
+              "mean_alternative_irr": 0.006180755308921351,
+              "mean_difference": 0.06021667598041164,
+              "mean_note_irr": 0.066397431289333,
+              "n_launches": 2530,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.5851063829787234
+            },
+            "called_at_2": {
+              "mean_alternative_irr": -0.005693361251321972,
+              "mean_difference": 0.07203763443388678,
+              "mean_note_irr": 0.06634427318256482,
+              "n_launches": 624,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.14431082331174838
+            },
+            "called_at_3": {
+              "mean_alternative_irr": 0.008640900586445899,
+              "mean_difference": 0.05730199811794564,
+              "mean_note_irr": 0.06594289870439154,
+              "n_launches": 386,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.08926919518963922
+            },
+            "called_at_4": {
+              "mean_alternative_irr": 0.00895663693759148,
+              "mean_difference": 0.05703798408897365,
+              "mean_note_irr": 0.06599462102656514,
+              "n_launches": 248,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.05735430157261795
+            },
+            "matured_capital_loss": {
+              "mean_alternative_irr": 0.04213939902878473,
+              "mean_difference": -0.14963675899092949,
+              "mean_note_irr": -0.10749735996214473,
+              "n_launches": 189,
+              "share_note_better": 0.0,
+              "share_of_launches": 0.04370952821461609
+            },
+            "matured_full_redemption": {
+              "mean_alternative_irr": 0.027894154925554762,
+              "mean_difference": 0.009387547975920122,
+              "mean_note_irr": 0.03728170290147488,
+              "n_launches": 347,
+              "share_note_better": 0.579250720461095,
+              "share_of_launches": 0.08024976873265495
+            }
+          },
+          "capital_loss_launches": {
+            "mean_alternative_irr": 0.04213939902878473,
+            "mean_difference": -0.14963675899092949,
+            "mean_note_irr": -0.10749735996214473,
+            "n_launches": 189,
+            "share_alternative_better": 1.0,
+            "share_alternative_irr_negative": 0.0,
+            "share_equal": 0.0,
+            "share_note_better": 0.0
+          },
+          "irr_tie_tolerance": 1e-10,
+          "mean_alternative_irr": 0.008160246362915064,
+          "mean_bond_yield": 0.008160246362915064,
+          "mean_difference": 0.04822844522274234,
+          "mean_difference_when_alternative_better": -0.09946497951717875,
+          "mean_difference_when_note_better": 0.060631878987563996,
+          "mean_note_irr": 0.05638869158565741,
+          "median_alternative_irr": 0.0007198784233395774,
+          "median_difference": 0.06561949044898126,
+          "median_note_irr": 0.0664332829478675,
+          "n_launches": 4324,
+          "share_alternative_better": 0.0774745605920444,
+          "share_equal": 0.0,
+          "share_note_better": 0.9225254394079556,
+          "worst_note_launch": {
+            "alternative_irr": 0.04598722015250695,
+            "launch_date": "2007-06-18",
+            "note_irr": -0.1378913450496605
+          }
+        },
+        "issuer_spread": 0.0
+      },
+      {
+        "five_year_zero": {
+          "by_outcome": {
+            "called_at_1": {
+              "mean_alternative_irr": 0.017950529151534358,
+              "mean_difference": 0.048446902137798634,
+              "mean_note_irr": 0.066397431289333,
+              "n_launches": 2530,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.5851063829787234
+            },
+            "called_at_2": {
+              "mean_alternative_irr": 0.0016111986492367031,
+              "mean_difference": 0.0647330745333281,
+              "mean_note_irr": 0.06634427318256482,
+              "n_launches": 624,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.14431082331174838
+            },
+            "called_at_3": {
+              "mean_alternative_irr": 0.0186588565817723,
+              "mean_difference": 0.047284042122619246,
+              "mean_note_irr": 0.06594289870439154,
+              "n_launches": 386,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.08926919518963922
+            },
+            "called_at_4": {
+              "mean_alternative_irr": 0.01664333775920366,
+              "mean_difference": 0.049351283267361476,
+              "mean_note_irr": 0.06599462102656514,
+              "n_launches": 248,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.05735430157261795
+            },
+            "matured_capital_loss": {
+              "mean_alternative_irr": 0.047361662411794764,
+              "mean_difference": -0.1548590223739395,
+              "mean_note_irr": -0.10749735996214473,
+              "n_launches": 189,
+              "share_note_better": 0.0,
+              "share_of_launches": 0.04370952821461609
+            },
+            "matured_full_redemption": {
+              "mean_alternative_irr": 0.033042623481736554,
+              "mean_difference": 0.004239079419738332,
+              "mean_note_irr": 0.03728170290147488,
+              "n_launches": 347,
+              "share_note_better": 0.5273775216138329,
+              "share_of_launches": 0.08024976873265495
+            }
+          },
+          "capital_loss_launches": {
+            "mean_alternative_irr": 0.047361662411794764,
+            "mean_difference": -0.1548590223739395,
+            "mean_note_irr": -0.10749735996214473,
+            "n_launches": 189,
+            "share_alternative_better": 1.0,
+            "share_alternative_irr_negative": 0.0,
+            "share_equal": 0.0,
+            "share_note_better": 0.0
+          },
+          "irr_tie_tolerance": 1e-10,
+          "mean_alternative_irr": 0.01807752952343757,
+          "mean_bond_yield": 0.01807752952343757,
+          "mean_difference": 0.03831116206221984,
+          "mean_difference_when_alternative_better": -0.09940154386100046,
+          "mean_difference_when_note_better": 0.050553062135475134,
+          "mean_note_irr": 0.05638869158565741,
+          "median_alternative_irr": 0.013362039788228905,
+          "median_difference": 0.052759563243374906,
+          "median_note_irr": 0.0664332829478675,
+          "n_launches": 4324,
+          "share_alternative_better": 0.08163737280296023,
+          "share_equal": 0.0,
+          "share_note_better": 0.9183626271970398,
+          "worst_note_launch": {
+            "alternative_irr": 0.051229070404411645,
+            "launch_date": "2007-06-18",
+            "note_irr": -0.1378913450496605
+          }
+        },
+        "holding_period_zero": {
+          "by_outcome": {
+            "called_at_1": {
+              "mean_alternative_irr": 0.011224257333235238,
+              "mean_difference": 0.055173173956097755,
+              "mean_note_irr": 0.066397431289333,
+              "n_launches": 2530,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.5851063829787234
+            },
+            "called_at_2": {
+              "mean_alternative_irr": -0.0007093784839532651,
+              "mean_difference": 0.06705365166651808,
+              "mean_note_irr": 0.06634427318256482,
+              "n_launches": 624,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.14431082331174838
+            },
+            "called_at_3": {
+              "mean_alternative_irr": 0.013696734140280534,
+              "mean_difference": 0.052246164564111006,
+              "mean_note_irr": 0.06594289870439154,
+              "n_launches": 386,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.08926919518963922
+            },
+            "called_at_4": {
+              "mean_alternative_irr": 0.014014053126472307,
+              "mean_difference": 0.05198056790009283,
+              "mean_note_irr": 0.06599462102656514,
+              "n_launches": 248,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.05735430157261795
+            },
+            "matured_capital_loss": {
+              "mean_alternative_irr": 0.0473631445048202,
+              "mean_difference": -0.15486050446696495,
+              "mean_note_irr": -0.10749735996214473,
+              "n_launches": 189,
+              "share_note_better": 0.0,
+              "share_of_launches": 0.04370952821461609
+            },
+            "matured_full_redemption": {
+              "mean_alternative_irr": 0.03304649581837553,
+              "mean_difference": 0.004235207083099359,
+              "mean_note_irr": 0.03728170290147488,
+              "n_launches": 347,
+              "share_note_better": 0.5273775216138329,
+              "share_of_launches": 0.08024976873265495
+            }
+          },
+          "capital_loss_launches": {
+            "mean_alternative_irr": 0.0473631445048202,
+            "mean_difference": -0.15486050446696495,
+            "mean_note_irr": -0.10749735996214473,
+            "n_launches": 189,
+            "share_alternative_better": 1.0,
+            "share_alternative_irr_negative": 0.0,
+            "share_equal": 0.0,
+            "share_note_better": 0.0
+          },
+          "irr_tie_tolerance": 1e-10,
+          "mean_alternative_irr": 0.013213670627428087,
+          "mean_bond_yield": 0.013213670627428087,
+          "mean_difference": 0.04317502095822932,
+          "mean_difference_when_alternative_better": -0.09940370794728268,
+          "mean_difference_when_note_better": 0.05584948363857325,
+          "mean_note_irr": 0.05638869158565741,
+          "median_alternative_irr": 0.005736007688353863,
+          "median_difference": 0.060602556017088804,
+          "median_note_irr": 0.0664332829478675,
+          "n_launches": 4324,
+          "share_alternative_better": 0.08163737280296023,
+          "share_equal": 0.0,
+          "share_note_better": 0.9183626271970398,
+          "worst_note_launch": {
+            "alternative_irr": 0.051230252912188315,
+            "launch_date": "2007-06-18",
+            "note_irr": -0.1378913450496605
+          }
+        },
+        "issuer_spread": 0.005
+      },
+      {
+        "five_year_zero": {
+          "by_outcome": {
+            "called_at_1": {
+              "mean_alternative_irr": 0.02305302741274478,
+              "mean_difference": 0.04334440387658821,
+              "mean_note_irr": 0.066397431289333,
+              "n_launches": 2530,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.5851063829787234
+            },
+            "called_at_2": {
+              "mean_alternative_irr": 0.006631795675475705,
+              "mean_difference": 0.059712477507089114,
+              "mean_note_irr": 0.06634427318256482,
+              "n_launches": 624,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.14431082331174838
+            },
+            "called_at_3": {
+              "mean_alternative_irr": 0.023764905349002066,
+              "mean_difference": 0.04217799335538947,
+              "mean_note_irr": 0.06594289870439154,
+              "n_launches": 386,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.08926919518963922
+            },
+            "called_at_4": {
+              "mean_alternative_irr": 0.02173928369629279,
+              "mean_difference": 0.04425533733027235,
+              "mean_note_irr": 0.06599462102656514,
+              "n_launches": 248,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.05735430157261795
+            },
+            "matured_capital_loss": {
+              "mean_alternative_irr": 0.052611584591970864,
+              "mean_difference": -0.16010894455411562,
+              "mean_note_irr": -0.10749735996214473,
+              "n_launches": 189,
+              "share_note_better": 0.0,
+              "share_of_launches": 0.04370952821461609
+            },
+            "matured_full_redemption": {
+              "mean_alternative_irr": 0.03822077118058916,
+              "mean_difference": -0.0009390682791142698,
+              "mean_note_irr": 0.03728170290147488,
+              "n_launches": 347,
+              "share_note_better": 0.5100864553314121,
+              "share_of_launches": 0.08024976873265495
+            }
+          },
+          "capital_loss_launches": {
+            "mean_alternative_irr": 0.052611584591970864,
+            "mean_difference": -0.16010894455411562,
+            "mean_note_irr": -0.10749735996214473,
+            "n_launches": 189,
+            "share_alternative_better": 1.0,
+            "share_alternative_irr_negative": 0.0,
+            "share_equal": 0.0,
+            "share_note_better": 0.0
+          },
+          "irr_tie_tolerance": 1e-10,
+          "mean_alternative_irr": 0.0231806643766613,
+          "mean_bond_yield": 0.0231806643766613,
+          "mean_difference": 0.033208027208996106,
+          "mean_difference_when_alternative_better": -0.10297307079284548,
+          "mean_difference_when_note_better": 0.045538169499705086,
+          "mean_note_irr": 0.05638869158565741,
+          "median_alternative_irr": 0.018441538150792615,
+          "median_difference": 0.04767816815811398,
+          "median_note_irr": 0.0664332829478675,
+          "n_launches": 4324,
+          "share_alternative_better": 0.08302497687326549,
+          "share_equal": 0.0,
+          "share_note_better": 0.9169750231267345,
+          "worst_note_launch": {
+            "alternative_irr": 0.05649837804782255,
+            "launch_date": "2007-06-18",
+            "note_irr": -0.1378913450496605
+          }
+        },
+        "holding_period_zero": {
+          "by_outcome": {
+            "called_at_1": {
+              "mean_alternative_irr": 0.01629304001665043,
+              "mean_difference": 0.05010439127268257,
+              "mean_note_irr": 0.066397431289333,
+              "n_launches": 2530,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.5851063829787234
+            },
+            "called_at_2": {
+              "mean_alternative_irr": 0.004299586600999773,
+              "mean_difference": 0.062044686581565034,
+              "mean_note_irr": 0.06634427318256482,
+              "n_launches": 624,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.14431082331174838
+            },
+            "called_at_3": {
+              "mean_alternative_irr": 0.018777910165265425,
+              "mean_difference": 0.04716498853912612,
+              "mean_note_irr": 0.06594289870439154,
+              "n_launches": 386,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.08926919518963922
+            },
+            "called_at_4": {
+              "mean_alternative_irr": 0.01909681971949457,
+              "mean_difference": 0.04689780130707057,
+              "mean_note_irr": 0.06599462102656514,
+              "n_launches": 248,
+              "share_note_better": 1.0,
+              "share_of_launches": 0.05735430157261795
+            },
+            "matured_capital_loss": {
+              "mean_alternative_irr": 0.0526130741140185,
+              "mean_difference": -0.16011043407616324,
+              "mean_note_irr": -0.10749735996214473,
+              "n_launches": 189,
+              "share_note_better": 0.0,
+              "share_of_launches": 0.04370952821461609
+            },
+            "matured_full_redemption": {
+              "mean_alternative_irr": 0.03822466292739631,
+              "mean_difference": -0.0009429600259214276,
+              "mean_note_irr": 0.03728170290147488,
+              "n_launches": 347,
+              "share_note_better": 0.5100864553314121,
+              "share_of_launches": 0.08024976873265495
+            }
+          },
+          "capital_loss_launches": {
+            "mean_alternative_irr": 0.0526130741140185,
+            "mean_difference": -0.16011043407616324,
+            "mean_note_irr": -0.10749735996214473,
+            "n_launches": 189,
+            "share_alternative_better": 1.0,
+            "share_alternative_irr_negative": 0.0,
+            "share_equal": 0.0,
+            "share_note_better": 0.0
+          },
+          "irr_tie_tolerance": 1e-10,
+          "mean_alternative_irr": 0.01829242528647839,
+          "mean_bond_yield": 0.01829242528647839,
+          "mean_difference": 0.03809626629917902,
+          "mean_difference_when_alternative_better": -0.10297531392652406,
+          "mean_difference_when_note_better": 0.050869203827811404,
+          "mean_note_irr": 0.05638869158565741,
+          "median_alternative_irr": 0.010777280405942485,
+          "median_difference": 0.05556047409670625,
+          "median_note_irr": 0.0664332829478675,
+          "n_launches": 4324,
+          "share_alternative_better": 0.08302497687326549,
+          "share_equal": 0.0,
+          "share_note_better": 0.9169750231267345,
+          "worst_note_launch": {
+            "alternative_irr": 0.05649956648294412,
+            "launch_date": "2007-06-18",
+            "note_irr": -0.1378913450496605
+          }
+        },
+        "issuer_spread": 0.01
+      }
+    ],
+    "computed": true,
+    "curve": {
+      "available": true,
+      "curve": "ECB euro-area government zero curve, AAA-rated issuers (sovereign proxy, continuously compounded as published)",
+      "file": "data/processed/ecb_yield_curve.csv",
+      "first_date": "2004-09-06",
+      "last_date": "2026-12-10",
+      "n_rows_after_valuation_date_ignored": 0
+    },
+    "first_launch": "2004-09-06",
+    "last_launch": "2021-12-10",
+    "n_launches": 4324,
+    "n_launches_in_curve_span_without_a_curve_row": 2,
+    "reading": "rates far lower than today over most launches while the coupon is today's: the share flatters the note; no credit loss on either side",
+    "zero_rate_5y_at_launch": {
+      "max": 0.0473036293593774,
+      "mean": 0.01277788502413205,
+      "min": -0.009962193758083018
+    }
+  },
+  "vs_index": {
+    "by_window_basis": {
+      "crossing_the_switch": {
+        "n_launches": 1234,
+        "share_note_better_than_price_index": 0.4546191247974068,
+        "share_note_better_than_total_return": 0.2884927066450567
+      },
+      "gross_only": {
+        "n_launches": 1508,
+        "share_note_better_than_price_index": 0.45490716180371354,
+        "share_note_better_than_total_return": 0.24071618037135278
+      },
+      "net_only": {
+        "n_launches": 6092,
+        "share_note_better_than_price_index": 0.3773801707156927,
+        "share_note_better_than_total_return": 0.26165462902166775
+      }
+    },
+    "calendar": {
+      "first_date": "1986-12-31",
+      "last_date": "2026-12-10",
+      "n_dates": 10090,
+      "n_gaps": 0,
+      "n_price_dates_not_in_chain": 80,
+      "n_price_rows_after_valuation_date_ignored": 0
+    },
+    "holding_period_rule": "note IRR and index returns over the same launch date, end date (call or maturity) and ACT/365 life of each backtest row",
+    "launches": {
+      "data_span_years": 39.96986301369863,
+      "effective_independent_windows": 7.993972602739726,
+      "first_launch": "1986-12-31",
+      "last_launch": "2021-12-10",
+      "last_maturity_date_used": "2026-12-10",
+      "mean_holding_years": 1.883800757347856,
+      "n_excluded_discontinuity": 0,
+      "n_excluded_in_flight": 1256,
+      "n_launches": 8834
+    },
+    "net_gross_switch": {
+      "first_gross_date": "2015-12-18",
+      "last_net_date": "2015-12-17"
+    },
+    "note": {
+      "irr_mean": 0.05838716769855941,
+      "irr_median": 0.06640305493933751,
+      "p_called": 0.8830654290242246,
+      "p_matured_capital_loss": 0.030450532035318088
+    },
+    "price_index": {
+      "by_outcome": {
+        "called_at_1": {
+          "mean_alternative_irr": 0.1914058810361368,
+          "mean_difference": -0.1250348131017033,
+          "mean_note_irr": 0.06637106793443348,
+          "n_launches": 5646,
+          "share_note_better": 0.16542685086787107,
+          "share_of_launches": 0.6391215757301336
+        },
+        "called_at_2": {
+          "mean_alternative_irr": 0.05122135996513605,
+          "mean_difference": 0.015061272906396535,
+          "mean_note_irr": 0.06628263287153259,
+          "n_launches": 1139,
+          "share_note_better": 0.6918349429323969,
+          "share_of_launches": 0.12893366538374462
+        },
+        "called_at_3": {
+          "mean_alternative_irr": 0.030789683531686828,
+          "mean_difference": 0.03523082265900445,
+          "mean_note_irr": 0.06602050619069129,
+          "n_launches": 535,
+          "share_note_better": 0.9233644859813084,
+          "share_of_launches": 0.06056146705908988
+        },
+        "called_at_4": {
+          "mean_alternative_irr": 0.030315148254359124,
+          "mean_difference": 0.0352499296347104,
+          "mean_note_irr": 0.06556507788906953,
+          "n_launches": 481,
+          "share_note_better": 0.8898128898128899,
+          "share_of_launches": 0.05444872085125651
+        },
+        "matured_capital_loss": {
+          "mean_alternative_irr": -0.11032912393676764,
+          "mean_difference": 0.007029442475956949,
+          "mean_note_irr": -0.1032996814608107,
+          "n_launches": 269,
+          "share_note_better": 0.5130111524163569,
+          "share_of_launches": 0.030450532035318088
+        },
+        "matured_full_redemption": {
+          "mean_alternative_irr": -0.04425416205164281,
+          "mean_difference": 0.07893362813394976,
+          "mean_note_irr": 0.034679466082306945,
+          "n_launches": 764,
+          "share_note_better": 1.0,
+          "share_of_launches": 0.08648403894045732
+        }
+      },
+      "capital_loss_launches": {
+        "mean_alternative_irr": -0.11032912393676764,
+        "mean_difference": 0.007029442475956949,
+        "mean_note_irr": -0.1032996814608107,
+        "n_launches": 269,
+        "share_alternative_better": 0.0,
+        "share_alternative_irr_negative": 1.0,
+        "share_equal": 0.48698884758364314,
+        "share_note_better": 0.5130111524163569
+      },
+      "irr_tie_tolerance": 1e-10,
+      "mean_alternative_irr": 0.12526421623088882,
+      "mean_difference": -0.06687704853232941,
+      "mean_difference_when_alternative_better": -0.14503610878652776,
+      "mean_difference_when_note_better": 0.04432018225536536,
+      "mean_note_irr": 0.05838716769855941,
+      "median_alternative_irr": 0.09378280124806404,
+      "median_difference": -0.027398161932529065,
+      "median_note_irr": 0.06640305493933751,
+      "n_launches": 8834,
+      "share_alternative_better": 0.5837672628480869,
+      "share_equal": 0.014829069504188363,
+      "share_note_better": 0.4014036676477247,
+      "worst_note_launch": {
+        "alternative_irr": -0.1378913450496605,
+        "launch_date": "2007-06-18",
+        "note_irr": -0.1378913450496605
+      }
+    },
+    "reading": "one history with overlapping windows; today's coupon replayed on every launch; shares are descriptive, not probabilities",
+    "total_return": {
+      "by_outcome": {
+        "called_at_1": {
+          "mean_alternative_irr": 0.224513904974552,
+          "mean_difference": -0.15814283704011858,
+          "mean_note_irr": 0.06637106793443348,
+          "n_launches": 5646,
+          "share_note_better": 0.08005667729365923,
+          "share_of_launches": 0.6391215757301336
+        },
+        "called_at_2": {
+          "mean_alternative_irr": 0.08321524104873207,
+          "mean_difference": -0.01693260817719948,
+          "mean_note_irr": 0.06628263287153259,
+          "n_launches": 1139,
+          "share_note_better": 0.4266900790166813,
+          "share_of_launches": 0.12893366538374462
+        },
+        "called_at_3": {
+          "mean_alternative_irr": 0.06408467368233413,
+          "mean_difference": 0.0019358325083571575,
+          "mean_note_irr": 0.06602050619069129,
+          "n_launches": 535,
+          "share_note_better": 0.5887850467289719,
+          "share_of_launches": 0.06056146705908988
+        },
+        "called_at_4": {
+          "mean_alternative_irr": 0.061746513216064856,
+          "mean_difference": 0.0038185646730046663,
+          "mean_note_irr": 0.06556507788906953,
+          "n_launches": 481,
+          "share_note_better": 0.6153846153846154,
+          "share_of_launches": 0.05444872085125651
+        },
+        "matured_capital_loss": {
+          "mean_alternative_irr": -0.08357570054745958,
+          "mean_difference": -0.019723980913351105,
+          "mean_note_irr": -0.1032996814608107,
+          "n_launches": 269,
+          "share_note_better": 0.0,
+          "share_of_launches": 0.030450532035318088
+        },
+        "matured_full_redemption": {
+          "mean_alternative_irr": -0.017961144748925472,
+          "mean_difference": 0.05264061083123242,
+          "mean_note_irr": 0.034679466082306945,
+          "n_launches": 764,
+          "share_note_better": 1.0,
+          "share_of_launches": 0.08648403894045732
+        }
+      },
+      "capital_loss_launches": {
+        "mean_alternative_irr": -0.08357570054745958,
+        "mean_difference": -0.019723980913351105,
+        "mean_note_irr": -0.1032996814608107,
+        "n_launches": 269,
+        "share_alternative_better": 1.0,
+        "share_alternative_irr_negative": 1.0,
+        "share_equal": 0.0,
+        "share_note_better": 0.0
+      },
+      "irr_tie_tolerance": 1e-10,
+      "mean_alternative_irr": 0.15736573039193538,
+      "mean_difference": -0.09897856269337595,
+      "mean_difference_when_alternative_better": -0.14464994589408825,
+      "mean_difference_when_note_better": 0.029781960372704804,
+      "mean_note_irr": 0.05838716769855941,
+      "median_alternative_irr": 0.12585173343244838,
+      "median_difference": -0.05962024723123621,
+      "median_note_irr": 0.06640305493933751,
+      "n_launches": 8834,
+      "share_alternative_better": 0.7381707040978039,
+      "share_equal": 0.0,
+      "share_note_better": 0.26182929590219606,
+      "worst_note_launch": {
+        "alternative_irr": -0.10763484224031306,
+        "launch_date": "2007-06-18",
+        "note_irr": -0.1378913450496605
+      }
+    },
+    "total_return_unavailable_reason": null
+  }
+}

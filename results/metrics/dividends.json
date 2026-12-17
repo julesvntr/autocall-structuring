@@ -1,0 +1,1240 @@
+{
+  "assumptions": [
+    "FEXD December contract Y settles on the SX5E dividend points with an ex-date in (E_{Y-1}, E_Y], E_Y the third Friday of December (exchange-holiday shifts not modelled); March, June and September contracts are read as year to date from E_{Y-1} (checked against the realised points of the last complete year: seasonal_profile.quarterly_reading).",
+    "Only rows dated on or before the valuation date 2026-12-10 are read from the processed files; FEXD and FESX settlements are those of the valuation date only (an older settlement is never used: the block is null with a reason).",
+    "Schedule: current FEXD year = December settlement minus the STOXX points realised since E_{Y-1}, spread over the remaining days by the historical profile; later years = December settlement split at the listed year-to-date quarterlies, each segment spread by the historical profile (mean share across the complete years 2016 onward, same month and day); beyond the last December contract the last year's continuous yield.",
+    "Payment timing: a dividend lowers the forward on its ex-date and is discounted from its ex-date with the parity discount curve; the payment lag of a few business days is ignored. Cash dividends: Q_div = -ln(1 - PV_div / S).",
+    "Implied repo = q_parity - q_div is a residual between two markets (OESX parity forwards and FEXD settlements) under the parity-implied financing curve; it is reported, never fed back into the calibration (svi_theta surface and parity forwards unchanged). The ECB AAA reading only shows how much the number depends on the financing curve.",
+    "Seasonal forward: an option of ForwardCurve, not the default; it reproduces every parity pillar and moves only the forwards between pillars. Split whole_carry places the whole carry increment of a pillar interval by the FEXD dividend clock; split dividends places the FEXD dividends on their ex-dates with repo and rates linear between pillars.",
+    "Decrement index modelled on EURO iSTOXX 50 Decrement 5% (gross-return base, 5% a year subtracted): F_D = D0 exp((r - repo - 5%) T) at the parity pillars with the implied repo above; the SX5E implied surface and local vol are reused in forward moneyness (sticky moneyness): a modelling choice, decrement indices have no listed options. The official index formula and day count were not verified here.",
+    "Exposures: bank short EUR 10,000,000 of the price-index note at coupon 0.06650 (results/metrics/pricing.json: coupon_quoted); bumps on common random numbers (REFERENCE_MC), central differences; index dividend futures EUR 100 per dividend point (risk.json's assumption). Per FEXD contract the bump is spot x 10 bp points (one year's change under risk.json's parallel bump), reported per point; the 1-point bump is reported beside it and is about 2.5 times noisier (finite differences of a payoff with digital features).",
+    "FESX settlements are on a 1-point tick: differences with the parity forwards within 0.5 point are rounding."
+  ],
+  "consistency_checks": {
+    "base_coupon_vs_sensitivity_json": {
+      "bit_identical": true,
+      "difference": 0.0,
+      "sensitivity_json_coupon": 0.06684819755045215
+    },
+    "decrement_consistency": true,
+    "parallel_dividend_vs_risk_json": {
+      "bit_identical": false,
+      "difference": 2.7284841053187847e-12,
+      "here_bank_eur_per_10m": 6365.922770111786,
+      "risk_json_bank_eur_per_10m": 6365.922770111783,
+      "risk_json_contracts_strip_total": -10.400203187264388
+    },
+    "path_indicators_match_note_statistics": true,
+    "per_contract_within_10pct_of_parallel_strip": true,
+    "seasonal_pillars_reproduced": true,
+    "year_sums_reproduce_fexd": true
+  },
+  "decrement": {
+    "base_price_index": {
+      "coupon": 0.06684819755045215,
+      "coupon_se": 0.00022936779156186774,
+      "end_probability": [
+        0.5789,
+        0.12187,
+        0.053645,
+        0.0328725,
+        0.2127125
+      ],
+      "expected_life": 2.1786275,
+      "expected_life_se": 0.0017747980394284737,
+      "p_called_y1": 0.5789,
+      "p_called_y1_se": 0.0004097405147608022,
+      "p_loss": 0.0986075,
+      "p_loss_se": 0.0004448623879712367
+    },
+    "computed": true,
+    "consistency": {
+      "coupon": 0.06684819755045215,
+      "coupon_minus_base_bp": 0.0,
+      "forward_max_rel_diff": 0.0,
+      "paired_se_bp": 0.0,
+      "reproduces_price_index_coupon": true,
+      "test": "decrement whose deduction equals q_div, so that repo + decrement = q_div + repo = q_parity: the price-index forward",
+      "tolerance_bp": 0.0022936779156186773
+    },
+    "coupon": 0.07576414629751575,
+    "coupon_minus_base_bp": 89.15948747063598,
+    "coupon_minus_base_paired_se_bp": 0.8008577756863821,
+    "coupon_se": 0.00024123060547265643,
+    "end_probability": [
+      0.52948,
+      0.117765,
+      0.0528225,
+      0.0324425,
+      0.26749
+    ],
+    "expected_life": 2.3906975,
+    "expected_life_minus_base": 0.21206999999999976,
+    "expected_life_minus_base_paired_se": 0.0010779088017717107,
+    "expected_life_se": 0.0016205158739818748,
+    "exposures": {
+      "coupon": 0.07576414629751575,
+      "coupon_note": "decrement note sold at its own solved coupon; bank short EUR 10m",
+      "dividend_bank_eur_per_10m_per_10bp": -2.026495025564401e-11,
+      "dividend_bank_stderr_eur": 1.607663878960228e-13,
+      "dividend_definition": "+/-10 bp of dividend yield at fixed repo: parity forward and q_div moved together, decrement forward rebuilt (F_D holds no dividend term)",
+      "price_index_note_dividend_bank_eur_per_10m_per_10bp_same_paths": 6365.922770111786,
+      "price_index_note_dividend_stderr_eur": 184.47634440312345,
+      "price_index_note_reading": "for the price-index note a repo move and a dividend move both act through q_parity: the same exposure",
+      "price_index_note_risk_json_bank_eur_per_10m": 6365.922770111783,
+      "repo_bank_eur_per_10m_per_10bp": 8317.986647666823,
+      "repo_bank_stderr_eur": 209.18081305111372,
+      "repo_definition": "+/-10 bp of repo: decrement forward F_D exp(-/+ d T) (MarketSnapshot.bumped(div_shift) on the decrement market)",
+      "repo_z": 39.76457747888334
+    },
+    "forward": "F_D(T) = D0 exp(R(T) - Repo(T) - rate T) at the parity pillars, log-linear between them; D0 = SX5E level (normalisation)",
+    "forward_ratio_at_obs": [
+      {
+        "T": 1.0,
+        "decrement": 0.9869710734836977,
+        "price_index": 1.0065203873435522
+      },
+      {
+        "T": 2.0,
+        "decrement": 0.9750515552683837,
+        "price_index": 1.0122700989986682
+      },
+      {
+        "T": 3.0,
+        "decrement": 0.961353541885984,
+        "price_index": 1.0165340662498856
+      },
+      {
+        "T": 4.0,
+        "decrement": 0.9541404572297071,
+        "price_index": 1.028791427485413
+      },
+      {
+        "T": 5.0,
+        "decrement": 0.9467105038559395,
+        "price_index": 1.041002250045798
+      }
+    ],
+    "index": "modelled on EURO iSTOXX 50 Decrement 5% (ISXE50D5): gross-return base, 5% a year subtracted",
+    "p_called_y1": 0.52948,
+    "p_called_y1_se": 0.0002824536190248489,
+    "p_loss": 0.1226675,
+    "p_loss_minus_base": 0.024059999999999998,
+    "p_loss_minus_base_paired_se": 0.00023928198486167194,
+    "p_loss_se": 0.00048107518059591986,
+    "rate": 0.05,
+    "surface": "SX5E surface and local vol reused in forward moneyness k = ln(K / F_D) (sticky moneyness, assumption: no listed decrement options)"
+  },
+  "dividend_exposure_by_contract": {
+    "bump_points": 6.12096,
+    "bump_rule": "spot x 10 bp index points per FEXD year, central difference: the change of one year's dividends under risk.json's parallel 10 bp bump",
+    "by_contract": [
+      {
+        "bank_eur_per_point": 355.8600438644546,
+        "bank_stderr_eur_per_point": 33.00335543305272,
+        "bump": "+6.121 / -0.08 points",
+        "contracts": -3.5586004386445462,
+        "contracts_stderr": 0.33003355433052717,
+        "fexd_maturity": "2026-12-18",
+        "split": "historical_profile",
+        "unpaid_points": 0.07999999999992724,
+        "year": 2026,
+        "years_of_note_horizon_in_period": 0.021917808219178082,
+        "z": 10.78254132633018
+      },
+      {
+        "bank_eur_per_point": 318.7442718208236,
+        "bank_stderr_eur_per_point": 22.708593470240984,
+        "bump": "+6.121 / -6.121 points",
+        "contracts": -3.187442718208236,
+        "contracts_stderr": 0.22708593470240984,
+        "fexd_maturity": "2027-12-17",
+        "split": "fexd_quarterly",
+        "unpaid_points": 187.5,
+        "year": 2027,
+        "years_of_note_horizon_in_period": 0.9972602739726028,
+        "z": 14.03628420397457
+      },
+      {
+        "bank_eur_per_point": 221.29321567113786,
+        "bank_stderr_eur_per_point": 13.253326480494156,
+        "bump": "+6.121 / -6.121 points",
+        "contracts": -2.2129321567113784,
+        "contracts_stderr": 0.13253326480494157,
+        "fexd_maturity": "2028-12-15",
+        "split": "fexd_quarterly",
+        "unpaid_points": 196.7,
+        "year": 2028,
+        "years_of_note_horizon_in_period": 0.9972602739726029,
+        "z": 16.697182854193663
+      },
+      {
+        "bank_eur_per_point": 202.78690121308975,
+        "bank_stderr_eur_per_point": 10.231568856958075,
+        "bump": "+6.121 / -6.121 points",
+        "contracts": -2.0278690121308975,
+        "contracts_stderr": 0.10231568856958076,
+        "fexd_maturity": "2029-12-21",
+        "split": "historical_profile",
+        "unpaid_points": 194.6,
+        "year": 2029,
+        "years_of_note_horizon_in_period": 1.0164383561643833,
+        "z": 19.81972696935745
+      },
+      {
+        "bank_eur_per_point": 183.08092278338023,
+        "bank_stderr_eur_per_point": 8.934909963208641,
+        "bump": "+6.121 / -6.121 points",
+        "contracts": -1.8308092278338024,
+        "contracts_stderr": 0.08934909963208641,
+        "fexd_maturity": "2030-12-20",
+        "split": "historical_profile",
+        "unpaid_points": 189.3,
+        "year": 2030,
+        "years_of_note_horizon_in_period": 0.9972602739726031,
+        "z": 20.490516808479793
+      },
+      {
+        "bank_eur_per_point": 162.03705558774567,
+        "bank_stderr_eur_per_point": 8.347080133446509,
+        "bump": "+6.121 / -6.121 points",
+        "contracts": -1.6203705558774566,
+        "contracts_stderr": 0.08347080133446509,
+        "fexd_maturity": "2031-12-19",
+        "split": "historical_profile",
+        "unpaid_points": 185.2,
+        "year": 2031,
+        "years_of_note_horizon_in_period": 0.9698630136986299,
+        "z": 19.41242362565418
+      }
+    ],
+    "computed": true,
+    "coupon": 0.0665,
+    "coupon_source": "results/metrics/pricing.json: coupon_quoted",
+    "definition": "bump of one FEXD year's unpaid dividends spread like its flows, forward F exp(-(Q'_div - Q_div)) at fixed rates and repo, on the log-linear market of risk.json, at the quoted coupon, reported per index dividend point; contracts = -bank EUR per point / EUR 100 (sold when negative). parallel_equivalent_contracts weights each contract by the years of its period inside the note horizon (a parallel yield shift moves contract Y by spot x dq x those years, risk.json's first-order rule): the like-for-like comparison with the parallel strip. sum_contracts_all hedges +1 point on every contract, the current-year stub counted as a full point.",
+    "one_point_bumps": {
+      "bump_points": 1.0,
+      "by_contract": [
+        {
+          "bank_eur_per_point": 311.12082968540045,
+          "bank_stderr_eur_per_point": 76.06238010083035,
+          "bump": "+1 / -0.08 points",
+          "contracts": -3.1112082968540045,
+          "contracts_stderr": 0.7606238010083035,
+          "fexd_maturity": "2026-12-18",
+          "split": "historical_profile",
+          "unpaid_points": 0.07999999999992724,
+          "year": 2026,
+          "years_of_note_horizon_in_period": 0.021917808219178082,
+          "z": 4.090337815789754
+        },
+        {
+          "bank_eur_per_point": 241.5758369233699,
+          "bank_stderr_eur_per_point": 51.192268768821215,
+          "bump": "+1 / -1 points",
+          "contracts": -2.415758369233699,
+          "contracts_stderr": 0.5119226876882121,
+          "fexd_maturity": "2027-12-17",
+          "split": "fexd_quarterly",
+          "unpaid_points": 187.5,
+          "year": 2027,
+          "years_of_note_horizon_in_period": 0.9972602739726028,
+          "z": 4.718990635369189
+        },
+        {
+          "bank_eur_per_point": 165.52702481921258,
+          "bank_stderr_eur_per_point": 29.388701807953872,
+          "bump": "+1 / -1 points",
+          "contracts": -1.6552702481921258,
+          "contracts_stderr": 0.2938870180795387,
+          "fexd_maturity": "2028-12-15",
+          "split": "fexd_quarterly",
+          "unpaid_points": 196.7,
+          "year": 2028,
+          "years_of_note_horizon_in_period": 0.9972602739726029,
+          "z": 5.632335375032241
+        },
+        {
+          "bank_eur_per_point": 158.13859721530403,
+          "bank_stderr_eur_per_point": 22.308176323809576,
+          "bump": "+1 / -1 points",
+          "contracts": -1.5813859721530403,
+          "contracts_stderr": 0.22308176323809575,
+          "fexd_maturity": "2029-12-21",
+          "split": "historical_profile",
+          "unpaid_points": 194.6,
+          "year": 2029,
+          "years_of_note_horizon_in_period": 1.0164383561643833,
+          "z": 7.088817791283202
+        },
+        {
+          "bank_eur_per_point": 157.71910626713512,
+          "bank_stderr_eur_per_point": 20.435352943047864,
+          "bump": "+1 / -1 points",
+          "contracts": -1.5771910626713512,
+          "contracts_stderr": 0.20435352943047863,
+          "fexd_maturity": "2030-12-20",
+          "split": "historical_profile",
+          "unpaid_points": 189.3,
+          "year": 2030,
+          "years_of_note_horizon_in_period": 0.9972602739726031,
+          "z": 7.717953622170807
+        },
+        {
+          "bank_eur_per_point": 143.66793560775756,
+          "bank_stderr_eur_per_point": 19.09814164982429,
+          "bump": "+1 / -1 points",
+          "contracts": -1.4366793560775755,
+          "contracts_stderr": 0.19098141649824288,
+          "fexd_maturity": "2031-12-19",
+          "split": "historical_profile",
+          "unpaid_points": 185.2,
+          "year": 2031,
+          "years_of_note_horizon_in_period": 0.9698630136986299,
+          "z": 7.522613364273553
+        }
+      ],
+      "parallel_equivalent_contracts": -8.701699500412175,
+      "parallel_equivalent_contracts_stderr": 1.1854671109620758,
+      "parallel_strip_contracts_total_same_paths": -10.400203187264392,
+      "per_contract_minus_parallel_eur_per_10bp": -1039.6473127074958,
+      "per_contract_minus_parallel_paired_stderr_eur": 707.7598750230188,
+      "per_contract_minus_parallel_z": -1.4689266082987296,
+      "reading": "same estimator with +/-1 point: the finite difference of a payoff with digital features has a standard error growing like 1 / sqrt(bump), about 2.5 times the main one here; kept to show the noise, not used for the hedge",
+      "relative_difference_vs_parallel_strip": -0.16331447148379996,
+      "relative_difference_vs_risk_json_strip": -0.16331447148379974,
+      "risk_json_parallel_strip_contracts_total": -10.400203187264388,
+      "sum_contracts_all": -11.777493305181798,
+      "sum_contracts_all_stderr": 1.7407071729462655,
+      "sum_contracts_excluding_current_year": -8.66628500832779,
+      "sum_contracts_excluding_current_year_stderr": 1.1792966681679922,
+      "tolerance": 0.1,
+      "within_10pct": false
+    },
+    "parallel_equivalent_contracts": -10.922110677239953,
+    "parallel_equivalent_contracts_stderr": 0.5272159885452995,
+    "parallel_strip_contracts_total_same_paths": -10.400203187264392,
+    "per_contract_minus_parallel_eur_per_10bp": 319.4574869840801,
+    "per_contract_minus_parallel_paired_stderr_eur": 258.55205071327964,
+    "per_contract_minus_parallel_z": 1.2355635397312756,
+    "point_value_eur": 100.0,
+    "relative_difference_vs_parallel_strip": 0.05018243207158335,
+    "relative_difference_vs_risk_json_strip": 0.050182432071583793,
+    "risk_json_parallel_strip_contracts_total": -10.400203187264388,
+    "sum_contracts_all": -14.438024109406317,
+    "sum_contracts_all_stderr": 0.7598904864637558,
+    "sum_contracts_excluding_current_year": -10.87942367076177,
+    "sum_contracts_excluding_current_year_stderr": 0.5247072789707743,
+    "tolerance": 0.1,
+    "within_10pct": true
+  },
+  "fesx_minus_parity_points": {
+    "by_expiry": {
+      "2026-12-18": -0.0029955832005725824,
+      "2027-03-19": -0.2414578400330356,
+      "2027-06-18": 0.039362746018923644,
+      "2027-09-17": 0.4585910417508785,
+      "2027-12-17": 0.21875815904695628,
+      "2028-03-17": 0.17468717410429235,
+      "2028-06-16": -0.21293473230070958,
+      "2028-09-15": -0.3900548667361363,
+      "2028-12-15": 0.47320940240297205,
+      "2029-03-16": -0.12783808644053352,
+      "2029-06-15": 0.32171787263359874,
+      "2029-09-21": -0.04122510424895154
+    },
+    "max_abs": 0.47320940240297205,
+    "mean": 0.0558183485831402,
+    "n_common": 12,
+    "n_fesx_maturities": 12,
+    "tick_points": 1.0
+  },
+  "fesx_minus_parity_points_reason": null,
+  "figures": [
+    "dividends_term_structure.png",
+    "dividends_seasonal_profile.png"
+  ],
+  "generated_by": "scripts/run_dividends.py",
+  "inputs": {
+    "dividend_points": {
+      "file": "data/processed/sx5e_dividend_points.csv",
+      "first_row": "2015-12-18",
+      "lag_calendar_days": 0,
+      "last_row_used": "2026-12-10",
+      "rows_after_valuation_date_ignored": 1,
+      "rows_used": 2811
+    },
+    "ecb_aaa": {
+      "date": "2026-12-10",
+      "file": "data/processed/ecb_yield_curve.csv"
+    },
+    "fesx": {
+      "date": "2026-12-10",
+      "file": "data/processed/fesx_settlements.csv",
+      "rows": 12,
+      "rows_after_valuation_date_ignored": 0
+    },
+    "fexd": {
+      "date": "2026-12-10",
+      "file": "data/processed/fexd_settlements.csv",
+      "rows": 14,
+      "rows_after_valuation_date_ignored": 0
+    },
+    "market": {
+      "file": "market_20261210.json",
+      "fingerprint": "2d8afc167bac963780f27959ca4f52ac281980aa62f373c81fbb70b23bea1681",
+      "spot": 6120.96,
+      "valuation_date": "2026-12-10"
+    },
+    "reasons": {}
+  },
+  "parallel_dividend_exposure": {
+    "bank_eur_per_10m_per_10bp": 6365.922770111786,
+    "bank_stderr_eur_per_10m": 184.47634440312345,
+    "contracts_per_year": -2.0800406374528784,
+    "contracts_strip_total": -10.400203187264392,
+    "contracts_strip_total_stderr": 0.30138465927423713,
+    "definition": "MarketSnapshot.bumped(div_shift=+/-10 bp), sticky moneyness, central difference; strip as risk.json: spot x dq points per year on each annual expiry",
+    "dividend_points_per_10bp": 30.6048,
+    "z": 34.50807088957039
+  },
+  "provenance": {
+    "code_dirty": false,
+    "generated_at": "2026-12-11T12:21:02+00:00",
+    "git_commit": "d2899a9b14408c12b5741d6a74090efb5fb59655",
+    "inputs": {},
+    "uv_lock_sha256": "c73f86d367b35abf0a9a2ba0ff8f2e40075eb0d47d5f395f41d924be071593ff",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "schedule": {
+    "by_year": [
+      {
+        "anchors": [
+          {
+            "cumulative_points": 174.92000000000007,
+            "date": "2026-12-10"
+          },
+          {
+            "cumulative_points": 175.0,
+            "date": "2026-12-18"
+          }
+        ],
+        "fexd_settle": 175.0,
+        "first_ex_date": "2026-12-12",
+        "last_ex_date": "2026-12-18",
+        "n_flow_days": 3,
+        "notes": [],
+        "period_end": "2026-12-18",
+        "period_start_exclusive": "2025-12-19",
+        "realised_to_valuation_date": 174.92000000000007,
+        "split": "historical_profile",
+        "unpaid": 0.07999999999992724,
+        "year": 2026
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2026-12-18"
+          },
+          {
+            "cumulative_points": 18.2,
+            "date": "2027-03-19"
+          },
+          {
+            "cumulative_points": 138.9,
+            "date": "2027-06-18"
+          },
+          {
+            "cumulative_points": 158.2,
+            "date": "2027-09-17"
+          },
+          {
+            "cumulative_points": 187.5,
+            "date": "2027-12-17"
+          }
+        ],
+        "fexd_settle": 187.5,
+        "first_ex_date": "2026-12-19",
+        "last_ex_date": "2027-12-17",
+        "n_flow_days": 255,
+        "notes": [],
+        "period_end": "2027-12-17",
+        "period_start_exclusive": "2026-12-18",
+        "realised_to_valuation_date": 0.0,
+        "split": "fexd_quarterly",
+        "unpaid": 187.5,
+        "year": 2027
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2027-12-17"
+          },
+          {
+            "cumulative_points": 143.8,
+            "date": "2028-06-16"
+          },
+          {
+            "cumulative_points": 196.7,
+            "date": "2028-12-15"
+          }
+        ],
+        "fexd_settle": 196.7,
+        "first_ex_date": "2027-12-19",
+        "last_ex_date": "2028-12-12",
+        "n_flow_days": 254,
+        "notes": [],
+        "period_end": "2028-12-15",
+        "period_start_exclusive": "2027-12-17",
+        "realised_to_valuation_date": 0.0,
+        "split": "fexd_quarterly",
+        "unpaid": 196.7,
+        "year": 2028
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2028-12-15"
+          },
+          {
+            "cumulative_points": 194.6,
+            "date": "2029-12-21"
+          }
+        ],
+        "fexd_settle": 194.6,
+        "first_ex_date": "2028-12-19",
+        "last_ex_date": "2029-12-18",
+        "n_flow_days": 256,
+        "notes": [],
+        "period_end": "2029-12-21",
+        "period_start_exclusive": "2028-12-15",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 194.6,
+        "year": 2029
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2029-12-21"
+          },
+          {
+            "cumulative_points": 189.3,
+            "date": "2030-12-20"
+          }
+        ],
+        "fexd_settle": 189.3,
+        "first_ex_date": "2029-12-23",
+        "last_ex_date": "2030-12-18",
+        "n_flow_days": 254,
+        "notes": [],
+        "period_end": "2030-12-20",
+        "period_start_exclusive": "2029-12-21",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 189.3,
+        "year": 2030
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2030-12-20"
+          },
+          {
+            "cumulative_points": 185.2,
+            "date": "2031-12-19"
+          }
+        ],
+        "fexd_settle": 185.2,
+        "first_ex_date": "2030-12-21",
+        "last_ex_date": "2031-12-18",
+        "n_flow_days": 255,
+        "notes": [],
+        "period_end": "2031-12-19",
+        "period_start_exclusive": "2030-12-20",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 185.2,
+        "year": 2031
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2031-12-19"
+          },
+          {
+            "cumulative_points": 181.2,
+            "date": "2032-12-17"
+          }
+        ],
+        "fexd_settle": 181.2,
+        "first_ex_date": "2031-12-21",
+        "last_ex_date": "2032-12-17",
+        "n_flow_days": 254,
+        "notes": [],
+        "period_end": "2032-12-17",
+        "period_start_exclusive": "2031-12-19",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 181.2,
+        "year": 2032
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2032-12-17"
+          },
+          {
+            "cumulative_points": 177.6,
+            "date": "2033-12-16"
+          }
+        ],
+        "fexd_settle": 177.6,
+        "first_ex_date": "2032-12-19",
+        "last_ex_date": "2033-12-12",
+        "n_flow_days": 254,
+        "notes": [],
+        "period_end": "2033-12-16",
+        "period_start_exclusive": "2032-12-17",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 177.6,
+        "year": 2033
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2033-12-16"
+          },
+          {
+            "cumulative_points": 174.3,
+            "date": "2034-12-15"
+          }
+        ],
+        "fexd_settle": 174.3,
+        "first_ex_date": "2033-12-19",
+        "last_ex_date": "2034-12-12",
+        "n_flow_days": 254,
+        "notes": [],
+        "period_end": "2034-12-15",
+        "period_start_exclusive": "2033-12-16",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 174.3,
+        "year": 2034
+      },
+      {
+        "anchors": [
+          {
+            "cumulative_points": 0.0,
+            "date": "2034-12-15"
+          },
+          {
+            "cumulative_points": 171.0,
+            "date": "2035-12-21"
+          }
+        ],
+        "fexd_settle": 171.0,
+        "first_ex_date": "2034-12-19",
+        "last_ex_date": "2035-12-18",
+        "n_flow_days": 256,
+        "notes": [],
+        "period_end": "2035-12-21",
+        "period_start_exclusive": "2034-12-15",
+        "realised_to_valuation_date": 0.0,
+        "split": "historical_profile",
+        "unpaid": 171.0,
+        "year": 2035
+      }
+    ],
+    "computed": true,
+    "contract_period": "FEXD December Y: ex-dates in (E_{Y-1}, E_Y], E_Y the third Friday of December; quarterlies year to date",
+    "fexd_annual_points": {
+      "2026": 175.0,
+      "2027": 187.5,
+      "2028": 196.7,
+      "2029": 194.6,
+      "2030": 189.3,
+      "2031": 185.2,
+      "2032": 181.2,
+      "2033": 177.6,
+      "2034": 174.3,
+      "2035": 171.0
+    },
+    "payment_timing": "a dividend lowers the forward on its ex-date and is discounted from its ex-date with the parity discount curve (payment lag ignored)",
+    "tail_yield": 0.027188542384017127,
+    "tail_yield_definition": "continuous dividend yield of FEXD year 2035, used beyond its December expiry"
+  },
+  "seasonal_forward": {
+    "computed": true,
+    "coupon_effect": {
+      "definition": "solved coupon on the seasonal forward minus on the log-linear forward, same paths; paired SE from the per-path influences",
+      "dividends": {
+        "coupon": 0.06690752423948396,
+        "coupon_bp": 0.5932668903180227,
+        "coupon_se": 0.00022944318728773525,
+        "expected_life": 2.180285,
+        "expected_life_se": 0.0017739721893991586,
+        "p_loss": 0.0987625,
+        "p_loss_se": 0.0004451259188748374,
+        "paired_se_bp": 0.06809259422611241,
+        "z": 8.71264925445467
+      },
+      "whole_carry": {
+        "coupon": 0.06689842616784239,
+        "coupon_bp": 0.5022861739023554,
+        "coupon_se": 0.0002293652887530518,
+        "expected_life": 2.18097,
+        "expected_life_se": 0.0017731405797729572,
+        "p_loss": 0.09878,
+        "p_loss_se": 0.0004451556456092005,
+        "paired_se_bp": 0.0760445403129578,
+        "z": 6.60515760678176
+      }
+    },
+    "decision": "the seasonal forward is measured here, not adopted as the default",
+    "default": "log_linear",
+    "default_unchanged": true,
+    "forward_at_obs": [
+      {
+        "T": 1.0,
+        "date": "2027-12-10",
+        "dividends": 6159.621634824864,
+        "dividends_rel_diff": -0.0002027952351897344,
+        "log_linear": 6160.871030114389,
+        "whole_carry": 6158.921593991316,
+        "whole_carry_rel_diff": -0.000316422160688723
+      },
+      {
+        "T": 2.0,
+        "date": "2028-12-09",
+        "dividends": 6194.401939599958,
+        "dividends_rel_diff": -0.0002683712363549251,
+        "log_linear": 6196.064785166888,
+        "whole_carry": 6194.217147975757,
+        "whole_carry_rel_diff": -0.0002981952667044929
+      },
+      {
+        "T": 3.0,
+        "date": "2029-12-09",
+        "dividends": 6220.3576607257755,
+        "dividends_rel_diff": -0.0002903647867733561,
+        "log_linear": 6222.1643581529,
+        "whole_carry": 6219.880996380916,
+        "whole_carry_rel_diff": -0.0003669722689005894
+      },
+      {
+        "T": 4.0,
+        "date": "2030-12-09",
+        "dividends": 6292.389439858863,
+        "dividends_rel_diff": -0.0007625203027924465,
+        "log_linear": 6297.191175981114,
+        "whole_carry": 6294.262706300593,
+        "whole_carry_rel_diff": -0.0004650437947144592
+      },
+      {
+        "T": 5.0,
+        "date": "2031-12-09",
+        "dividends": 6367.704856145328,
+        "dividends_rel_diff": -0.0006635782590801442,
+        "log_linear": 6371.933132440328,
+        "whole_carry": 6369.327507534902,
+        "whole_carry_rel_diff": -0.0004089221985336122
+      }
+    ],
+    "pillar_check": {
+      "dividends": 0.0,
+      "passed": true,
+      "tolerance": 1e-10,
+      "uniform_clock_max_rel_diff_on_grid": 1.9984014443252818e-15,
+      "whole_carry": 0.0
+    },
+    "splits": {
+      "dividends": "FEXD dividends on their ex-dates, repo and rates linear between pillars: ln F = ln S + R - Repo_linear - Q_div",
+      "whole_carry": "the whole carry increment of each pillar interval (dividends and repo, Q_parity) placed by the FEXD dividend clock"
+    }
+  },
+  "seasonal_profile": {
+    "complete_years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "current_year_realised_share_of_fexd": 0.9995428571428575,
+    "fexd_quarterly_shares": {
+      "2027": [
+        {
+          "date": "2027-03-19",
+          "ytd_points": 18.2,
+          "ytd_share": 0.09706666666666666
+        },
+        {
+          "date": "2027-06-18",
+          "ytd_points": 138.9,
+          "ytd_share": 0.7408
+        },
+        {
+          "date": "2027-09-17",
+          "ytd_points": 158.2,
+          "ytd_share": 0.8437333333333332
+        },
+        {
+          "date": "2027-12-17",
+          "ytd_points": 187.5,
+          "ytd_share": 1.0
+        }
+      ],
+      "2028": [
+        {
+          "date": "2028-06-16",
+          "ytd_points": 143.8,
+          "ytd_share": 0.7310625317742756
+        },
+        {
+          "date": "2028-12-15",
+          "ytd_points": 196.7,
+          "ytd_share": 1.0
+        }
+      ]
+    },
+    "quarterly_reading": {
+      "expiries": [
+        "2025-03-21",
+        "2025-06-20",
+        "2025-09-19",
+        "2025-12-19"
+      ],
+      "year": 2025,
+      "ytd_points": [
+        19.420000000000073,
+        129.93000000000006,
+        140.49,
+        164.99
+      ],
+      "ytd_share": [
+        0.11770410327898705,
+        0.7875022728650225,
+        0.8515061518879932,
+        1.0
+      ]
+    },
+    "quarterly_reading_note": "FEXD March, June and September contracts read as year to date from the previous December expiry; the realised profile of the last complete year is shown for comparison",
+    "share_definition": "share of each complete FEXD year's points (E_{y-1}, E_y] gone ex by the same month and day; sd with ddof 1",
+    "share_ex_by_valuation_day": {
+      "by_year": {
+        "2016": 1.0,
+        "2017": 0.9887957577830996,
+        "2018": 0.9664039487301969,
+        "2019": 0.9893521172905233,
+        "2020": 1.0,
+        "2021": 1.0,
+        "2022": 1.0,
+        "2023": 1.0,
+        "2024": 1.0,
+        "2025": 1.0
+      },
+      "max": 1.0,
+      "mean": 0.994455182380382,
+      "min": 0.9664039487301969,
+      "n_years": 10,
+      "sd": 0.010853351179473055
+    }
+  },
+  "settings": {
+    "decrement_rate": 0.05,
+    "fexd_bump_points": {
+      "main": "spot x parallel_dividend_bump",
+      "secondary": 1.0
+    },
+    "max_points_lag_calendar_days": 7,
+    "mc": {
+      "antithetic": true,
+      "batch_size": 50000,
+      "model": "local_vol",
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "negative_remainder_tolerance_points": 0.5,
+    "notional_eur": 10000000.0,
+    "parallel_dividend_bump": 0.001,
+    "pillar_tolerance": 1e-10,
+    "spec": {
+      "autocall_trigger": 1.0,
+      "coupon_barrier": 0.8,
+      "first_call_obs": 1,
+      "maturity_years": 5,
+      "memory": true,
+      "obs_per_year": 1,
+      "protection_barrier": 0.6
+    },
+    "splits": [
+      "whole_carry",
+      "dividends"
+    ],
+    "strip_tolerance": 0.1,
+    "target_price": 0.98
+  },
+  "term_structure": {
+    "alternative_financing_ecb_aaa": {
+      "curve": "ECB AAA euro area government zero curve of the valuation date (Svensson, continuous), ln DF linear between tenors",
+      "implied_repo_at_years_bp": {
+        "1y": -74.13207318816558,
+        "2y": -76.75306155052137,
+        "3y": -74.23401785066633,
+        "4y": -89.0377800742661,
+        "5y": -95.30765716242212
+      }
+    },
+    "at_years": [
+      {
+        "T": 1.0,
+        "forward_fexd_zero_repo": 6123.00086953167,
+        "forward_parity": 6160.871030114389,
+        "implied_repo": -0.005963038234389565,
+        "implied_repo_ecb_aaa_financing": -0.007413207318816557,
+        "q_div": 0.030589046734623655,
+        "q_parity": 0.024423192699310016,
+        "q_parity_minus_q_div": -0.006165854035313639
+      },
+      {
+        "T": 2.0,
+        "forward_fexd_zero_repo": 6128.855592099935,
+        "forward_parity": 6196.064785166888,
+        "implied_repo": -0.005318964199397496,
+        "implied_repo_ecb_aaa_financing": -0.007675306155052137,
+        "q_div": 0.03140402178595578,
+        "q_parity": 0.02595085395937853,
+        "q_parity_minus_q_div": -0.005453167826577246
+      },
+      {
+        "T": 3.0,
+        "forward_fexd_zero_repo": 6124.944032246039,
+        "forward_parity": 6222.1643581529,
+        "implied_repo": -0.005152596008589736,
+        "implied_repo_ecb_aaa_financing": -0.007423401785066633,
+        "q_div": 0.03149283068609825,
+        "q_parity": 0.026243432360578356,
+        "q_parity_minus_q_div": -0.005249398325519891
+      },
+      {
+        "T": 4.0,
+        "forward_fexd_zero_repo": 6124.477321156787,
+        "forward_parity": 6297.191175981114,
+        "implied_repo": -0.0067618650648002465,
+        "implied_repo_ecb_aaa_financing": -0.008903778007426609,
+        "q_div": 0.03135842016742782,
+        "q_parity": 0.024405852310310318,
+        "q_parity_minus_q_div": -0.006952567857117502
+      },
+      {
+        "T": 5.0,
+        "forward_fexd_zero_repo": 6125.885758753374,
+        "forward_parity": 6371.933132440328,
+        "implied_repo": -0.007743147970318366,
+        "implied_repo_ecb_aaa_financing": -0.009530765716242211,
+        "q_div": 0.03114358335795126,
+        "q_parity": 0.023267675682716725,
+        "q_parity_minus_q_div": -0.007875907675234536
+      }
+    ],
+    "by_pillar": [
+      {
+        "T": 0.021917808219178082,
+        "expiry": "2026-12-18",
+        "forward_parity": 6123.002995583201,
+        "implied_repo": 0.010163939896572627,
+        "q_div": 0.0005960390626961079,
+        "q_parity": 0.010759978959268736,
+        "q_parity_stderr_forward_only": 5.114094407757762e-05
+      },
+      {
+        "T": 0.09863013698630137,
+        "expiry": "2027-01-15",
+        "forward_parity": 6133.4820014584475,
+        "implied_repo": -0.004124038873738915,
+        "q_div": 0.009516820091493673,
+        "q_parity": 0.005392781217754757,
+        "q_parity_stderr_forward_only": 8.807044190987062e-06
+      },
+      {
+        "T": 0.19452054794520549,
+        "expiry": "2027-02-19",
+        "forward_parity": 6143.883298840967,
+        "implied_repo": -0.004603771887314156,
+        "q_div": 0.013220691651975128,
+        "q_parity": 0.008616919764660972,
+        "q_parity_stderr_forward_only": 4.603514435894358e-06
+      },
+      {
+        "T": 0.27123287671232876,
+        "expiry": "2027-03-19",
+        "forward_parity": 6156.241457840033,
+        "implied_repo": -0.003963077180166485,
+        "q_div": 0.010986486466930394,
+        "q_parity": 0.007023409286763909,
+        "q_parity_stderr_forward_only": 3.051067721225415e-06
+      },
+      {
+        "T": 0.34794520547945207,
+        "expiry": "2027-04-16",
+        "forward_parity": 6149.604231588834,
+        "implied_repo": -3.85767753011447e-05,
+        "q_div": 0.015314487216017435,
+        "q_parity": 0.01527591044071629,
+        "q_parity_stderr_forward_only": 2.4150981675854342e-06
+      },
+      {
+        "T": 0.4438356164383562,
+        "expiry": "2027-05-21",
+        "forward_parity": 6095.398396522435,
+        "implied_repo": -0.005056723619324702,
+        "q_div": 0.043880082227511434,
+        "q_parity": 0.03882335860818673,
+        "q_parity_stderr_forward_only": 2.290510158502963e-06
+      },
+      {
+        "T": 0.5205479452054794,
+        "expiry": "2027-06-18",
+        "forward_parity": 6101.960637253981,
+        "implied_repo": -0.007880722647227896,
+        "q_div": 0.04364927809950829,
+        "q_parity": 0.035768555452280394,
+        "q_parity_stderr_forward_only": 2.4703395341851406e-06
+      },
+      {
+        "T": 0.5972602739726027,
+        "expiry": "2027-07-16",
+        "forward_parity": 6110.376158658256,
+        "implied_repo": -0.008094320192076163,
+        "q_div": 0.04100015031715133,
+        "q_parity": 0.03290583012507517,
+        "q_parity_stderr_forward_only": 2.2685128289118944e-06
+      },
+      {
+        "T": 0.6931506849315069,
+        "expiry": "2027-08-20",
+        "forward_parity": 6123.324618558384,
+        "implied_repo": -0.0072572512056632635,
+        "q_div": 0.03705387744534135,
+        "q_parity": 0.02979662623967809,
+        "q_parity_stderr_forward_only": 1.8742982074481151e-06
+      },
+      {
+        "T": 0.7698630136986301,
+        "expiry": "2027-09-17",
+        "forward_parity": 6139.541408958249,
+        "implied_repo": -0.007088906001505035,
+        "q_div": 0.033635872826963106,
+        "q_parity": 0.02654696682545807,
+        "q_parity_stderr_forward_only": 2.011079105459544e-06
+      },
+      {
+        "T": 0.8465753424657534,
+        "expiry": "2027-10-15",
+        "forward_parity": 6144.478609942289,
+        "implied_repo": -0.006901128225358603,
+        "q_div": 0.0330137856060173,
+        "q_parity": 0.0261126573806587,
+        "q_parity_stderr_forward_only": 1.6417839148925137e-06
+      },
+      {
+        "T": 0.9424657534246575,
+        "expiry": "2027-11-19",
+        "forward_parity": 6158.141201588262,
+        "implied_repo": -0.006866772935089454,
+        "q_div": 0.03127810771522672,
+        "q_parity": 0.024411334780137264,
+        "q_parity_stderr_forward_only": 1.2365874517795471e-06
+      },
+      {
+        "T": 1.0191780821917809,
+        "expiry": "2027-12-17",
+        "forward_parity": 6161.781241840953,
+        "implied_repo": -0.005684467681485658,
+        "q_div": 0.03011131551000313,
+        "q_parity": 0.02442684782851747,
+        "q_parity_stderr_forward_only": 1.5117563043987994e-06
+      },
+      {
+        "T": 1.2684931506849315,
+        "expiry": "2028-03-17",
+        "forward_parity": 6197.825312825896,
+        "implied_repo": -0.005483081937184393,
+        "q_div": 0.02670595811834972,
+        "q_parity": 0.021222876181165327,
+        "q_parity_stderr_forward_only": 1.3867992126337118e-06
+      },
+      {
+        "T": 1.5178082191780822,
+        "expiry": "2028-06-16",
+        "forward_parity": 6139.212934732301,
+        "implied_repo": -0.006436939225886069,
+        "q_div": 0.03569601677426745,
+        "q_parity": 0.029259077548381383,
+        "q_parity_stderr_forward_only": 9.979669043315035e-07
+      },
+      {
+        "T": 1.7671232876712328,
+        "expiry": "2028-09-15",
+        "forward_parity": 6175.390054866736,
+        "implied_repo": -0.0062967160971658526,
+        "q_div": 0.032900208167563824,
+        "q_parity": 0.02660349207039797,
+        "q_parity_stderr_forward_only": 9.005961327669235e-07
+      },
+      {
+        "T": 2.0164383561643837,
+        "expiry": "2028-12-15",
+        "forward_parity": 6197.526790597597,
+        "implied_repo": -0.0052584798668469275,
+        "q_div": 0.031168961232081568,
+        "q_parity": 0.02591048136523464,
+        "q_parity_stderr_forward_only": 7.54413461834521e-07
+      },
+      {
+        "T": 2.265753424657534,
+        "expiry": "2029-03-16",
+        "forward_parity": 6230.1278380864405,
+        "implied_repo": -0.005018479592981864,
+        "q_div": 0.02919741227098981,
+        "q_parity": 0.024178932678007945,
+        "q_parity_stderr_forward_only": 6.795192110457187e-07
+      },
+      {
+        "T": 2.515068493150685,
+        "expiry": "2029-06-15",
+        "forward_parity": 6168.678282127366,
+        "implied_repo": -0.005868036921680211,
+        "q_div": 0.034676066258670354,
+        "q_parity": 0.028808029336990143,
+        "q_parity_stderr_forward_only": 6.152097976354647e-07
+      },
+      {
+        "T": 2.7835616438356166,
+        "expiry": "2029-09-21",
+        "forward_parity": 6205.041225104249,
+        "implied_repo": -0.0058443692251860455,
+        "q_div": 0.03273399541993088,
+        "q_parity": 0.02688962619474483,
+        "q_parity_stderr_forward_only": 4.893957545448687e-07
+      },
+      {
+        "T": 3.032876712328767,
+        "expiry": "2029-12-21",
+        "forward_parity": 6224.769471069985,
+        "implied_repo": -0.0050561545022178335,
+        "q_div": 0.031209499670519725,
+        "q_parity": 0.02615334516830189,
+        "q_parity_stderr_forward_only": 4.105159590376936e-07
+      },
+      {
+        "T": 4.03013698630137,
+        "expiry": "2030-12-20",
+        "forward_parity": 6299.461429616709,
+        "implied_repo": -0.006801864905960825,
+        "q_div": 0.0311667375575399,
+        "q_parity": 0.024364872651579075,
+        "q_parity_stderr_forward_only": 3.0272255417678335e-07
+      },
+      {
+        "T": 5.027397260273973,
+        "expiry": "2031-12-19",
+        "forward_parity": 6373.992419538988,
+        "implied_repo": -0.0077644633752302315,
+        "q_div": 0.03100729297439893,
+        "q_parity": 0.023242829599168697,
+        "q_parity_stderr_forward_only": 2.981730476919263e-07
+      },
+      {
+        "T": 6.024657534246575,
+        "expiry": "2032-12-17",
+        "forward_parity": 6459.605783925518,
+        "implied_repo": -0.008335952404346522,
+        "q_div": 0.030786368349320435,
+        "q_parity": 0.022450415944973913,
+        "q_parity_stderr_forward_only": 2.069845501194025e-07
+      },
+      {
+        "T": 7.021917808219178,
+        "expiry": "2033-12-16",
+        "forward_parity": 6549.163449000632,
+        "implied_repo": -0.008685257845754742,
+        "q_div": 0.03053378301156251,
+        "q_parity": 0.021848525165807767,
+        "q_parity_stderr_forward_only": 2.3171287726097573e-07
+      },
+      {
+        "T": 8.01917808219178,
+        "expiry": "2034-12-15",
+        "forward_parity": 6642.812391823169,
+        "implied_repo": -0.008901636090867731,
+        "q_div": 0.03026469967369313,
+        "q_parity": 0.0213630635828254,
+        "q_parity_stderr_forward_only": 1.8161325866891614e-07
+      },
+      {
+        "T": 9.035616438356165,
+        "expiry": "2035-12-21",
+        "forward_parity": 6745.004850594847,
+        "implied_repo": -0.00900816952353807,
+        "q_div": 0.02991865529695881,
+        "q_parity": 0.02091048577342074,
+        "q_parity_stderr_forward_only": 1.4939720630574634e-07
+      }
+    ],
+    "computed_q_div": true,
+    "financing_curve": "parity-implied discount curve (OESX put-call parity regression, the curve that discounts the note)",
+    "implied_repo_at_years_bp": {
+      "1y": -59.630382343895654,
+      "2y": -53.18964199397496,
+      "3y": -51.52596008589736,
+      "4y": -67.61865064800247,
+      "5y": -77.43147970318365
+    },
+    "implied_repo_definition": "Repo = Q_parity - Q_div at the parity pillars (by_pillar: implied_repo = q_parity - q_div exactly), linear in T between them; at_years.implied_repo reads that line at T. at_years.q_parity_minus_q_div is the plain difference at T, which mixes the log-linear parity carry with the discrete dividend clock (between pillars it carries the dividend season, not repo)",
+    "implied_repo_range_1_5y_bp": [
+      -77.43147970318365,
+      -51.52596008589736
+    ],
+    "units": "continuously compounded yields a year (decimals); forwards in index points; T in years ACT/365"
+  },
+  "timings_seconds": {
+    "bumped markets": 0.02,
+    "load_average_at_end": [
+      4.89,
+      3.79,
+      3.62
+    ],
+    "load_average_at_start": [
+      4.32,
+      3.59,
+      3.54
+    ],
+    "load_market": 0.0,
+    "schedule": 0.01,
+    "simulations": 30.38,
+    "total": 31.78
+  },
+  "valuation_date": "2026-12-10"
+}

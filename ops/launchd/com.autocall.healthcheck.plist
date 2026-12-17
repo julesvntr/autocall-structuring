@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Daily health check on a Mac (launchd user agent), through ops/run_health_check.sh: a local notification when
+  scripts/health_check.py exits non-zero (a refresh that never started, a run killed without cleaning up, stale
+  documents, series older than 10 business days). Installation: ops/README.md, section 3. NOT INSTALLED as of
+  2026-10-26. Same paths, same protected-folder caveat and same log folder as com.autocall.refresh.plist.
+  Fires every day at 09:00 local time; a run missed while the Mac slept runs at wake-up. Each run first archives the Eurex
+  business dates on offer (scripts/fetch_data.py fetch for the eurex source, a few seconds when nothing is new, under the run
+  lock) and then checks. Set AUTOCALL_BACKUP_DIR in the EnvironmentVariables dict of the INSTALLED copy so that the
+  health check can read the manifest of the off-machine backup (row backup; it warns while the variable is unset;
+  ops/README.md, section 9). The optional ping URL never goes into this file (ops/README.md, section 10).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.autocall.healthcheck</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/me/Projects/autocall-structuring/ops/run_health_check.sh</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/me/Projects/autocall-structuring</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/me/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>HOME</key>
+    <string>/Users/me</string>
+    <key>UV</key>
+    <string>/Users/me/.local/bin/uv</string>
+    <key>UV_FROZEN</key>
+    <string>1</string>
+  </dict>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>9</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>/Users/me/Library/Logs/autocall/healthcheck.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/me/Library/Logs/autocall/healthcheck.err.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>

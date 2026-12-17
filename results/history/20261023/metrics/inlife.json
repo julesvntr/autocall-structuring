@@ -1,0 +1,2319 @@
+{
+  "assumptions": [
+    "Seasoned state before the first observation: a time shift and a spot scaling of the new note (no fixing has happened, no coupon is missed); valued by the Crank-Nicolson PDE on the row's own record (curves, fitted surface, Dupire local vol), reference grid autocall.pde.REFERENCE_PDE, no sampling error.",
+    "On or after the first observation date the note needs its realised fixing and memory state (not implemented; the first observation date falls in 2027): status not_supported_after_first_observation and no number.",
+    "Bank side: the bank is short the note and unhedged; bank numbers are -EUR 10m x the note's (risk.json sign convention). A bank P&L is the change of the liability's mark-to-market only: no hedge, no interest on the issue proceeds, no day-one margin.",
+    "Vega is a parallel shift of the fitted implied surface by one vol point at every (k, T), without refit, because compact records carry no quotes; risk.json and pde.json shift the quotes and refit. The gap between the two is measured on the full record of the vega check date (validation.vega_definitions).",
+    "Theta is the note revalued one calendar day later on the same market read in time to maturity (risk.py's desk convention, per calendar day here, per five trading days in risk.json).",
+    "p_call_next is a risk-neutral probability under the local-vol model of the row's market (PDE digital at the next observation, undiscounted), not a forecast.",
+    "The substitution explain depends on its order (spot, surface, discount, forward, time): an interaction goes to the factor substituted second; the spot step keeps the carry and the local vol sticky in strike, the surface step reads the later local vol in moneyness on the moved forward. The total does not depend on the order and equals the difference of the two full revaluations (telescoping residual at rounding level).",
+    "The Greek-based explain uses the earlier date's Greeks and the change of the ATM-forward implied vol at the note's remaining maturity (fixed moneyness); it has no rate or dividend term, so curve moves sit in its unexplained part. Its delta is a local-vol delta (local vol fixed in absolute strike), under which a spot move already shifts the model's implied vols; the diagnostic vega_net_of_model_dynamics applies the vega to the market ATM change net of that model move.",
+    "The retro note is a demonstration: the base terms struck at the official SX5E close of the first archived Eurex date with the PDE coupon for the target model value on that date's record; it was never sold.",
+    "The live note is the reference note struck at its first published quote: spot and coupon_quoted of the archived pricing.json of its strike date; it is valued on every record from the strike date to the published valuation date, records after it ignored.",
+    "Records are those of data/processed (compact records carry the surface and curves, not the quotes); a date with raw Eurex files and no readable record is listed in skipped_dates and never interpolated."
+  ],
+  "figures": [
+    "inlife_price_path.png",
+    "inlife_pnl_explain.png"
+  ],
+  "generated_by": "scripts/run_inlife.py",
+  "live_tracking": {
+    "incremental": {
+      "anchor": {
+        "checked": true,
+        "date": "2026-10-23",
+        "row_bit_for_bit": true
+      },
+      "explains_computed": 0,
+      "explains_reused": 0,
+      "load_average_at_end": [
+        4.13,
+        3.54,
+        3.31
+      ],
+      "mode": "incremental",
+      "rows_computed": [],
+      "rows_reused": 1,
+      "seconds": 1.442022499977611
+    },
+    "note": {
+      "coupon_rate": 0.067,
+      "coupon_source": "results/history/20261023/metrics/pricing.json: coupon_quoted",
+      "first_observation_date": "2027-10-23",
+      "observation_dates": [
+        "2027-10-23",
+        "2028-10-22",
+        "2029-10-22",
+        "2030-10-22",
+        "2031-10-22"
+      ],
+      "record_spot_on_strike_date": 6068.22,
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "coupon_rate": 0.067,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "strike_date": "2026-10-23",
+      "strike_spot": 6068.22,
+      "strike_spot_source": "results/history/20261023/metrics/pricing.json: spot"
+    },
+    "pnl_explain": [],
+    "reason": null,
+    "rows": [
+      {
+        "atm_fwd_vol_remaining_maturity": 0.1774983973823922,
+        "bank_delta_eur_per_10m": -56837.44593838247,
+        "bank_gamma_eur_per_10m": 4414.1668051134175,
+        "bank_theta_eur_per_day_per_10m": -1653.773590741814,
+        "bank_value_eur_per_10m": -9797482.318904903,
+        "bank_vega_eur_per_10m": 65139.15910238699,
+        "coupon_annuity": 1.5462367331129585,
+        "days_since_strike": 0,
+        "delta_per_1pct_spot": 0.005683744593838247,
+        "gamma_per_1pct_spot_squared": -0.00044141668051134175,
+        "next_observation_date": "2027-10-23",
+        "p_call_next": 0.5759865803465958,
+        "price": 0.9797482318904902,
+        "reason": null,
+        "record_fingerprint": "f0f0d51a5a5a2845e5df2ed5eba323b4264c24b7928c8bd115c6d9a0ce37e224",
+        "record_kind": "full",
+        "redemption_leg": 0.8761503707719219,
+        "remaining_maturity_years": 5.0,
+        "spot": 6068.22,
+        "spot_over_strike": 1.0,
+        "status": "ok",
+        "t_start_years": 0.0,
+        "theta_per_day": 0.00016537735907418138,
+        "theta_reason": null,
+        "valuation_date": "2026-10-23",
+        "vega_per_vol_point": -0.006513915910238699,
+        "years_to_next_observation": 1.0
+      }
+    ],
+    "skipped_dates": [],
+    "status": "ok",
+    "strike_date_check": {
+      "date": "2026-10-23",
+      "mc_price_at_quoted": 0.9797663697218955,
+      "mc_settings": {
+        "antithetic": true,
+        "n_paths": 4000000,
+        "seed": 20261023,
+        "steps_per_year": 252
+      },
+      "mc_source": "results/history/20261023/metrics/pricing.json",
+      "mc_stderr": 0.00011114155687699378,
+      "pde_minus_mc": -1.8137831405251603e-05,
+      "pde_price": 0.9797482318904902,
+      "status": "ok",
+      "within_2se": true,
+      "z": -0.16319576506675804
+    },
+    "summary": {
+      "bank_pnl_since_strike_eur_per_10m": 0.0,
+      "bank_pnl_since_strike_reason": null,
+      "first_date": "2026-10-23",
+      "last_date": "2026-10-23",
+      "n_explains": 0,
+      "n_not_supported": 0,
+      "n_rows": 1,
+      "n_valued": 1,
+      "p_call_next_first": 0.5759865803465958,
+      "p_call_next_last": 0.5759865803465958,
+      "price_first": 0.9797482318904902,
+      "price_last": 0.9797482318904902,
+      "price_max": {
+        "date": "2026-10-23",
+        "value": 0.9797482318904902
+      },
+      "price_min": {
+        "date": "2026-10-23",
+        "value": 0.9797482318904902
+      },
+      "spot_over_strike_last": 1.0
+    }
+  },
+  "load_average_at_end": [
+    3.81,
+    3.49,
+    3.29
+  ],
+  "load_average_at_start": [
+    4.23,
+    3.55,
+    3.31
+  ],
+  "previous_read_from": "results/.refresh-20261027T070948Z-6702/metrics/inlife.json",
+  "provenance": {
+    "code_dirty": true,
+    "generated_at": "2026-10-27T07:25:39+00:00",
+    "git_commit": "5e894b2286cf7a7fc2552a318c1c14e0795d4da6",
+    "inputs": {},
+    "uv_lock_sha256": "c9d267f0bc3cd51b8d59a152a7c184fec1889c996b005ee9ca6df84a9d14abae",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "retro_note": {
+    "incremental": {
+      "anchor": {
+        "checked": true,
+        "date": "2026-10-23",
+        "explain": [
+          "2026-10-22",
+          "2026-10-23"
+        ],
+        "explain_bit_for_bit": true,
+        "row_bit_for_bit": true
+      },
+      "explains_computed": 0,
+      "explains_reused": 19,
+      "load_average_at_end": [
+        4.13,
+        3.54,
+        3.31
+      ],
+      "mode": "incremental",
+      "rows_computed": [],
+      "rows_reused": 20,
+      "seconds": 3.112803208990954
+    },
+    "note": {
+      "coupon_rate": 0.06560650349342569,
+      "coupon_rule": "PDE coupon for the target model value on the strike date's record (t_start = 0, strike = the official close)",
+      "first_observation_date": "2027-09-28",
+      "observation_dates": [
+        "2027-09-28",
+        "2028-09-27",
+        "2029-09-27",
+        "2030-09-27",
+        "2031-09-27"
+      ],
+      "record_spot_on_strike_date": 6301.28,
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "coupon_rate": 0.06560650349342569,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "strike_date": "2026-09-28",
+      "strike_spot": 6301.28,
+      "strike_spot_source": "sx5e_history.csv close (stoxx_3m)"
+    },
+    "pnl_explain": [
+      {
+        "actual_bank_eur_per_10m": -8023.75460996152,
+        "atm_tenor_years": 5.0,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.09663232629202323,
+        "d_atm_fwd_vol_vol_points": 0.05828528724518556,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 4520.261919056523
+          },
+          "spot": {
+            "greeks": -16358.115375994477,
+            "substitution": -16368.611347862272
+          },
+          "surface": {
+            "greeks": 3627.7229555238478,
+            "greeks_net_of_model_dynamics": 9642.196331293298,
+            "substitution": 5568.772567331459
+          },
+          "time": {
+            "greeks": -1710.093611890784,
+            "substitution": -1744.17774848723
+          }
+        },
+        "from": "2026-09-28",
+        "greek_bank_eur_per_10m": {
+          "delta": -16548.338997505758,
+          "gamma": 190.22362151128078,
+          "theta": -1710.093611890784,
+          "vega": 3627.7229555238478
+        },
+        "greek_sum_bank_eur_per_10m": -14440.486032361414,
+        "price_from": 0.98,
+        "price_to": 0.9808023754609961,
+        "spot_from": 6301.28,
+        "spot_move_pct": 0.3012086433232586,
+        "spot_to": 6320.26,
+        "stage_values": {
+          "after_discount": 0.9812764281946562,
+          "after_forward": 0.9806279576861474,
+          "after_spot": 0.9816368611347862,
+          "after_surface": 0.9810799838780531,
+          "end": 0.9808023754609961,
+          "start": 0.98
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -1964.4431660315042,
+          "forward": 6484.705085088027,
+          "spot": -16368.611347862272,
+          "surface": 5568.772567331459,
+          "time": -1744.17774848723
+        },
+        "substitution_sum_bank_eur_per_10m": -8023.754609961519,
+        "telescoping_residual_bank_eur_per_10m": 9.094947017729282e-13,
+        "to": "2026-09-29",
+        "unexplained_bank_eur_per_10m": 6416.731422399894,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 402.25804663044164,
+        "unexplained_share_of_actual": -0.7997168076941809,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 9642.196331293298
+      },
+      {
+        "actual_bank_eur_per_10m": 19280.982426942428,
+        "atm_tenor_years": 4.997260273972603,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.2685623224008393,
+        "d_atm_fwd_vol_vol_points": 0.11736979588603536,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -6372.581349038952
+          },
+          "spot": {
+            "greeks": 45093.38823470127,
+            "substitution": 45106.43704421558
+          },
+          "surface": {
+            "greeks": 7298.662189713589,
+            "greeks_net_of_model_dynamics": -9401.934870129257,
+            "substitution": -17741.82986735595
+          },
+          "time": {
+            "greeks": -1746.4548424594996,
+            "substitution": -1711.0434008782427
+          }
+        },
+        "from": "2026-09-29",
+        "greek_bank_eur_per_10m": {
+          "delta": 43697.19907033038,
+          "gamma": 1396.1891643708877,
+          "theta": -1746.4548424594996,
+          "vega": 7298.662189713589
+        },
+        "greek_sum_bank_eur_per_10m": 50645.59558195536,
+        "price_from": 0.9808023754609961,
+        "price_to": 0.9788742772183019,
+        "spot_from": 6320.26,
+        "spot_move_pct": -0.810726141013185,
+        "spot_to": 6269.02,
+        "stage_values": {
+          "after_discount": 0.97895456748415,
+          "after_forward": 0.9787031728782141,
+          "after_spot": 0.9762917317565746,
+          "after_surface": 0.9780659147433102,
+          "end": 0.9788742772183019,
+          "start": 0.9808023754609961
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -8886.527408398237,
+          "forward": 2513.9460593592844,
+          "spot": 45106.43704421558,
+          "surface": -17741.82986735595,
+          "time": -1711.0434008782427
+        },
+        "substitution_sum_bank_eur_per_10m": 19280.98242694243,
+        "telescoping_residual_bank_eur_per_10m": 3.637978807091713e-12,
+        "to": "2026-09-30",
+        "unexplained_bank_eur_per_10m": -31364.61315501293,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -14664.016095170082,
+        "unexplained_share_of_actual": -1.62671239776586,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -9401.934870129257
+      },
+      {
+        "actual_bank_eur_per_10m": 40452.733215199376,
+        "atm_tenor_years": 4.994520547945205,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.5058385029695106,
+        "d_atm_fwd_vol_vol_points": 0.2965404834971458,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -11136.598221841432
+          },
+          "spot": {
+            "greeks": 86386.16131583235,
+            "substitution": 86313.31069168136
+          },
+          "surface": {
+            "greeks": 18883.115514098576,
+            "greeks_net_of_model_dynamics": -13327.68676964391,
+            "substitution": -32990.881905173854
+          },
+          "time": {
+            "greeks": -1712.2819024151247,
+            "substitution": -1733.0973494666946
+          }
+        },
+        "from": "2026-09-30",
+        "greek_bank_eur_per_10m": {
+          "delta": 81746.64934004575,
+          "gamma": 4639.51197578659,
+          "theta": -1712.2819024151247,
+          "vega": 18883.115514098576
+        },
+        "greek_sum_bank_eur_per_10m": 103556.9949275158,
+        "price_from": 0.9788742772183019,
+        "price_to": 0.974829003896782,
+        "spot_from": 6269.02,
+        "spot_move_pct": -1.4925777872777712,
+        "spot_to": 6175.45,
+        "stage_values": {
+          "after_discount": 0.9751979395257301,
+          "after_forward": 0.9746556941618353,
+          "after_spot": 0.9702429461491338,
+          "after_surface": 0.9735420343396511,
+          "end": 0.974829003896782,
+          "start": 0.9788742772183019
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -16559.05186078943,
+          "forward": 5422.453638947999,
+          "spot": 86313.31069168136,
+          "surface": -32990.881905173854,
+          "time": -1733.0973494666946
+        },
+        "substitution_sum_bank_eur_per_10m": 40452.73321519937,
+        "telescoping_residual_bank_eur_per_10m": -7.275957614183426e-12,
+        "to": "2026-10-01",
+        "unexplained_bank_eur_per_10m": -63104.261712316424,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -30893.45942857393,
+        "unexplained_share_of_actual": -1.559950507586621,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -13327.68676964391
+      },
+      {
+        "actual_bank_eur_per_10m": -22895.31632027386,
+        "atm_tenor_years": 4.991780821917808,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.31920031481167954,
+        "d_atm_fwd_vol_vol_points": -0.056638414152537786,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 528.9427811072665
+          },
+          "spot": {
+            "greeks": -55742.06418916617,
+            "substitution": -55740.902277436886
+          },
+          "surface": {
+            "greeks": -3797.3548168470497,
+            "greeks_net_of_model_dynamics": 17603.612550014066,
+            "substitution": 33969.70971291435
+          },
+          "time": {
+            "greeks": -1733.9575548369623,
+            "substitution": -1653.066536858594
+          }
+        },
+        "from": "2026-10-01",
+        "greek_bank_eur_per_10m": {
+          "delta": -57630.78297762375,
+          "gamma": 1888.718788457576,
+          "theta": -1733.9575548369623,
+          "vega": -3797.3548168470497
+        },
+        "greek_sum_bank_eur_per_10m": -61273.376560850185,
+        "price_from": 0.974829003896782,
+        "price_to": 0.9771185355288093,
+        "spot_from": 6175.45,
+        "spot_move_pct": 1.0209782283072455,
+        "spot_to": 6238.5,
+        "stage_values": {
+          "after_discount": 0.9777096754946015,
+          "after_forward": 0.9769532288751235,
+          "after_spot": 0.9804030941245256,
+          "after_surface": 0.9770061231532342,
+          "end": 0.9771185355288093,
+          "start": 0.974829003896782
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -7035.523413673195,
+          "forward": 7564.466194780462,
+          "spot": -55740.902277436886,
+          "surface": 33969.70971291435,
+          "time": -1653.066536858594
+        },
+        "substitution_sum_bank_eur_per_10m": -22895.31632027386,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-02",
+        "unexplained_bank_eur_per_10m": 38378.06024057632,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 16977.092873715203,
+        "unexplained_share_of_actual": -1.6762406644101462,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 17603.612550014066
+      },
+      {
+        "actual_bank_eur_per_10m": -36152.37618790124,
+        "atm_tenor_years": 4.989041095890411,
+        "calendar_days": 3,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.01884899742540802,
+        "d_atm_fwd_vol_vol_points": -0.659111119180919,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 917.0632614385886
+          },
+          "spot": {
+            "greeks": -3271.1924125078617,
+            "substitution": -3273.321544134955
+          },
+          "surface": {
+            "greeks": -43316.7309306105,
+            "greeks_net_of_model_dynamics": -42077.97630179646,
+            "substitution": -28875.87891256538
+          },
+          "time": {
+            "greeks": -4967.6813498966685,
+            "substitution": -4920.238992639492
+          }
+        },
+        "from": "2026-10-02",
+        "greek_bank_eur_per_10m": {
+          "delta": -3277.8380239832422,
+          "gamma": 6.64561147538055,
+          "theta": -4967.6813498966685,
+          "vega": -43316.7309306105
+        },
+        "greek_sum_bank_eur_per_10m": -51555.60469301503,
+        "price_from": 0.9771185355288093,
+        "price_to": 0.9807337731475995,
+        "spot_from": 6238.5,
+        "spot_move_pct": 0.05834735914083122,
+        "spot_to": 6242.14,
+        "stage_values": {
+          "after_discount": 0.9799875838274075,
+          "after_forward": 0.9802417492483355,
+          "after_spot": 0.9774458676832228,
+          "after_surface": 0.9803334555744794,
+          "end": 0.9807337731475995,
+          "start": 0.9771185355288093
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 3458.7174707190193,
+          "forward": -2541.6542092804307,
+          "spot": -3273.321544134955,
+          "surface": -28875.87891256538,
+          "time": -4920.238992639492
+        },
+        "substitution_sum_bank_eur_per_10m": -36152.37618790123,
+        "telescoping_residual_bank_eur_per_10m": 7.275957614183426e-12,
+        "to": "2026-10-05",
+        "unexplained_bank_eur_per_10m": 15403.228505113795,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 14164.473876299751,
+        "unexplained_share_of_actual": -0.42606406906854005,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -42077.97630179646
+      },
+      {
+        "actual_bank_eur_per_10m": -14020.428489858183,
+        "atm_tenor_years": 4.980821917808219,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.14450125749431997,
+        "d_atm_fwd_vol_vol_points": 0.02156103334489401,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -2047.7109742678135
+          },
+          "spot": {
+            "greeks": -25880.26225753207,
+            "substitution": -25902.44620945481
+          },
+          "surface": {
+            "greeks": 1434.4765023236291,
+            "greeks_net_of_model_dynamics": 11048.285595611185,
+            "substitution": 15578.885153867406
+          },
+          "time": {
+            "greeks": -1642.351090692662,
+            "substitution": -1649.156460002965
+          }
+        },
+        "from": "2026-10-05",
+        "greek_bank_eur_per_10m": {
+          "delta": -26392.036736822905,
+          "gamma": 511.77447929083587,
+          "theta": -1642.351090692662,
+          "vega": 1434.4765023236291
+        },
+        "greek_sum_bank_eur_per_10m": -26088.136845901103,
+        "price_from": 0.9807337731475995,
+        "price_to": 0.9821358159965853,
+        "spot_from": 6242.14,
+        "spot_move_pct": 0.4820462213279253,
+        "spot_to": 6272.23,
+        "stage_values": {
+          "after_discount": 0.9817129913566066,
+          "after_forward": 0.981970900350585,
+          "after_spot": 0.983324017768545,
+          "after_surface": 0.9817661292531582,
+          "end": 0.9821358159965853,
+          "start": 0.9807337731475995
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 531.3789655159162,
+          "forward": -2579.0899397837297,
+          "spot": -25902.44620945481,
+          "surface": 15578.885153867406,
+          "time": -1649.156460002965
+        },
+        "substitution_sum_bank_eur_per_10m": -14020.428489858183,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-06",
+        "unexplained_bank_eur_per_10m": 12067.70835604292,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 2453.8992627553635,
+        "unexplained_share_of_actual": -0.8607232200336971,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 11048.285595611185
+      },
+      {
+        "actual_bank_eur_per_10m": 50811.7171511191,
+        "atm_tenor_years": 4.978082191780822,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.47238791953454484,
+        "d_atm_fwd_vol_vol_points": 0.2645307179259704,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 4134.590627089541
+          },
+          "spot": {
+            "greeks": 83833.3921207885,
+            "substitution": 83715.95286512435
+          },
+          "surface": {
+            "greeks": 17204.431065242366,
+            "greeks_net_of_model_dynamics": -13518.52414164496,
+            "substitution": -35385.96304478614
+          },
+          "time": {
+            "greeks": -1650.704766398281,
+            "substitution": -1652.8632963086486
+          }
+        },
+        "from": "2026-10-06",
+        "greek_bank_eur_per_10m": {
+          "delta": 78815.10758507712,
+          "gamma": 5018.284535711386,
+          "theta": -1650.704766398281,
+          "vega": 17204.431065242366
+        },
+        "greek_sum_bank_eur_per_10m": 99387.11841963259,
+        "price_from": 0.9821358159965853,
+        "price_to": 0.9770546442814734,
+        "spot_from": 6272.23,
+        "spot_move_pct": -1.4658263488424361,
+        "spot_to": 6180.29,
+        "stage_values": {
+          "after_discount": 0.9775395947534377,
+          "after_forward": 0.9768893579518425,
+          "after_spot": 0.9737642207100728,
+          "after_surface": 0.9773028170145515,
+          "end": 0.9770546442814734,
+          "start": 0.9821358159965853
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -2367.777388861958,
+          "forward": 6502.368015951499,
+          "spot": 83715.95286512435,
+          "surface": -35385.96304478614,
+          "time": -1652.8632963086486
+        },
+        "substitution_sum_bank_eur_per_10m": 50811.7171511191,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-07",
+        "unexplained_bank_eur_per_10m": -48575.401268513495,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -17852.446061626164,
+        "unexplained_share_of_actual": -0.9559881852456477,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -13518.52414164496
+      },
+      {
+        "actual_bank_eur_per_10m": 20417.459180174235,
+        "atm_tenor_years": 4.975342465753425,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.27299680773474055,
+        "d_atm_fwd_vol_vol_points": 0.03539390973180956,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 2929.803564710731
+          },
+          "spot": {
+            "greeks": 49834.84679874721,
+            "substitution": 49847.80676699274
+          },
+          "surface": {
+            "greeks": 2431.1006849126265,
+            "greeks_net_of_model_dynamics": -16320.22493273783,
+            "substitution": -30626.364205351696
+          },
+          "time": {
+            "greeks": -1654.4201383150714,
+            "substitution": -1733.7869461775401
+          }
+        },
+        "from": "2026-10-07",
+        "greek_bank_eur_per_10m": {
+          "delta": 48256.51788741423,
+          "gamma": 1578.3289113329827,
+          "theta": -1654.4201383150714,
+          "vega": 2431.1006849126265
+        },
+        "greek_sum_bank_eur_per_10m": 50611.527345344766,
+        "price_from": 0.9770546442814734,
+        "price_to": 0.975012898363456,
+        "spot_from": 6180.29,
+        "spot_move_pct": -0.8666259997508252,
+        "spot_to": 6126.73,
+        "stage_values": {
+          "after_discount": 0.974381602271037,
+          "after_forward": 0.9748395196688382,
+          "after_spot": 0.9720698636047741,
+          "after_surface": 0.9751325000253093,
+          "end": 0.975012898363456,
+          "start": 0.9770546442814734
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 7508.977542722839,
+          "forward": -4579.173978012108,
+          "spot": 49847.80676699274,
+          "surface": -30626.364205351696,
+          "time": -1733.7869461775401
+        },
+        "substitution_sum_bank_eur_per_10m": 20417.459180174235,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-08",
+        "unexplained_bank_eur_per_10m": -30194.06816517053,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -11442.742547520073,
+        "unexplained_share_of_actual": -1.4788357306716,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -16320.22493273783
+      },
+      {
+        "actual_bank_eur_per_10m": -32650.408751080384,
+        "atm_tenor_years": 4.972602739726027,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.22627269286342455,
+        "d_atm_fwd_vol_vol_points": -0.16963425287561673,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -2038.635032322045
+          },
+          "spot": {
+            "greeks": -41330.64907668015,
+            "substitution": -41344.28071451035
+          },
+          "surface": {
+            "greeks": -11828.725233109662,
+            "greeks_net_of_model_dynamics": 3949.4414181727448,
+            "substitution": 12431.414233781135
+          },
+          "time": {
+            "greeks": -1733.7419705842904,
+            "substitution": -1698.9072380291236
+          }
+        },
+        "from": "2026-10-08",
+        "greek_bank_eur_per_10m": {
+          "delta": -42498.832229878026,
+          "gamma": 1168.1831531978723,
+          "theta": -1733.7419705842904,
+          "vega": -11828.725233109662
+        },
+        "greek_sum_bank_eur_per_10m": -54893.1162803741,
+        "price_from": 0.975012898363456,
+        "price_to": 0.978277939238564,
+        "spot_from": 6126.73,
+        "spot_move_pct": 0.7612543722344656,
+        "spot_to": 6173.37,
+        "stage_values": {
+          "after_discount": 0.9782303739669098,
+          "after_forward": 0.9781080485147611,
+          "after_spot": 0.979147326434907,
+          "after_surface": 0.9779041850115289,
+          "end": 0.978277939238564,
+          "start": 0.975012898363456
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -3261.8895538094607,
+          "forward": 1223.2545214874158,
+          "spot": -41344.28071451035,
+          "surface": 12431.414233781135,
+          "time": -1698.9072380291236
+        },
+        "substitution_sum_bank_eur_per_10m": -32650.408751080387,
+        "telescoping_residual_bank_eur_per_10m": -3.637978807091713e-12,
+        "to": "2026-10-09",
+        "unexplained_bank_eur_per_10m": 22242.70752929372,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 6464.54087801131,
+        "unexplained_share_of_actual": -0.6812382564294152,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 3949.4414181727448
+      },
+      {
+        "actual_bank_eur_per_10m": -18983.02196881474,
+        "atm_tenor_years": 4.96986301369863,
+        "calendar_days": 3,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.13701010567372662,
+        "d_atm_fwd_vol_vol_points": -0.015343659350111616,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 4935.243847485893
+          },
+          "spot": {
+            "greeks": -24638.73377578783,
+            "substitution": -24658.911161329343
+          },
+          "surface": {
+            "greeks": -1046.9497020094498,
+            "greeks_net_of_model_dynamics": 8301.712571723045,
+            "substitution": 5691.8444503728515
+          },
+          "time": {
+            "greeks": -5101.639722744356,
+            "substitution": -4951.19910534414
+          }
+        },
+        "from": "2026-10-09",
+        "greek_bank_eur_per_10m": {
+          "delta": -25093.010067523614,
+          "gamma": 454.2762917357845,
+          "theta": -5101.639722744356,
+          "vega": -1046.9497020094498
+        },
+        "greek_sum_bank_eur_per_10m": -30787.323200541636,
+        "price_from": 0.978277939238564,
+        "price_to": 0.9801762414354455,
+        "spot_from": 6173.37,
+        "spot_move_pct": 0.4509692437032031,
+        "spot_to": 6201.21,
+        "stage_values": {
+          "after_discount": 0.979924608709001,
+          "after_forward": 0.979681121524911,
+          "after_spot": 0.9807438303546969,
+          "after_surface": 0.9801746459096596,
+          "end": 0.9801762414354455,
+          "start": 0.978277939238564
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 2500.372006586371,
+          "forward": 2434.871840899522,
+          "spot": -24658.911161329343,
+          "surface": 5691.8444503728515,
+          "time": -4951.19910534414
+        },
+        "substitution_sum_bank_eur_per_10m": -18983.021968814734,
+        "telescoping_residual_bank_eur_per_10m": 7.275957614183426e-12,
+        "to": "2026-10-12",
+        "unexplained_bank_eur_per_10m": 11804.301231726895,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 2455.6389579944007,
+        "unexplained_share_of_actual": -0.6218346715880627,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 8301.712571723045
+      },
+      {
+        "actual_bank_eur_per_10m": 5699.571220905142,
+        "atm_tenor_years": 4.961643835616439,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.16801454583299513,
+        "d_atm_fwd_vol_vol_points": -0.040272365328380966,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -2036.2647485794305
+          },
+          "spot": {
+            "greeks": 30620.013328356035,
+            "substitution": 30642.895524409796
+          },
+          "surface": {
+            "greeks": -2715.5109641204303,
+            "greeks_net_of_model_dynamics": -14044.50387578547,
+            "substitution": -21262.898321310342
+          },
+          "time": {
+            "greeks": -1652.2439288801927,
+            "substitution": -1644.1612336148826
+          }
+        },
+        "from": "2026-10-12",
+        "greek_bank_eur_per_10m": {
+          "delta": 29956.00249958688,
+          "gamma": 664.0108287691561,
+          "theta": -1652.2439288801927,
+          "vega": -2715.5109641204303
+        },
+        "greek_sum_bank_eur_per_10m": 26252.258435355412,
+        "price_from": 0.9801762414354455,
+        "price_to": 0.979606284313355,
+        "spot_from": 6201.21,
+        "spot_move_pct": -0.5515052707455448,
+        "spot_to": 6167.01,
+        "stage_values": {
+          "after_discount": 0.979298147625941,
+          "after_forward": 0.9794418681899935,
+          "after_spot": 0.9771119518830045,
+          "after_surface": 0.9792382417151355,
+          "end": 0.979606284313355,
+          "start": 0.9801762414354455
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -599.0591080551333,
+          "forward": -1437.2056405242972,
+          "spot": 30642.895524409796,
+          "surface": -21262.898321310342,
+          "time": -1644.1612336148826
+        },
+        "substitution_sum_bank_eur_per_10m": 5699.571220905141,
+        "telescoping_residual_bank_eur_per_10m": -9.094947017729282e-13,
+        "to": "2026-10-13",
+        "unexplained_bank_eur_per_10m": -20552.68721445027,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -9223.694302785229,
+        "unexplained_share_of_actual": -3.6060058586628774,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -14044.50387578547
+      },
+      {
+        "actual_bank_eur_per_10m": -11870.826470551377,
+        "atm_tenor_years": 4.958904109589041,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.11224460348724097,
+        "d_atm_fwd_vol_vol_points": -0.09580529737027721,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -3758.3616460401536
+          },
+          "spot": {
+            "greeks": -20560.280709136667,
+            "substitution": -20578.793087060454
+          },
+          "surface": {
+            "greeks": -6566.34761358523,
+            "greeks_net_of_model_dynamics": 1126.7247370771322,
+            "substitution": 14132.42685984306
+          },
+          "time": {
+            "greeks": -1645.9972033622262,
+            "substitution": -1666.0985972938302
+          }
+        },
+        "from": "2026-10-13",
+        "greek_bank_eur_per_10m": {
+          "delta": -20876.53123839892,
+          "gamma": 316.2505292622526,
+          "theta": -1645.9972033622262,
+          "vega": -6566.34761358523
+        },
+        "greek_sum_bank_eur_per_10m": -28772.62552608412,
+        "price_from": 0.979606284313355,
+        "price_to": 0.9807933669604101,
+        "spot_from": 6167.01,
+        "spot_move_pct": 0.37878972143712275,
+        "spot_to": 6190.37,
+        "stage_values": {
+          "after_discount": 0.9803420872290327,
+          "after_forward": 0.9806267571006807,
+          "after_spot": 0.981664163622061,
+          "after_surface": 0.9802509209360767,
+          "end": 0.9807933669604101,
+          "start": 0.979606284313355
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -911.6629295602419,
+          "forward": -2846.6987164799116,
+          "spot": -20578.793087060454,
+          "surface": 14132.42685984306,
+          "time": -1666.0985972938302
+        },
+        "substitution_sum_bank_eur_per_10m": -11870.826470551377,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-14",
+        "unexplained_bank_eur_per_10m": 16901.79905553274,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 9208.726704870382,
+        "unexplained_share_of_actual": -1.4238097993818695,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 1126.7247370771322
+      },
+      {
+        "actual_bank_eur_per_10m": 13085.234116778644,
+        "atm_tenor_years": 4.956164383561644,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.1111514125853752,
+        "d_atm_fwd_vol_vol_points": 0.04924144440595635,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 1575.7620001466412
+          },
+          "spot": {
+            "greeks": 20090.47877949895,
+            "substitution": 20116.761553801156
+          },
+          "surface": {
+            "greeks": 3318.7959393457686,
+            "greeks_net_of_model_dynamics": -4172.6345251973835,
+            "substitution": -6915.21893564695
+          },
+          "time": {
+            "greeks": -1667.14441052207,
+            "substitution": -1692.0705015222027
+          }
+        },
+        "from": "2026-10-14",
+        "greek_bank_eur_per_10m": {
+          "delta": 19793.930870459903,
+          "gamma": 296.5479090390486,
+          "theta": -1667.14441052207,
+          "vega": 3318.7959393457686
+        },
+        "greek_sum_bank_eur_per_10m": 21742.13030832265,
+        "price_from": 0.9807933669604101,
+        "price_to": 0.9794848435487322,
+        "spot_from": 6190.37,
+        "spot_move_pct": -0.35716766526071586,
+        "spot_to": 6168.26,
+        "stage_values": {
+          "after_discount": 0.9799971517348488,
+          "after_forward": 0.97931563649858,
+          "after_spot": 0.97878169080503,
+          "after_surface": 0.9794732126985947,
+          "end": 0.9794848435487322,
+          "start": 0.9807933669604101
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -5239.390362541396,
+          "forward": 6815.152362688037,
+          "spot": 20116.761553801156,
+          "surface": -6915.21893564695,
+          "time": -1692.0705015222027
+        },
+        "substitution_sum_bank_eur_per_10m": 13085.234116778645,
+        "telescoping_residual_bank_eur_per_10m": 1.8189894035458565e-12,
+        "to": "2026-10-15",
+        "unexplained_bank_eur_per_10m": -8656.896191544005,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -1165.4657270008538,
+        "unexplained_share_of_actual": -0.6615774784223105,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -4172.6345251973835
+      },
+      {
+        "actual_bank_eur_per_10m": -29038.773227549886,
+        "atm_tenor_years": 4.953424657534247,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.1782336923480815,
+        "d_atm_fwd_vol_vol_points": -0.16657549611356626,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 424.47799285527617
+          },
+          "spot": {
+            "greeks": -32358.329147183547,
+            "substitution": -32390.460220599325
+          },
+          "surface": {
+            "greeks": -11459.970544292508,
+            "greeks_net_of_model_dynamics": 802.0542550630635,
+            "substitution": 4639.255634981687
+          },
+          "time": {
+            "greeks": -1693.2531227120685,
+            "substitution": -1712.0466347875229
+          }
+        },
+        "from": "2026-10-15",
+        "greek_bank_eur_per_10m": {
+          "delta": -33173.40724152683,
+          "gamma": 815.0780943432856,
+          "theta": -1693.2531227120685,
+          "vega": -11459.970544292508
+        },
+        "greek_sum_bank_eur_per_10m": -45511.55281418812,
+        "price_from": 0.9794848435487322,
+        "price_to": 0.9823887208714872,
+        "spot_from": 6168.26,
+        "spot_move_pct": 0.5831466248179984,
+        "spot_to": 6204.23,
+        "stage_values": {
+          "after_discount": 0.9818004344738688,
+          "after_forward": 0.9822175162080085,
+          "after_spot": 0.9827238895707922,
+          "after_surface": 0.982259964007294,
+          "end": 0.9823887208714872,
+          "start": 0.9794848435487322
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 4595.29533425207,
+          "forward": -4170.817341396793,
+          "spot": -32390.460220599325,
+          "surface": 4639.255634981687,
+          "time": -1712.0466347875229
+        },
+        "substitution_sum_bank_eur_per_10m": -29038.773227549882,
+        "telescoping_residual_bank_eur_per_10m": 3.637978807091713e-12,
+        "to": "2026-10-16",
+        "unexplained_bank_eur_per_10m": 16472.779586638237,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 4210.754787282669,
+        "unexplained_share_of_actual": -0.5672684399425681,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 802.0542550630635
+      },
+      {
+        "actual_bank_eur_per_10m": 35341.312591623544,
+        "atm_tenor_years": 4.950684931506849,
+        "calendar_days": 3,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.3177906837529332,
+        "d_atm_fwd_vol_vol_points": 0.14758175638414084,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 4839.118164612355
+          },
+          "spot": {
+            "greeks": 55596.59742717636,
+            "substitution": 55601.69917173563
+          },
+          "surface": {
+            "greeks": 9849.321615193456,
+            "greeks_net_of_model_dynamics": -11359.41534039427,
+            "substitution": -19991.62816251121
+          },
+          "time": {
+            "greeks": -5136.940585197536,
+            "substitution": -5107.876582213234
+          }
+        },
+        "from": "2026-10-16",
+        "greek_bank_eur_per_10m": {
+          "delta": 53449.13794022256,
+          "gamma": 2147.459486953804,
+          "theta": -5136.940585197536,
+          "vega": 9849.321615193456
+        },
+        "greek_sum_bank_eur_per_10m": 60308.978457172285,
+        "price_from": 0.9823887208714872,
+        "price_to": 0.9788545896123249,
+        "spot_from": 6204.23,
+        "spot_move_pct": -0.9577336752505827,
+        "spot_to": 6144.81,
+        "stage_values": {
+          "after_discount": 0.978539259612185,
+          "after_forward": 0.9783438019541035,
+          "after_spot": 0.9768285509543136,
+          "after_surface": 0.9788277137705648,
+          "end": 0.9788545896123249,
+          "start": 0.9823887208714872
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 2884.541583797473,
+          "forward": 1954.576580814882,
+          "spot": 55601.69917173563,
+          "surface": -19991.62816251121,
+          "time": -5107.876582213234
+        },
+        "substitution_sum_bank_eur_per_10m": 35341.31259162354,
+        "telescoping_residual_bank_eur_per_10m": -7.275957614183426e-12,
+        "to": "2026-10-19",
+        "unexplained_bank_eur_per_10m": -24967.66586554874,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -3758.928909961018,
+        "unexplained_share_of_actual": -0.7064725114784355,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -11359.41534039427
+      },
+      {
+        "actual_bank_eur_per_10m": 6223.87982874395,
+        "atm_tenor_years": 4.942465753424657,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.12289178220909747,
+        "d_atm_fwd_vol_vol_points": -0.017687780457351088,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -3295.5628521913472
+          },
+          "spot": {
+            "greeks": 22315.714142470442,
+            "substitution": 22343.86489566753
+          },
+          "surface": {
+            "greeks": -1220.1714972632442,
+            "greeks_net_of_model_dynamics": -9697.72187510637,
+            "substitution": -11189.58721223029
+          },
+          "time": {
+            "greeks": -1703.2782939585545,
+            "substitution": -1634.8350025019442
+          }
+        },
+        "from": "2026-10-19",
+        "greek_bank_eur_per_10m": {
+          "delta": 21992.797150857004,
+          "gamma": 322.9169916134364,
+          "theta": -1703.2782939585545,
+          "vega": -1220.1714972632442
+        },
+        "greek_sum_bank_eur_per_10m": 19392.264351248643,
+        "price_from": 0.9788545896123249,
+        "price_to": 0.9782322016294505,
+        "spot_from": 6144.81,
+        "spot_move_pct": -0.37674069662040344,
+        "spot_to": 6121.66,
+        "stage_values": {
+          "after_discount": 0.978044624399485,
+          "after_forward": 0.9780687181292003,
+          "after_spot": 0.9766202031227581,
+          "after_surface": 0.9777391618439811,
+          "end": 0.9782322016294505,
+          "start": 0.9788545896123249
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -3054.6255550389924,
+          "forward": -240.93729715235492,
+          "spot": 22343.86489566753,
+          "surface": -11189.58721223029,
+          "time": -1634.8350025019442
+        },
+        "substitution_sum_bank_eur_per_10m": 6223.8798287439495,
+        "telescoping_residual_bank_eur_per_10m": -9.094947017729282e-13,
+        "to": "2026-10-20",
+        "unexplained_bank_eur_per_10m": -13168.384522504693,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -4690.834144661566,
+        "unexplained_share_of_actual": -2.1157838655059993,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -9697.72187510637
+      },
+      {
+        "actual_bank_eur_per_10m": -45263.543412705774,
+        "atm_tenor_years": 4.93972602739726,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": -0.4159361232009495,
+        "d_atm_fwd_vol_vol_points": -0.26133804161620755,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 4222.527545038046
+          },
+          "spot": {
+            "greeks": -76504.66548809309,
+            "substitution": -76418.55023939659
+          },
+          "surface": {
+            "greeks": -18173.822891155498,
+            "greeks_net_of_model_dynamics": 10750.972712038805,
+            "substitution": 28609.09559358027
+          },
+          "time": {
+            "greeks": -1636.1926457075792,
+            "substitution": -1676.6163119275034
+          }
+        },
+        "from": "2026-10-20",
+        "greek_bank_eur_per_10m": {
+          "delta": -80947.49816319814,
+          "gamma": 4442.832675105049,
+          "theta": -1636.1926457075792,
+          "vega": -18173.822891155498
+        },
+        "greek_sum_bank_eur_per_10m": -96314.68102495617,
+        "price_from": 0.9782322016294505,
+        "price_to": 0.982758555970721,
+        "spot_from": 6121.66,
+        "spot_move_pct": 1.4025607433278076,
+        "spot_to": 6207.52,
+        "stage_values": {
+          "after_discount": 0.9825216060753613,
+          "after_forward": 0.9825908943395283,
+          "after_spot": 0.9858740566533901,
+          "after_surface": 0.9830131470940321,
+          "end": 0.982758555970721,
+          "start": 0.9782322016294505
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": 4915.410186707713,
+          "forward": -692.8826416696676,
+          "spot": -76418.55023939659,
+          "surface": 28609.09559358027,
+          "time": -1676.6163119275034
+        },
+        "substitution_sum_bank_eur_per_10m": -45263.543412705774,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-21",
+        "unexplained_bank_eur_per_10m": 51051.13761225039,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 22126.34200905609,
+        "unexplained_share_of_actual": -1.1278643641920443,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 10750.972712038805
+      },
+      {
+        "actual_bank_eur_per_10m": 53506.99351864829,
+        "atm_tenor_years": 4.936986301369863,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.6579445524630245,
+        "d_atm_fwd_vol_vol_points": 0.338519146365035,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": -4350.222463789244
+          },
+          "spot": {
+            "greeks": 117058.97132134925,
+            "substitution": 116619.6665177388
+          },
+          "surface": {
+            "greeks": 22541.85533948104,
+            "greeks_net_of_model_dynamics": -21270.410767996622,
+            "substitution": -57088.27280163309
+          },
+          "time": {
+            "greeks": -1677.1642012669563,
+            "substitution": -1674.1777336681807
+          }
+        },
+        "from": "2026-10-21",
+        "greek_bank_eur_per_10m": {
+          "delta": 107773.7343262931,
+          "gamma": 9285.236995056159,
+          "theta": -1677.1642012669563,
+          "vega": 22541.85533948104
+        },
+        "greek_sum_bank_eur_per_10m": 137923.66245956335,
+        "price_from": 0.982758555970721,
+        "price_to": 0.9774078566188562,
+        "spot_from": 6207.52,
+        "spot_move_pct": -1.9413550016753933,
+        "spot_to": 6087.01,
+        "stage_values": {
+          "after_discount": 0.9776844481299289,
+          "after_forward": 0.9772404388454894,
+          "after_spot": 0.9710965893189472,
+          "after_surface": 0.9768054165991105,
+          "end": 0.9774078566188562,
+          "start": 0.982758555970721
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -8790.315308184749,
+          "forward": 4440.0928443955045,
+          "spot": 116619.6665177388,
+          "surface": -57088.27280163309,
+          "time": -1674.1777336681807
+        },
+        "substitution_sum_bank_eur_per_10m": 53506.99351864829,
+        "telescoping_residual_bank_eur_per_10m": 0.0,
+        "to": "2026-10-22",
+        "unexplained_bank_eur_per_10m": -84416.66894091506,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": -40604.40283343739,
+        "unexplained_share_of_actual": -1.5776754287548245,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": -21270.410767996622
+      },
+      {
+        "actual_bank_eur_per_10m": 26703.953128029978,
+        "atm_tenor_years": 4.934246575342466,
+        "calendar_days": 1,
+        "d_atm_fwd_vol_model_spot_move_vol_points": 0.09964135415027608,
+        "d_atm_fwd_vol_vol_points": 0.15204864068777968,
+        "factor_comparison_bank_eur_per_10m": {
+          "curves": {
+            "greeks": 0.0,
+            "substitution": 3900.5273780412526
+          },
+          "spot": {
+            "greeks": 18010.254445182705,
+            "substitution": 18027.39356011829
+          },
+          "surface": {
+            "greeks": 10795.555189407023,
+            "greeks_net_of_model_dynamics": 3720.952397755694,
+            "substitution": 6485.865991464612
+          },
+          "time": {
+            "greeks": -1675.4600115120866,
+            "substitution": -1709.8338015941738
+          }
+        },
+        "from": "2026-10-22",
+        "greek_bank_eur_per_10m": {
+          "delta": 17808.44365670513,
+          "gamma": 201.81078847757564,
+          "theta": -1675.4600115120866,
+          "vega": 10795.555189407023
+        },
+        "greek_sum_bank_eur_per_10m": 27130.349623077644,
+        "price_from": 0.9774078566188562,
+        "price_to": 0.9747374613060532,
+        "spot_from": 6087.01,
+        "spot_move_pct": -0.3086901450794377,
+        "spot_to": 6068.22,
+        "stage_values": {
+          "after_discount": 0.9751277237889705,
+          "after_forward": 0.9745664779258938,
+          "after_spot": 0.9756051172628444,
+          "after_surface": 0.9749565306636979,
+          "end": 0.9747374613060532,
+          "start": 0.9774078566188562
+        },
+        "substitution_bank_eur_per_10m": {
+          "discount": -1711.93125272584,
+          "forward": 5612.4586307670925,
+          "spot": 18027.39356011829,
+          "surface": 6485.865991464612,
+          "time": -1709.8338015941738
+        },
+        "substitution_sum_bank_eur_per_10m": 26703.95312802998,
+        "telescoping_residual_bank_eur_per_10m": 3.637978807091713e-12,
+        "to": "2026-10-23",
+        "unexplained_bank_eur_per_10m": -426.39649504766567,
+        "unexplained_net_of_model_dynamics_bank_eur_per_10m": 6648.206296603665,
+        "unexplained_share_of_actual": -0.015967542071518084,
+        "vega_net_of_model_dynamics_bank_eur_per_10m": 3720.952397755694
+      }
+    ],
+    "reason": null,
+    "rows": [
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17753509404164958,
+        "bank_delta_eur_per_10m": -54939.78796533405,
+        "bank_gamma_eur_per_10m": 4193.3352150469445,
+        "bank_theta_eur_per_day_per_10m": -1710.093611890784,
+        "bank_value_eur_per_10m": -9800000.0,
+        "bank_vega_eur_per_10m": 62240.8008433295,
+        "coupon_annuity": 1.5476736350693823,
+        "days_since_strike": 0,
+        "delta_per_1pct_spot": 0.005493978796533405,
+        "gamma_per_1pct_spot_squared": -0.0004193335215046945,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5848856597350427,
+        "price": 0.98,
+        "reason": null,
+        "record_fingerprint": "45c36ac6bd734070e530e6bd2fa44f7f9e899af1ac2f4a3a61374c238e8c2e0c",
+        "record_kind": "compact",
+        "redemption_leg": 0.8784625442541377,
+        "remaining_maturity_years": 5.0,
+        "spot": 6301.28,
+        "spot_over_strike": 1.0,
+        "status": "ok",
+        "t_start_years": 0.0,
+        "theta_per_day": 0.0001710093611890784,
+        "theta_reason": null,
+        "valuation_date": "2026-09-28",
+        "vega_per_vol_point": -0.00622408008433295,
+        "years_to_next_observation": 1.0
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.1781123290788489,
+        "bank_delta_eur_per_10m": -53898.84063158601,
+        "bank_gamma_eur_per_10m": 4248.404944527939,
+        "bank_theta_eur_per_day_per_10m": -1746.4548424594996,
+        "bank_value_eur_per_10m": -9808023.754609961,
+        "bank_vega_eur_per_10m": 62185.18260695027,
+        "coupon_annuity": 1.5577832300232173,
+        "days_since_strike": 1,
+        "delta_per_1pct_spot": 0.005389884063158601,
+        "gamma_per_1pct_spot_squared": -0.0004248404944527939,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5828239103134932,
+        "price": 0.9808023754609961,
+        "reason": null,
+        "record_fingerprint": "6c6977db806f64d533c1c11611cead1f17aa9f109c3c868425119e05523e0c0f",
+        "record_kind": "compact",
+        "redemption_leg": 0.878601664538478,
+        "remaining_maturity_years": 4.997260273972603,
+        "spot": 6320.26,
+        "spot_over_strike": 1.0030120864332326,
+        "status": "ok",
+        "t_start_years": 0.0027397260273972603,
+        "theta_per_day": 0.00017464548424594994,
+        "theta_reason": null,
+        "valuation_date": "2026-09-29",
+        "vega_per_vol_point": -0.006218518260695027,
+        "years_to_next_observation": 0.9972602739726028
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17927950452220687,
+        "bank_delta_eur_per_10m": -54768.76986702239,
+        "bank_gamma_eur_per_10m": 4165.127953282832,
+        "bank_theta_eur_per_day_per_10m": -1712.2819024151247,
+        "bank_value_eur_per_10m": -9788742.77218302,
+        "bank_vega_eur_per_10m": 63678.035765664106,
+        "coupon_annuity": 1.5822122960734182,
+        "days_since_strike": 2,
+        "delta_per_1pct_spot": 0.005476876986702239,
+        "gamma_per_1pct_spot_squared": -0.0004165127953282832,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5661191071109991,
+        "price": 0.9788742772183019,
+        "reason": null,
+        "record_fingerprint": "a27043cb632f486b961364411a19bb26f351bb5e131f04f4811b913e6b3909f0",
+        "record_kind": "compact",
+        "redemption_leg": 0.8750708606886202,
+        "remaining_maturity_years": 4.994520547945205,
+        "spot": 6269.02,
+        "spot_over_strike": 0.9948804052509967,
+        "status": "ok",
+        "t_start_years": 0.005479452054794521,
+        "theta_per_day": 0.00017122819024151248,
+        "theta_reason": null,
+        "valuation_date": "2026-09-30",
+        "vega_per_vol_point": -0.006367803576566411,
+        "years_to_next_observation": 0.9945205479452055
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.18223787851709328,
+        "bank_delta_eur_per_10m": -56446.63263111305,
+        "bank_gamma_eur_per_10m": 3623.8009454758744,
+        "bank_theta_eur_per_day_per_10m": -1733.9575548369623,
+        "bank_value_eur_per_10m": -9748290.03896782,
+        "bank_vega_eur_per_10m": 67045.57099038943,
+        "coupon_annuity": 1.6428526993141128,
+        "days_since_strike": 3,
+        "delta_per_1pct_spot": 0.005644663263111305,
+        "gamma_per_1pct_spot_squared": -0.00036238009454758746,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5281337997995853,
+        "price": 0.974829003896782,
+        "reason": null,
+        "record_fingerprint": "1387adc3170a80feebffc547d8801e0df95ea030a7e453d0ce445fa00284cad3",
+        "record_kind": "compact",
+        "redemption_leg": 0.8670471825400468,
+        "remaining_maturity_years": 4.991780821917808,
+        "spot": 6175.45,
+        "spot_over_strike": 0.9800310413122413,
+        "status": "ok",
+        "t_start_years": 0.00821917808219178,
+        "theta_per_day": 0.00017339575548369623,
+        "theta_reason": null,
+        "valuation_date": "2026-10-01",
+        "vega_per_vol_point": -0.006704557099038944,
+        "years_to_next_observation": 0.9917808219178083
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.18166383014394816,
+        "bank_delta_eur_per_10m": -56178.00140828355,
+        "bank_gamma_eur_per_10m": 3904.1143957474487,
+        "bank_theta_eur_per_day_per_10m": -1655.8937832988895,
+        "bank_value_eur_per_10m": -9771185.355288094,
+        "bank_vega_eur_per_10m": 65719.9213759896,
+        "coupon_annuity": 1.6124024078842238,
+        "days_since_strike": 4,
+        "delta_per_1pct_spot": 0.005617800140828355,
+        "gamma_per_1pct_spot_squared": -0.0003904114395747449,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5467021820628575,
+        "price": 0.9771185355288093,
+        "reason": null,
+        "record_fingerprint": "9190cd006b8c494af8559e7dc0175fe7d6d10a04772daa72cdc6ea9085559e3e",
+        "record_kind": "compact",
+        "redemption_leg": 0.871334451323145,
+        "remaining_maturity_years": 4.989041095890411,
+        "spot": 6238.5,
+        "spot_over_strike": 0.9900369448746922,
+        "status": "ok",
+        "t_start_years": 0.010958904109589041,
+        "theta_per_day": 0.00016558937832988896,
+        "theta_reason": null,
+        "valuation_date": "2026-10-02",
+        "vega_per_vol_point": -0.006571992137598959,
+        "years_to_next_observation": 0.989041095890411
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.1750705127784808,
+        "bank_delta_eur_per_10m": -54750.01269405033,
+        "bank_gamma_eur_per_10m": 4404.851331003545,
+        "bank_theta_eur_per_day_per_10m": -1642.351090692662,
+        "bank_value_eur_per_10m": -9807337.731475994,
+        "bank_vega_eur_per_10m": 66530.97184061151,
+        "coupon_annuity": 1.6044038576574808,
+        "days_since_strike": 7,
+        "delta_per_1pct_spot": 0.005475001269405033,
+        "gamma_per_1pct_spot_squared": -0.00044048513310035453,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5497169294329268,
+        "price": 0.9807337731475995,
+        "reason": null,
+        "record_fingerprint": "1f510a0663fc130c4d2183aeb72c3c016ba250f331b6a1d4518125145013c01c",
+        "record_kind": "compact",
+        "redemption_leg": 0.8754744458553283,
+        "remaining_maturity_years": 4.980821917808219,
+        "spot": 6242.14,
+        "spot_over_strike": 0.9906146052865451,
+        "status": "ok",
+        "t_start_years": 0.019178082191780823,
+        "theta_per_day": 0.0001642351090692662,
+        "theta_reason": null,
+        "valuation_date": "2026-10-05",
+        "vega_per_vol_point": -0.006653097184061152,
+        "years_to_next_observation": 0.9808219178082191
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17528518613987953,
+        "bank_delta_eur_per_10m": -53768.37962240033,
+        "bank_gamma_eur_per_10m": 4671.11145236232,
+        "bank_theta_eur_per_day_per_10m": -1650.704766398281,
+        "bank_value_eur_per_10m": -9821358.159965852,
+        "bank_vega_eur_per_10m": 65037.55480698869,
+        "coupon_annuity": 1.5769428581243272,
+        "days_since_strike": 8,
+        "delta_per_1pct_spot": 0.005376837962240033,
+        "gamma_per_1pct_spot_squared": -0.000467111145236232,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5651333344485169,
+        "price": 0.9821358159965853,
+        "reason": null,
+        "record_fingerprint": "7b8c72b98d566e928b1ce81693d2e850b7b7d288d223192ac9da91d7d679983a",
+        "record_kind": "compact",
+        "redemption_leg": 0.878678108866119,
+        "remaining_maturity_years": 4.978082191780822,
+        "spot": 6272.23,
+        "spot_over_strike": 0.9953898255592514,
+        "status": "ok",
+        "t_start_years": 0.021917808219178082,
+        "theta_per_day": 0.0001650704766398281,
+        "theta_reason": null,
+        "valuation_date": "2026-10-06",
+        "vega_per_vol_point": -0.0065037554806988696,
+        "years_to_next_observation": 0.9780821917808219
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.1779295552554139,
+        "bank_delta_eur_per_10m": -55683.21040597568,
+        "bank_gamma_eur_per_10m": 4203.045380142267,
+        "bank_theta_eur_per_day_per_10m": -1654.4201383150714,
+        "bank_value_eur_per_10m": -9770546.442814734,
+        "bank_vega_eur_per_10m": 68686.97759964404,
+        "coupon_annuity": 1.6415843358233668,
+        "days_since_strike": 9,
+        "delta_per_1pct_spot": 0.005568321040597568,
+        "gamma_per_1pct_spot_squared": -0.00042030453801422674,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5216570308809836,
+        "price": 0.9770546442814734,
+        "reason": null,
+        "record_fingerprint": "b4164a5799aa9025ee4f89143e98638813071a97f489800940d5edef6dded446",
+        "record_kind": "compact",
+        "redemption_leg": 0.8693560358185248,
+        "remaining_maturity_years": 4.975342465753425,
+        "spot": 6180.29,
+        "spot_over_strike": 0.9807991392225072,
+        "status": "ok",
+        "t_start_years": 0.024657534246575342,
+        "theta_per_day": 0.00016544201383150714,
+        "theta_reason": null,
+        "valuation_date": "2026-10-07",
+        "vega_per_vol_point": -0.006868697759964404,
+        "years_to_next_observation": 0.9753424657534246
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.1782842446779657,
+        "bank_delta_eur_per_10m": -55827.37358228063,
+        "bank_gamma_eur_per_10m": 4031.6361853076633,
+        "bank_theta_eur_per_day_per_10m": -1733.7419705842904,
+        "bank_value_eur_per_10m": -9750128.98363456,
+        "bank_vega_eur_per_10m": 69730.75916326288,
+        "coupon_annuity": 1.677096617409017,
+        "days_since_strike": 10,
+        "delta_per_1pct_spot": 0.005582737358228063,
+        "gamma_per_1pct_spot_squared": -0.0004031636185307663,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5028665756231415,
+        "price": 0.975012898363456,
+        "reason": null,
+        "record_fingerprint": "7dbed0505320675cabfb22df2e0c8a378adf4e8647c868190fedd76925f8f19d",
+        "record_kind": "compact",
+        "redemption_leg": 0.8649844532745988,
+        "remaining_maturity_years": 4.972602739726027,
+        "spot": 6126.73,
+        "spot_over_strike": 0.9722992788766727,
+        "status": "ok",
+        "t_start_years": 0.0273972602739726,
+        "theta_per_day": 0.00017337419705842905,
+        "theta_reason": null,
+        "valuation_date": "2026-10-08",
+        "vega_per_vol_point": -0.006973075916326288,
+        "years_to_next_observation": 0.9726027397260274
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17658821159656482,
+        "bank_delta_eur_per_10m": -55642.397830655835,
+        "bank_gamma_eur_per_10m": 4467.414196848152,
+        "bank_theta_eur_per_day_per_10m": -1700.5465742481185,
+        "bank_value_eur_per_10m": -9782779.39238564,
+        "bank_vega_eur_per_10m": 68233.37758745496,
+        "coupon_annuity": 1.6501948945463436,
+        "days_since_strike": 11,
+        "delta_per_1pct_spot": 0.005564239783065583,
+        "gamma_per_1pct_spot_squared": -0.0004467414196848152,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5208768675281645,
+        "price": 0.978277939238564,
+        "reason": null,
+        "record_fingerprint": "629a59bd70733799bb10d2cb37b4bce589b4301b50bbad2e84cd4e787556d42d",
+        "record_kind": "compact",
+        "redemption_leg": 0.8700144221246761,
+        "remaining_maturity_years": 4.96986301369863,
+        "spot": 6173.37,
+        "spot_over_strike": 0.9797009496483254,
+        "status": "ok",
+        "t_start_years": 0.030136986301369864,
+        "theta_per_day": 0.00017005465742481185,
+        "theta_reason": null,
+        "valuation_date": "2026-10-09",
+        "vega_per_vol_point": -0.006823337758745496,
+        "years_to_next_observation": 0.9698630136986301
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17643468267997767,
+        "bank_delta_eur_per_10m": -54316.801830545104,
+        "bank_gamma_eur_per_10m": 4366.222093727945,
+        "bank_theta_eur_per_day_per_10m": -1652.2439288801927,
+        "bank_value_eur_per_10m": -9801762.414354455,
+        "bank_vega_eur_per_10m": 67428.64348736776,
+        "coupon_annuity": 1.6396528138046713,
+        "days_since_strike": 14,
+        "delta_per_1pct_spot": 0.00543168018305451,
+        "gamma_per_1pct_spot_squared": -0.0004366222093727945,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5302649855793766,
+        "price": 0.9801762414354455,
+        "reason": null,
+        "record_fingerprint": "b162b849bd80ed19d37bf246897fa4c3451e2b35bdc1d66af37a613f8e5d7f44",
+        "record_kind": "compact",
+        "redemption_leg": 0.872604353378564,
+        "remaining_maturity_years": 4.961643835616439,
+        "spot": 6201.21,
+        "spot_over_strike": 0.9841190996115076,
+        "status": "ok",
+        "t_start_years": 0.038356164383561646,
+        "theta_per_day": 0.00016522439288801927,
+        "theta_reason": null,
+        "valuation_date": "2026-10-12",
+        "vega_per_vol_point": -0.006742864348736777,
+        "years_to_next_observation": 0.9616438356164384
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17603142238498254,
+        "bank_delta_eur_per_10m": -55113.77436323684,
+        "bank_gamma_eur_per_10m": 4408.236488826489,
+        "bank_theta_eur_per_day_per_10m": -1645.9972033622262,
+        "bank_value_eur_per_10m": -9796062.84313355,
+        "bank_vega_eur_per_10m": 68538.46075136117,
+        "coupon_annuity": 1.6611066838550697,
+        "days_since_strike": 15,
+        "delta_per_1pct_spot": 0.005511377436323683,
+        "gamma_per_1pct_spot_squared": -0.0004408236488826489,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5176642068370647,
+        "price": 0.979606284313355,
+        "reason": null,
+        "record_fingerprint": "281b5a7a8f23f814f0b9c0696b09465ad02eb36848d57653595c5ed7f50652f2",
+        "record_kind": "compact",
+        "redemption_leg": 0.8706268828560646,
+        "remaining_maturity_years": 4.958904109589041,
+        "spot": 6167.01,
+        "spot_over_strike": 0.9786916309067365,
+        "status": "ok",
+        "t_start_years": 0.0410958904109589,
+        "theta_per_day": 0.0001645997203362226,
+        "theta_reason": null,
+        "valuation_date": "2026-10-13",
+        "vega_per_vol_point": -0.006853846075136116,
+        "years_to_next_observation": 0.9589041095890412
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17507236505073123,
+        "bank_delta_eur_per_10m": -55419.1568713569,
+        "bank_gamma_eur_per_10m": 4649.225295536574,
+        "bank_theta_eur_per_day_per_10m": -1667.14441052207,
+        "bank_value_eur_per_10m": -9807933.6696041,
+        "bank_vega_eur_per_10m": 67398.42787682971,
+        "coupon_annuity": 1.6330545314318827,
+        "days_since_strike": 16,
+        "delta_per_1pct_spot": 0.00554191568713569,
+        "gamma_per_1pct_spot_squared": -0.0004649225295536574,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5328006097152981,
+        "price": 0.9807933669604101,
+        "reason": null,
+        "record_fingerprint": "3e27cc313f24467ba885feb16b09df097fc0eab9de9d29aa9f34a92c55a41b08",
+        "record_kind": "compact",
+        "redemption_leg": 0.8736543691390697,
+        "remaining_maturity_years": 4.956164383561644,
+        "spot": 6190.37,
+        "spot_over_strike": 0.9823988142091765,
+        "status": "ok",
+        "t_start_years": 0.043835616438356165,
+        "theta_per_day": 0.000166714441052207,
+        "theta_reason": null,
+        "valuation_date": "2026-10-14",
+        "vega_per_vol_point": -0.00673984278768297,
+        "years_to_next_observation": 0.9561643835616438
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17556359197338006,
+        "bank_delta_eur_per_10m": -56886.9060193572,
+        "bank_gamma_eur_per_10m": 4793.731269844281,
+        "bank_theta_eur_per_day_per_10m": -1693.2531227120685,
+        "bank_value_eur_per_10m": -9794848.435487323,
+        "bank_vega_eur_per_10m": 68797.45707903783,
+        "coupon_annuity": 1.653810268577814,
+        "days_since_strike": 17,
+        "delta_per_1pct_spot": 0.00568869060193572,
+        "gamma_per_1pct_spot_squared": -0.00047937312698442813,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5182250730918415,
+        "price": 0.9794848435487322,
+        "reason": null,
+        "record_fingerprint": "69bd0258146d9d4ced7ff34521601b55793ceafa18ddae0140ec2ccd67082265",
+        "record_kind": "compact",
+        "redemption_leg": 0.8709841343858186,
+        "remaining_maturity_years": 4.953424657534247,
+        "spot": 6168.26,
+        "spot_over_strike": 0.9788900033009167,
+        "status": "ok",
+        "t_start_years": 0.04657534246575343,
+        "theta_per_day": 0.00016932531227120684,
+        "theta_reason": null,
+        "valuation_date": "2026-10-15",
+        "vega_per_vol_point": -0.006879745707903784,
+        "years_to_next_observation": 0.9534246575342465
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17389797757180173,
+        "bank_delta_eur_per_10m": -55807.934211186686,
+        "bank_gamma_eur_per_10m": 4682.367091907169,
+        "bank_theta_eur_per_day_per_10m": -1712.3135283991787,
+        "bank_value_eur_per_10m": -9823887.208714873,
+        "bank_vega_eur_per_10m": 66738.07018231059,
+        "coupon_annuity": 1.6368798513310447,
+        "days_since_strike": 18,
+        "delta_per_1pct_spot": 0.005580793421118668,
+        "gamma_per_1pct_spot_squared": -0.0004682367091907169,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5337790622540292,
+        "price": 0.9823887208714872,
+        "reason": null,
+        "record_fingerprint": "34e089dad324698dbd745dcaaca46e433ebab82e72d854b8f6b6c9b17efb1259",
+        "record_kind": "compact",
+        "redemption_leg": 0.8749987571868189,
+        "remaining_maturity_years": 4.950684931506849,
+        "spot": 6204.23,
+        "spot_over_strike": 0.9845983673158469,
+        "status": "ok",
+        "t_start_years": 0.049315068493150684,
+        "theta_per_day": 0.00017123135283991786,
+        "theta_reason": null,
+        "valuation_date": "2026-10-16",
+        "vega_per_vol_point": -0.006673807018231059,
+        "years_to_next_observation": 0.9506849315068493
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.1753696628565061,
+        "bank_delta_eur_per_10m": -58376.48374106108,
+        "bank_gamma_eur_per_10m": 4550.255890144461,
+        "bank_theta_eur_per_day_per_10m": -1703.2782939585545,
+        "bank_value_eur_per_10m": -9788545.89612325,
+        "bank_vega_eur_per_10m": 68983.86715084637,
+        "coupon_annuity": 1.6725249922269092,
+        "days_since_strike": 21,
+        "delta_per_1pct_spot": 0.005837648374106108,
+        "gamma_per_1pct_spot_squared": -0.0004550255890144461,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5079401154334371,
+        "price": 0.9788545896123249,
+        "reason": null,
+        "record_fingerprint": "b53ab29bac3f235f117e0688b9fdf13458ec0c1f0f0e82d8fffae0867cd8816d",
+        "record_kind": "compact",
+        "redemption_leg": 0.8691260728669484,
+        "remaining_maturity_years": 4.942465753424657,
+        "spot": 6144.81,
+        "spot_over_strike": 0.9751685371860956,
+        "status": "ok",
+        "t_start_years": 0.057534246575342465,
+        "theta_per_day": 0.00017032782939585545,
+        "theta_reason": null,
+        "valuation_date": "2026-10-19",
+        "vega_per_vol_point": -0.006898386715084637,
+        "years_to_next_observation": 0.9424657534246575
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17519118166179,
+        "bank_delta_eur_per_10m": -57714.076590463235,
+        "bank_gamma_eur_per_10m": 4516.963639814575,
+        "bank_theta_eur_per_day_per_10m": -1636.1926457075792,
+        "bank_value_eur_per_10m": -9782322.016294505,
+        "bank_vega_eur_per_10m": 69541.43674897884,
+        "coupon_annuity": 1.6780725219839288,
+        "days_since_strike": 22,
+        "delta_per_1pct_spot": 0.005771407659046324,
+        "gamma_per_1pct_spot_squared": -0.0004516963639814575,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5028663960480716,
+        "price": 0.9782322016294505,
+        "reason": null,
+        "record_fingerprint": "2a1d90534340ab4d724ce02d234acf5220b802c0891e85cfad9f9e926c1a2e0e",
+        "record_kind": "compact",
+        "redemption_leg": 0.8681397308536902,
+        "remaining_maturity_years": 4.93972602739726,
+        "spot": 6121.66,
+        "spot_over_strike": 0.9714946804458777,
+        "status": "ok",
+        "t_start_years": 0.06027397260273973,
+        "theta_per_day": 0.00016361926457075793,
+        "theta_reason": null,
+        "valuation_date": "2026-10-20",
+        "vega_per_vol_point": -0.0069541436748978835,
+        "years_to_next_observation": 0.9397260273972603
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17257670527783203,
+        "bank_delta_eur_per_10m": -55514.6968139697,
+        "bank_gamma_eur_per_10m": 4927.346126528675,
+        "bank_theta_eur_per_day_per_10m": -1677.1642012669563,
+        "bank_value_eur_per_10m": -9827585.55970721,
+        "bank_vega_eur_per_10m": 66589.60233573763,
+        "coupon_annuity": 1.6339035669916027,
+        "days_since_strike": 23,
+        "delta_per_1pct_spot": 0.00555146968139697,
+        "gamma_per_1pct_spot_squared": -0.0004927346126528676,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.5352442822435567,
+        "price": 0.982758555970721,
+        "reason": null,
+        "record_fingerprint": "8c2371c306d49beaf2e2263201c0aa0722d778c576128a0d08781a6b0da5d4ac",
+        "record_kind": "compact",
+        "redemption_leg": 0.8755638558949658,
+        "remaining_maturity_years": 4.936986301369863,
+        "spot": 6207.52,
+        "spot_over_strike": 0.9851204834573294,
+        "status": "ok",
+        "t_start_years": 0.06301369863013699,
+        "theta_per_day": 0.00016771642012669563,
+        "theta_reason": null,
+        "valuation_date": "2026-10-21",
+        "vega_per_vol_point": -0.006658960233573763,
+        "years_to_next_observation": 0.936986301369863
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17596228416555332,
+        "bank_delta_eur_per_10m": -57690.3537109108,
+        "bank_gamma_eur_per_10m": 4235.7356200684035,
+        "bank_theta_eur_per_day_per_10m": -1675.4600115120866,
+        "bank_value_eur_per_10m": -9774078.566188563,
+        "bank_vega_eur_per_10m": 71000.66886868706,
+        "coupon_annuity": 1.7193512153460437,
+        "days_since_strike": 24,
+        "delta_per_1pct_spot": 0.00576903537109108,
+        "gamma_per_1pct_spot_squared": -0.0004235735620068404,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.4834990044469558,
+        "price": 0.9774078566188562,
+        "reason": null,
+        "record_fingerprint": "4e6d189564c88f868487e19049acbace4b43f69d75c73b20f4401ce0492a07db",
+        "record_kind": "full",
+        "redemption_leg": 0.8646072351028303,
+        "remaining_maturity_years": 4.934246575342466,
+        "spot": 6087.01,
+        "spot_over_strike": 0.9659957976792017,
+        "status": "ok",
+        "t_start_years": 0.06575342465753424,
+        "theta_per_day": 0.00016754600115120866,
+        "theta_reason": null,
+        "valuation_date": "2026-10-22",
+        "vega_per_vol_point": -0.007100066886868706,
+        "years_to_next_observation": 0.9342465753424658
+      },
+      {
+        "atm_fwd_vol_remaining_maturity": 0.17748211002120098,
+        "bank_delta_eur_per_10m": -60052.5755648057,
+        "bank_gamma_eur_per_10m": 4307.983179488994,
+        "bank_theta_eur_per_day_per_10m": -1708.8877384252576,
+        "bank_value_eur_per_10m": -9747374.613060532,
+        "bank_vega_eur_per_10m": 72072.55231082677,
+        "coupon_annuity": 1.7258766810015236,
+        "days_since_strike": 25,
+        "delta_per_1pct_spot": 0.00600525755648057,
+        "gamma_per_1pct_spot_squared": -0.00043079831794889945,
+        "next_observation_date": "2027-09-28",
+        "p_call_next": 0.473140640423926,
+        "price": 0.9747374613060532,
+        "reason": null,
+        "record_fingerprint": "f0f0d51a5a5a2845e5df2ed5eba323b4264c24b7928c8bd115c6d9a0ce37e224",
+        "record_kind": "full",
+        "redemption_leg": 0.8615087268047048,
+        "remaining_maturity_years": 4.931506849315069,
+        "spot": 6068.22,
+        "spot_over_strike": 0.9630138638498845,
+        "status": "ok",
+        "t_start_years": 0.0684931506849315,
+        "theta_per_day": 0.00017088877384252577,
+        "theta_reason": null,
+        "valuation_date": "2026-10-23",
+        "vega_per_vol_point": -0.0072072552310826765,
+        "years_to_next_observation": 0.9315068493150684
+      }
+    ],
+    "skipped_dates": [],
+    "status": "ok",
+    "summary": {
+      "actual_sum_bank_eur_per_10m": 52625.38693946773,
+      "bank_pnl_since_strike_eur_per_10m": 52625.386939467724,
+      "bank_pnl_since_strike_reason": null,
+      "first_date": "2026-09-28",
+      "greek_sum_by_term_bank_eur_per_10m": {
+        "delta": 196851.24465053086,
+        "gamma": 35344.280831490345,
+        "theta": -42141.00135335297,
+        "vega": -2740.547197751651
+      },
+      "largest_abs_unexplained": {
+        "actual_bank_eur_per_10m": 53506.99351864829,
+        "from": "2026-10-21",
+        "to": "2026-10-22",
+        "value_bank_eur_per_10m": -84416.66894091506
+      },
+      "last_date": "2026-10-23",
+      "max_abs_telescoping_residual_bank_eur_per_10m": 7.275957614183426e-12,
+      "n_explains": 19,
+      "n_not_supported": 0,
+      "n_rows": 20,
+      "n_valued": 20,
+      "p_call_next_first": 0.5848856597350427,
+      "p_call_next_last": 0.473140640423926,
+      "price_first": 0.98,
+      "price_last": 0.9747374613060532,
+      "price_max": {
+        "date": "2026-10-21",
+        "value": 0.982758555970721
+      },
+      "price_min": {
+        "date": "2026-10-23",
+        "value": 0.9747374613060532
+      },
+      "rms_actual_bank_eur_per_10m": 29581.233871776414,
+      "rms_unexplained_bank_eur_per_10m": 34298.91815602398,
+      "spot_over_strike_last": 0.9630138638498845,
+      "substitution_sum_by_step_bank_eur_per_10m": {
+        "discount": -33987.50421736874,
+        "forward": 31879.886010880433,
+        "spot": 231659.51178970025,
+        "surface": -134961.25317042807,
+        "time": -41965.253473316145
+      },
+      "sum_abs_actual_bank_eur_per_10m": 490422.2858168617,
+      "sum_abs_unexplained_bank_eur_per_10m": 516165.4970705987,
+      "sum_abs_unexplained_net_of_model_dynamics_bank_eur_per_10m": 219407.92374395556,
+      "unexplained_abs_share": 1.0524919278716267,
+      "unexplained_net_of_model_dynamics_abs_share": 0.44738571245493725,
+      "unexplained_sum_bank_eur_per_10m": -134688.58999144888
+    },
+    "window": {
+      "first": "2026-09-28",
+      "last": "2026-10-23",
+      "n_records": 20
+    }
+  },
+  "runtime_seconds": 15.674873749958351,
+  "schema_version": 1,
+  "settings": {
+    "bumps": {
+      "spot": 0.01,
+      "theta_days": 1,
+      "vol": 0.01
+    },
+    "code_files": [
+      "analysis/inlife.py",
+      "analysis/config.py",
+      "analysis/pricer.py",
+      "pde/solver.py",
+      "product.py",
+      "mc/engine.py",
+      "market/curves.py",
+      "market/localvol.py",
+      "market/ssvi.py",
+      "market/implied.py",
+      "market/snapshot.py"
+    ],
+    "code_fingerprint": "68905235b8d8813452221824beff535f7852d7a6d0f9264da3d999151c024258",
+    "live_strike_date": "2026-10-23",
+    "mc_check": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "notional_eur": 10000000.0,
+    "pde_grid": {
+      "h": 0.0020006668889629878,
+      "nx": 3000,
+      "rannacher_half_steps": 4,
+      "steps_per_year": 400,
+      "x_hi": 1.5,
+      "x_lo": -4.5
+    },
+    "retro_window": [
+      "2026-09-28",
+      "2026-10-23"
+    ],
+    "schema_version": 1,
+    "spec": {
+      "autocall_trigger": 1.0,
+      "coupon_barrier": 0.8,
+      "coupon_rate": 0.08,
+      "first_call_obs": 1,
+      "maturity_years": 5,
+      "memory": true,
+      "obs_per_year": 1,
+      "protection_barrier": 0.6,
+      "trigger_step_down": 0.0
+    },
+    "substitution_order": [
+      "spot",
+      "surface",
+      "discount",
+      "forward",
+      "time"
+    ],
+    "target_price": 0.98,
+    "theta_definition": "per calendar day: the note revalued one day later on the same market, curves, surface and local vol read in time to maturity (forward difference)",
+    "vega_agreement_tolerance_relative": 0.05,
+    "vega_check_date": "2026-10-23",
+    "vega_definition": "per vol point: parallel shift of the fitted implied surface, sigma(k, T) +/- 1 vol point at every (k, T), no refit, local vol rebuilt by Dupire from the shifted surface (central difference)"
+  },
+  "skipped_dates": [],
+  "timings_seconds": {
+    "live_tracking": 1.443532207980752,
+    "retro_note": 3.503531833004672,
+    "validation": 10.475214083038736
+  },
+  "units": {
+    "*_bank_eur_per_10m (explain)": "EUR per EUR 10m of notes sold, bank P&L (> 0: the bank gains)",
+    "atm_fwd_vol_remaining_maturity": "decimal implied vol at K = F(T), T the note's remaining maturity",
+    "bank_*_eur_per_10m": "EUR per EUR 10m of notes sold, bank = -notional x note (the bank is short the note)",
+    "d_atm_fwd_vol_vol_points": "vol points (0.01 decimal = 1 point)",
+    "delta_per_1pct_spot, gamma_per_1pct_spot_squared": "note per unit of notional per 1% of spot (gamma: per (1% of spot)^2), sticky strike",
+    "p_call_next": "risk-neutral probability (local-vol model), 0..1",
+    "price, redemption_leg, coupon_annuity": "per unit of notional (0.98 = 98%), present value at the row's date; coupon_annuity per unit of annual coupon rate",
+    "spot": "index points (SX5E)",
+    "spot_over_strike": "S / K, K the strike fixing",
+    "t_start_years, *_years": "years, ACT/365",
+    "theta_per_day": "note per unit of notional per calendar day",
+    "vega_per_vol_point": "note per unit of notional per vol point, parallel shift of the fitted surface"
+  },
+  "validation": {
+    "key": {
+      "code_fingerprint": "68905235b8d8813452221824beff535f7852d7a6d0f9264da3d999151c024258",
+      "dates": {
+        "live_strike": "2026-10-23",
+        "retro_last": "2026-10-23",
+        "retro_strike": "2026-09-28",
+        "vega": "2026-10-23"
+      },
+      "live_note": {
+        "coupon_rate": 0.067,
+        "coupon_source": "results/history/20261023/metrics/pricing.json: coupon_quoted",
+        "first_observation_date": "2027-10-23",
+        "observation_dates": [
+          "2027-10-23",
+          "2028-10-22",
+          "2029-10-22",
+          "2030-10-22",
+          "2031-10-22"
+        ],
+        "record_spot_on_strike_date": 6068.22,
+        "spec": {
+          "autocall_trigger": 1.0,
+          "coupon_barrier": 0.8,
+          "coupon_rate": 0.067,
+          "first_call_obs": 1,
+          "maturity_years": 5,
+          "memory": true,
+          "obs_per_year": 1,
+          "protection_barrier": 0.6,
+          "trigger_step_down": 0.0
+        },
+        "strike_date": "2026-10-23",
+        "strike_spot": 6068.22,
+        "strike_spot_source": "results/history/20261023/metrics/pricing.json: spot"
+      },
+      "records": {
+        "2026-09-28": "45c36ac6bd734070e530e6bd2fa44f7f9e899af1ac2f4a3a61374c238e8c2e0c",
+        "2026-10-23": "f0f0d51a5a5a2845e5df2ed5eba323b4264c24b7928c8bd115c6d9a0ce37e224"
+      },
+      "retro_note": {
+        "coupon_rate": 0.06560650349342569,
+        "coupon_rule": "PDE coupon for the target model value on the strike date's record (t_start = 0, strike = the official close)",
+        "first_observation_date": "2027-09-28",
+        "observation_dates": [
+          "2027-09-28",
+          "2028-09-27",
+          "2029-09-27",
+          "2030-09-27",
+          "2031-09-27"
+        ],
+        "record_spot_on_strike_date": 6301.28,
+        "spec": {
+          "autocall_trigger": 1.0,
+          "coupon_barrier": 0.8,
+          "coupon_rate": 0.06560650349342569,
+          "first_call_obs": 1,
+          "maturity_years": 5,
+          "memory": true,
+          "obs_per_year": 1,
+          "protection_barrier": 0.6,
+          "trigger_step_down": 0.0
+        },
+        "strike_date": "2026-09-28",
+        "strike_spot": 6301.28,
+        "strike_spot_source": "sx5e_history.csv close (stoxx_3m)"
+      }
+    },
+    "mc_check": {
+      "date": "2026-10-23",
+      "load_average_after": [
+        4.13,
+        3.54,
+        3.31
+      ],
+      "load_average_before": [
+        4.13,
+        3.54,
+        3.31
+      ],
+      "mc": {
+        "antithetic": true,
+        "n_paths": 400000,
+        "seed": 20261023,
+        "steps_per_year": 252
+      },
+      "mc_minus_pde": -0.00030115544465614263,
+      "mc_p_call_next": 0.4737725,
+      "mc_p_call_next_stderr": 0.0002534357164392222,
+      "mc_price": 0.9744363058613971,
+      "mc_stderr": 0.000369052622592275,
+      "p_call_next_within_2se": false,
+      "p_call_next_z": 2.493174935844168,
+      "pde_p_call_next": 0.473140640423926,
+      "pde_price": 0.9747374613060532,
+      "seconds": 0.9095139999990351,
+      "shifted_observation_times_years": [
+        0.9315068493150684,
+        1.9315068493150684,
+        2.9315068493150687,
+        3.9315068493150687,
+        4.931506849315069
+      ],
+      "spot_over_strike": 0.9630138638498845,
+      "status": "ok",
+      "t_start_years": 0.0684931506849315,
+      "within_2se": true,
+      "y0": 1.0,
+      "z": -0.8160230444666304
+    },
+    "new_note_identity": {
+      "live_note_on_strike_date": {
+        "abs_difference": 0.0,
+        "date": "2026-10-23",
+        "new_note_price": 0.9797482318904902,
+        "seasoned_path_price": 0.9797482318904902,
+        "spot_over_strike": 1.0,
+        "status": "ok",
+        "t_start_years": 0.0
+      },
+      "retro_note_on_strike_date": {
+        "abs_difference": 0.0,
+        "date": "2026-09-28",
+        "new_note_price": 0.98,
+        "price_minus_target": 0.0,
+        "seasoned_path_price": 0.98,
+        "spot_over_strike": 1.0,
+        "status": "ok",
+        "t_start_years": 0.0,
+        "target_price": 0.98
+      }
+    },
+    "reused": false,
+    "vega_definitions": {
+      "date": "2026-10-23",
+      "items": {
+        "live_note": {
+          "bank_parallel_surface_eur_per_10m": 65139.15910238699,
+          "bank_refit_eur_per_10m": 63819.46882911826,
+          "parallel_minus_refit_bank_eur_per_10m": 1319.6902732687254,
+          "parallel_surface_per_vol_point": -0.006513915910238699,
+          "refit_per_vol_point": -0.0063819468829118264,
+          "relative_difference": 0.020678490396125015,
+          "status": "ok",
+          "t_start_years": 0.0,
+          "within_tolerance": true
+        },
+        "retro_note": {
+          "bank_parallel_surface_eur_per_10m": 72072.55231082677,
+          "bank_refit_eur_per_10m": 70951.45456006147,
+          "parallel_minus_refit_bank_eur_per_10m": 1121.0977507652985,
+          "parallel_surface_per_vol_point": -0.0072072552310826765,
+          "refit_per_vol_point": -0.007095145456006147,
+          "relative_difference": 0.015800912859598615,
+          "status": "ok",
+          "t_start_years": 0.0684931506849315,
+          "within_tolerance": true
+        }
+      },
+      "load_average_after": [
+        3.81,
+        3.49,
+        3.29
+      ],
+      "load_average_before": [
+        4.13,
+        3.54,
+        3.31
+      ],
+      "refit_atm_fwd_vol_shift_vol_points": {
+        "0.25y": 0.9904075364123716,
+        "1y": 0.9954564415754554,
+        "3y": 1.0017286394471345,
+        "5y": 1.0124608811267963,
+        "8y": 1.0176257235033501
+      },
+      "refit_seconds": 7.538900582992937,
+      "refit_vol_shift_at_note_levels_vol_points": {
+        "1y": {
+          "100%": 0.994443243799345,
+          "60%": 1.0092260487665898,
+          "80%": 0.9781250609585873
+        },
+        "2y": {
+          "100%": 0.9987832478700152,
+          "60%": 0.9798914474031056,
+          "80%": 0.9744800454087668
+        },
+        "3y": {
+          "100%": 0.9992784842061633,
+          "60%": 0.9767273251822417,
+          "80%": 0.9803974492471044
+        },
+        "4y": {
+          "100%": 1.0066032565809235,
+          "60%": 0.9838266948498098,
+          "80%": 0.9916138243370411
+        },
+        "5y": {
+          "100%": 1.0097699821486144,
+          "60%": 0.9858355326243601,
+          "80%": 0.9965408582495588
+        }
+      },
+      "seconds": 8.919506750011351,
+      "status": "ok",
+      "tolerance_relative": 0.05,
+      "why_they_differ": "the refit moves the quoted vols by one point but refits the surface by least squares with anchored shape parameters, so the fitted surface does not move by exactly one point everywhere: refit_vol_shift_at_note_levels_vol_points gives its move at the note's barrier and trigger levels (% of the spot of the check date, at each observation year), where the note's vega sits, and refit_atm_fwd_vol_shift_vol_points at the money; the parallel shift moves every fitted vol by exactly one point, extrapolated wings included"
+    }
+  },
+  "valuation_date": "2026-10-23"
+}

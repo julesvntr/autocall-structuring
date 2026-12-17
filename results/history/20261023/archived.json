@@ -1,0 +1,32 @@
+{
+  "archived_at": "2026-10-27T10:41:24+00:00",
+  "files": {
+    "figures_in_manifest": 52,
+    "metrics": 19
+  },
+  "layout": [
+    "metrics/*.json",
+    "figures_manifest.json",
+    "archived.json"
+  ],
+  "optional": [],
+  "sources": {
+    "ecb": {
+      "detail": "--skip-fetch",
+      "status": "skipped"
+    },
+    "eurex": {
+      "detail": "--skip-fetch",
+      "status": "skipped"
+    },
+    "stoxx": {
+      "detail": "--skip-fetch",
+      "status": "skipped"
+    },
+    "yahoo": {
+      "detail": "--skip-fetch",
+      "status": "skipped"
+    }
+  },
+  "valuation_date": "2026-10-23"
+}

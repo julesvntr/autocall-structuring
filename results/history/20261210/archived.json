@@ -1,0 +1,53 @@
+{
+  "archived_at": "2026-12-11T13:01:56+00:00",
+  "files": {
+    "changes": 29477,
+    "figures_in_manifest": 56,
+    "metrics": 21
+  },
+  "layout": [
+    "metrics/*.json",
+    "figures_manifest.json",
+    "archived.json"
+  ],
+  "optional": [
+    "changes.json"
+  ],
+  "sources": {
+    "ecb": {
+      "detail": "3 files, 3 written",
+      "failed": [],
+      "files_written": 3,
+      "health": "AAA 5Y = 2.9665% (continuous); last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "start_period": "2026-11-10",
+      "status": "ok"
+    },
+    "eurex": {
+      "dates": [],
+      "dates_written": [],
+      "detail": "0 business dates attempted, 0 with files written (0 files)",
+      "health": "52 business dates offered; last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "skipped_products": [],
+      "status": "ok"
+    },
+    "stoxx": {
+      "detail": "12 files, 0 written",
+      "failed": [],
+      "files_written": 0,
+      "health": "h_3msx5e.txt: 65 rows; last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "status": "ok"
+    },
+    "yahoo": {
+      "detail": "5 files, 4 written",
+      "failed": [],
+      "files_written": 4,
+      "health": "^STOXX50E: 23 bars; last date 2026-12-10 (1 business days old)",
+      "last_date": "2026-12-10",
+      "status": "ok"
+    }
+  },
+  "valuation_date": "2026-12-10"
+}

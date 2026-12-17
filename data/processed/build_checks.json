@@ -1,0 +1,6 @@
+{
+  "description": "Vendor revisions of rows already in data/processed, appended by autocall.data.build. kind 'rows': an ordinary correction applied row by row; 'whole_group_replacement': more than revision_share_limit of the series' rows on disk (and at least revision_min_rows) revised, carrying the whole history of the series, accepted automatically for a basket stock or by a human (`accepted`); 'whole_file_revision': the same for a STOXX, ECB or Eurex file, accepted by a human with `scripts/fetch_data.py build --accept-revision FILE` (autocall.data.store module docstring). The field 'ticker' names the vendor series (a Yahoo symbol, or the source file).",
+  "revision_min_rows": 10,
+  "revision_share_limit": 0.05,
+  "revisions": []
+}

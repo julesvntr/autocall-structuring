@@ -1,0 +1,2221 @@
+{
+  "assumptions": [
+    "Each row prices the base note (config.BASE_SPEC) struck on that date, under local vol on that date's own record, on the Monte Carlo grid of the run (400000 antithetic paths, 252 steps a year, seed 20261023; config.REFERENCE_MC for the published history): one seed and grid for every date, so differences between dates are paired.",
+    "coupon_solved is the annual coupon that gives the note the model value config.TARGET_PRICE on the date's market (the note is issued at par; the gap is the issuer margin including distribution); its standard error is the Monte Carlo one of the solve (delta method on the legs estimated on the same paths).",
+    "Moves are sequential substitutions of the later date's surface (with its local-vol settings), then discount curve, then forward curve and spot, into the earlier date's market. The split depends on this order (the surface-forward interaction goes to the forward step), the total does not; the interaction was not measured.",
+    "The forward step is the change of the forward curve F(T) = S exp(int (r - q)), i.e. of the carry r - q and of the level F(t) / S, not of dividends alone: the rate also enters the forward. The discount step is the change of the discount factors alone.",
+    "Standard errors of moves are paired: the difference of the per-path influences of the two solved coupons on the same random numbers. A weekly move is a difference of two dated coupons on the same random numbers; its noise is the paired one, not the sum of two independent standard errors of a level.",
+    "Only dates with a processed record are priced. A date with raw Eurex files and no readable record is listed in skipped_dates; nothing is interpolated, and the move across it joins its neighbours (gap_business_days).",
+    "The spot, the curves and the surface of each date are those of its record, calibrated on that date's Eurex settlements; the spot of a past date is the official SX5E close when Eurex's header carries 0.0 (spot_source).",
+    "The history stops at the published valuation date: records of later dates are ignored until the pointer moves.",
+    "A stored row is reused only while its record fingerprint and the Monte Carlo and note settings are unchanged; the earlier end of a new move (and, when the pricing source files changed, the newest stored date) is simulated again and must reproduce its stored coupon bit for bit (anchors_checked_bit_for_bit); when the pricing source files changed, the newest stored move is recomputed too and must equal the stored one bit for bit (move_anchors_checked_bit_for_bit); otherwise everything is recomputed.",
+    "A weekly move carries no simulated standard error of its own: stderr_upper_bound_bp is the sum of the paired standard errors of the daily moves that chain its two dates (the weekly change is their sum, and the standard deviation of a sum is at most the sum of the standard deviations whatever their correlation)."
+  ],
+  "figures": [
+    "market_history_coupon.png"
+  ],
+  "generated_by": "scripts/run_market_history.py",
+  "incremental": {
+    "anchors_checked_bit_for_bit": [
+      "2026-10-23",
+      "2026-10-22"
+    ],
+    "load_average": [
+      4.318359375,
+      3.59423828125,
+      3.54296875
+    ],
+    "mode": "incremental",
+    "move_anchors_checked_bit_for_bit": [
+      [
+        "2026-10-22",
+        "2026-10-23"
+      ]
+    ],
+    "moves_recomputed": 34,
+    "moves_reused": 19,
+    "previous_read_from": "results/metrics/market_history.json",
+    "reason": "settings and note identical; pricing code changed (anchor check on the newest stored date)",
+    "rows_recomputed": [
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-10",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10"
+    ],
+    "rows_reused": 20,
+    "seconds": 65.9134638750038
+  },
+  "load_average_at_end": [
+    4.318359375,
+    3.59423828125,
+    3.54296875
+  ],
+  "load_average_at_start": [
+    3.01806640625,
+    3.27685546875,
+    3.439453125
+  ],
+  "mc": {
+    "code_fingerprint": "ef14d993cd3f600c4805a5f2131f819a3c62213e1ad4512145e5d8f7be935250",
+    "grid": "400000 antithetic paths, 252 steps a year, seed 20261023",
+    "settings": {
+      "antithetic": true,
+      "n_paths": 400000,
+      "seed": 20261023,
+      "steps_per_year": 252
+    },
+    "spec": {
+      "autocall_trigger": 1.0,
+      "coupon_barrier": 0.8,
+      "coupon_rate": 0.08,
+      "first_call_obs": 1,
+      "maturity_years": 5,
+      "memory": true,
+      "obs_per_year": 1,
+      "protection_barrier": 0.6,
+      "trigger_step_down": 0.0
+    },
+    "target_price": 0.98
+  },
+  "moves": [
+    {
+      "discount_bp": -1.2855410644051213,
+      "discount_bp_stderr": 0.0011320444529162124,
+      "forward_dividend_bp": 3.8934159228197487,
+      "forward_dividend_bp_stderr": 0.19742782104500267,
+      "from": "2026-09-28",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -3.6435481339147646,
+      "surface_bp_stderr": 0.32160794642246365,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-09-29",
+      "total_bp": -1.0356732755001374,
+      "total_bp_stderr": 0.345113670540081
+    },
+    {
+      "discount_bp": -5.565622357541489,
+      "discount_bp_stderr": 0.003669021140027725,
+      "forward_dividend_bp": 1.6175930776296532,
+      "forward_dividend_bp_stderr": 0.142001001486568,
+      "from": "2026-09-29",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 8.19016990349572,
+      "surface_bp_stderr": 0.3277216837407607,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-09-30",
+      "total_bp": 4.242140623583884,
+      "total_bp_stderr": 0.3355376813244586
+    },
+    {
+      "discount_bp": -10.043834191198892,
+      "discount_bp_stderr": 0.006200303802132402,
+      "forward_dividend_bp": 3.1155779674722774,
+      "forward_dividend_bp_stderr": 0.13280101294458932,
+      "from": "2026-09-30",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 15.347509391069464,
+      "surface_bp_stderr": 0.37037648166033416,
+      "telescoping_residual_bp": 1.7763568394002505e-15,
+      "to": "2026-10-01",
+      "total_bp": 8.419253167342848,
+      "total_bp_stderr": 0.3804435837266511
+    },
+    {
+      "discount_bp": -4.374061186839806,
+      "discount_bp_stderr": 0.0041236986488856825,
+      "forward_dividend_bp": 3.935562915012153,
+      "forward_dividend_bp_stderr": 0.20457996749535554,
+      "from": "2026-10-01",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -1.4488349070294892,
+      "surface_bp_stderr": 0.34481911137800786,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-02",
+      "total_bp": -1.8873331788571424,
+      "total_bp_stderr": 0.35867061857305693
+    },
+    {
+      "discount_bp": 2.1786715423818825,
+      "discount_bp_stderr": 0.0029714184056839035,
+      "forward_dividend_bp": -1.62561171030709,
+      "forward_dividend_bp_stderr": 0.09161117930435951,
+      "from": "2026-10-02",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -19.15044688503717,
+      "surface_bp_stderr": 0.44132433790299963,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-05",
+      "total_bp": -18.59738705296238,
+      "total_bp_stderr": 0.44117156224524734
+    },
+    {
+      "discount_bp": 0.3143453600733259,
+      "discount_bp_stderr": 0.0027174527332795477,
+      "forward_dividend_bp": -1.624649441535897,
+      "forward_dividend_bp_stderr": 0.14824404134312805,
+      "from": "2026-10-05",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -0.7975254031530876,
+      "surface_bp_stderr": 0.28329266438717055,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-06",
+      "total_bp": -2.1078294846156584,
+      "total_bp_stderr": 0.28310533743527755
+    },
+    {
+      "discount_bp": -1.4136730687649979,
+      "discount_bp_stderr": 0.0014590226290149796,
+      "forward_dividend_bp": 3.9705179763756258,
+      "forward_dividend_bp_stderr": 0.19630042380737286,
+      "from": "2026-10-06",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 12.855261077856921,
+      "surface_bp_stderr": 0.28336935729973733,
+      "telescoping_residual_bp": 1.7763568394002505e-15,
+      "to": "2026-10-07",
+      "total_bp": 15.412105985467548,
+      "total_bp_stderr": 0.3004152552671618
+    },
+    {
+      "discount_bp": 4.5171395465909425,
+      "discount_bp_stderr": 0.0030291620134834086,
+      "forward_dividend_bp": -2.6759625258972184,
+      "forward_dividend_bp_stderr": 0.17190331138563306,
+      "from": "2026-10-07",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 1.6976381908860583,
+      "surface_bp_stderr": 0.3232228812973902,
+      "telescoping_residual_bp": 4.440892098500626e-16,
+      "to": "2026-10-08",
+      "total_bp": 3.5388152115797826,
+      "total_bp_stderr": 0.3330265732383075
+    },
+    {
+      "discount_bp": -1.9612696803009144,
+      "discount_bp_stderr": 0.0020356099230605827,
+      "forward_dividend_bp": 0.7494634652749355,
+      "forward_dividend_bp_stderr": 0.06960206234938396,
+      "from": "2026-10-08",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -8.537911420404276,
+      "surface_bp_stderr": 0.26679174243529413,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-09",
+      "total_bp": -9.749717635430255,
+      "total_bp_stderr": 0.26611519882611656
+    },
+    {
+      "discount_bp": 1.5701236535289875,
+      "discount_bp_stderr": 0.0016184245087250933,
+      "forward_dividend_bp": 1.5482878100997466,
+      "forward_dividend_bp_stderr": 0.12650640747205724,
+      "from": "2026-10-09",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -7.032068094000865,
+      "surface_bp_stderr": 0.2540284899460089,
+      "telescoping_residual_bp": 8.881784197001252e-16,
+      "to": "2026-10-12",
+      "total_bp": -3.91365663037213,
+      "total_bp_stderr": 0.2569303527955896
+    },
+    {
+      "discount_bp": -0.20329878758468256,
+      "discount_bp_stderr": 0.0012631713059744899,
+      "forward_dividend_bp": -0.994243725537941,
+      "forward_dividend_bp_stderr": 0.11674181963616678,
+      "from": "2026-10-12",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -0.7041012876762842,
+      "surface_bp_stderr": 0.19675171195346217,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-13",
+      "total_bp": -1.9016438007989078,
+      "total_bp_stderr": 0.20621379756834726
+    },
+    {
+      "discount_bp": -0.5571221579037111,
+      "discount_bp_stderr": 0.0006632774642254493,
+      "forward_dividend_bp": -1.5216880087569329,
+      "forward_dividend_bp_stderr": 0.11946981965258525,
+      "from": "2026-10-13",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 0.7839268220222184,
+      "surface_bp_stderr": 0.2840217561608011,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-14",
+      "total_bp": -1.2948833446384256,
+      "total_bp_stderr": 0.28833674182040175
+    },
+    {
+      "discount_bp": -2.9843592827366594,
+      "discount_bp_stderr": 0.0037912450608902836,
+      "forward_dividend_bp": 3.8156170042832893,
+      "forward_dividend_bp_stderr": 0.17600753268718827,
+      "from": "2026-10-14",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 4.163312971006833,
+      "surface_bp_stderr": 0.21399174360047146,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-15",
+      "total_bp": 4.994570692553463,
+      "total_bp_stderr": 0.24136630110109067
+    },
+    {
+      "discount_bp": 2.6060686015930146,
+      "discount_bp_stderr": 0.0026019880503937577,
+      "forward_dividend_bp": -2.4967263157801844,
+      "forward_dividend_bp_stderr": 0.134513565545338,
+      "from": "2026-10-15",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -9.834650090034675,
+      "surface_bp_stderr": 0.38951468725506694,
+      "telescoping_residual_bp": 1.7763568394002505e-15,
+      "to": "2026-10-16",
+      "total_bp": -9.725307804221845,
+      "total_bp_stderr": 0.3944839449238764
+    },
+    {
+      "discount_bp": 1.7153933482953743,
+      "discount_bp_stderr": 0.0014796957693234414,
+      "forward_dividend_bp": 0.9724751947427779,
+      "forward_dividend_bp_stderr": 0.10437224309217737,
+      "from": "2026-10-16",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 11.004484140739596,
+      "surface_bp_stderr": 0.4136136952594192,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-19",
+      "total_bp": 13.692352683777747,
+      "total_bp_stderr": 0.41115980726632884
+    },
+    {
+      "discount_bp": -1.906316555456422,
+      "discount_bp_stderr": 0.002802954356567025,
+      "forward_dividend_bp": -0.4780129298587177,
+      "forward_dividend_bp_stderr": 0.12573174155726236,
+      "from": "2026-10-19",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 2.964741808727106,
+      "surface_bp_stderr": 0.30011491676683405,
+      "telescoping_residual_bp": 2.220446049250313e-16,
+      "to": "2026-10-20",
+      "total_bp": 0.580412323411966,
+      "total_bp_stderr": 0.3044218784813396
+    },
+    {
+      "discount_bp": 3.0442825970701524,
+      "discount_bp_stderr": 0.002367080334608082,
+      "forward_dividend_bp": -0.2730635197463471,
+      "forward_dividend_bp_stderr": 0.10911488386615546,
+      "from": "2026-10-20",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -13.092501131004852,
+      "surface_bp_stderr": 0.33868148475611837,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-21",
+      "total_bp": -10.321282053681047,
+      "total_bp_stderr": 0.34477023823287734
+    },
+    {
+      "discount_bp": -4.9048631682972745,
+      "discount_bp_stderr": 0.0037518002566259675,
+      "forward_dividend_bp": 2.139171674032936,
+      "forward_dividend_bp_stderr": 0.10595267176991283,
+      "from": "2026-10-21",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 13.445983986008908,
+      "surface_bp_stderr": 0.40046260581592624,
+      "telescoping_residual_bp": 1.7763568394002505e-15,
+      "to": "2026-10-22",
+      "total_bp": 10.680292491744568,
+      "total_bp_stderr": 0.40608870887473614
+    },
+    {
+      "discount_bp": -0.8878033742447389,
+      "discount_bp_stderr": 0.0013271959833865928,
+      "forward_dividend_bp": 3.3797151740910802,
+      "forward_dividend_bp_stderr": 0.18477212943277502,
+      "from": "2026-10-22",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 11.478522714667289,
+      "surface_bp_stderr": 0.38028961461064065,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-23",
+      "total_bp": 13.97043451451363,
+      "total_bp_stderr": 0.385171688167
+    },
+    {
+      "discount_bp": 1.847419278200313,
+      "discount_bp_stderr": 0.0012758252680787397,
+      "forward_dividend_bp": -5.808428803839999,
+      "forward_dividend_bp_stderr": 0.2250372519601513,
+      "from": "2026-10-23",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -12.687226810365464,
+      "surface_bp_stderr": 0.3336706814894102,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-26",
+      "total_bp": -16.64823633600515,
+      "total_bp_stderr": 0.3447999130060112
+    },
+    {
+      "discount_bp": -1.2721609797448907,
+      "discount_bp_stderr": 0.001683084306943164,
+      "forward_dividend_bp": 0.12678017642334116,
+      "forward_dividend_bp_stderr": 0.06305211096634639,
+      "from": "2026-10-26",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 6.538907354114304,
+      "surface_bp_stderr": 0.29166375320927873,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-27",
+      "total_bp": 5.393526550792754,
+      "total_bp_stderr": 0.2886911477617061
+    },
+    {
+      "discount_bp": 2.0098418246186633,
+      "discount_bp_stderr": 0.001698938064465723,
+      "forward_dividend_bp": 0.818414262176298,
+      "forward_dividend_bp_stderr": 0.06036182690954666,
+      "from": "2026-10-27",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -2.95558808824134,
+      "surface_bp_stderr": 0.387626453775356,
+      "telescoping_residual_bp": 2.220446049250313e-16,
+      "to": "2026-10-28",
+      "total_bp": -0.1273320014463788,
+      "total_bp_stderr": 0.386422605342075
+    },
+    {
+      "discount_bp": -4.158437607688081,
+      "discount_bp_stderr": 0.002647687082939884,
+      "forward_dividend_bp": 0.2743255089703023,
+      "forward_dividend_bp_stderr": 0.07972995511139798,
+      "from": "2026-10-28",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -9.217465933863133,
+      "surface_bp_stderr": 0.34113925856190924,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-29",
+      "total_bp": -13.101578032580912,
+      "total_bp_stderr": 0.3432115111020471
+    },
+    {
+      "discount_bp": -0.7033869767565648,
+      "discount_bp_stderr": 0.0021933360447982473,
+      "forward_dividend_bp": 2.0234697032348037,
+      "forward_dividend_bp_stderr": 0.11507369824496533,
+      "from": "2026-10-29",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 21.059216855583013,
+      "surface_bp_stderr": 0.45856503190665693,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-10-30",
+      "total_bp": 22.37929958206125,
+      "total_bp_stderr": 0.46309619619601106
+    },
+    {
+      "discount_bp": -2.151061226965262,
+      "discount_bp_stderr": 0.003613716900244766,
+      "forward_dividend_bp": -0.07476202925127406,
+      "forward_dividend_bp_stderr": 0.08836130298135687,
+      "from": "2026-10-30",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -15.330754309819532,
+      "surface_bp_stderr": 0.402103479351787,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-02",
+      "total_bp": -17.55657756603607,
+      "total_bp_stderr": 0.4020693786284003
+    },
+    {
+      "discount_bp": 2.4281832437661466,
+      "discount_bp_stderr": 0.002111127823916177,
+      "forward_dividend_bp": -1.5808594637826967,
+      "forward_dividend_bp_stderr": 0.13310101264766686,
+      "from": "2026-11-02",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 6.999204920766777,
+      "surface_bp_stderr": 0.23824649209394716,
+      "telescoping_residual_bp": 8.881784197001252e-16,
+      "to": "2026-11-03",
+      "total_bp": 7.846528700750228,
+      "total_bp_stderr": 0.2426937675750666
+    },
+    {
+      "discount_bp": -6.877114671650364,
+      "discount_bp_stderr": 0.005261402521911872,
+      "forward_dividend_bp": 3.901513839918158,
+      "forward_dividend_bp_stderr": 0.13026189310967407,
+      "from": "2026-11-03",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -15.541780921625309,
+      "surface_bp_stderr": 0.36450817767875715,
+      "telescoping_residual_bp": 3.552713678800501e-15,
+      "to": "2026-11-04",
+      "total_bp": -18.517381753357512,
+      "total_bp_stderr": 0.35577150417992914
+    },
+    {
+      "discount_bp": -1.0624295819108842,
+      "discount_bp_stderr": 0.002852559868294682,
+      "forward_dividend_bp": 3.016486540185631,
+      "forward_dividend_bp_stderr": 0.18055604688193194,
+      "from": "2026-11-04",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 7.650497714764698,
+      "surface_bp_stderr": 0.38173166008243736,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-05",
+      "total_bp": 9.604554673039445,
+      "total_bp_stderr": 0.3840663839544586
+    },
+    {
+      "discount_bp": -0.5622747501056458,
+      "discount_bp_stderr": 0.0012415255307094755,
+      "forward_dividend_bp": 1.0073000929669562,
+      "forward_dividend_bp_stderr": 0.10264846164749124,
+      "from": "2026-11-05",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 17.6778947638602,
+      "surface_bp_stderr": 0.38624381121428336,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-06",
+      "total_bp": 18.12292010672151,
+      "total_bp_stderr": 0.38434918814300223
+    },
+    {
+      "discount_bp": 1.0010406168814434,
+      "discount_bp_stderr": 0.001087217785205702,
+      "forward_dividend_bp": -2.94713224991125,
+      "forward_dividend_bp_stderr": 0.16002877595348905,
+      "from": "2026-11-06",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -17.592160003142567,
+      "surface_bp_stderr": 0.3757711320533609,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-09",
+      "total_bp": -19.538251636172372,
+      "total_bp_stderr": 0.37627767510020393
+    },
+    {
+      "discount_bp": 7.556293602240388,
+      "discount_bp_stderr": 0.005293427736619677,
+      "forward_dividend_bp": -5.777395601405527,
+      "forward_dividend_bp_stderr": 0.21994116134495692,
+      "from": "2026-11-09",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -4.548392463735312,
+      "surface_bp_stderr": 0.23736564388612422,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-10",
+      "total_bp": -2.769494462900451,
+      "total_bp_stderr": 0.2708049579479855
+    },
+    {
+      "discount_bp": 1.444965385863084,
+      "discount_bp_stderr": 0.0016534744831155923,
+      "forward_dividend_bp": 1.7909231250258506,
+      "forward_dividend_bp_stderr": 0.1492729253401727,
+      "from": "2026-11-10",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -7.62055178221574,
+      "surface_bp_stderr": 0.2629350929792082,
+      "telescoping_residual_bp": 8.881784197001252e-16,
+      "to": "2026-11-11",
+      "total_bp": -4.384663271326806,
+      "total_bp_stderr": 0.2790588199712845
+    },
+    {
+      "discount_bp": 2.8535236760077187,
+      "discount_bp_stderr": 0.0026523138348882517,
+      "forward_dividend_bp": -2.1428143186229267,
+      "forward_dividend_bp_stderr": 0.1658300801164167,
+      "from": "2026-11-11",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 5.283270307829824,
+      "surface_bp_stderr": 0.26965700625872224,
+      "telescoping_residual_bp": 8.881784197001252e-16,
+      "to": "2026-11-12",
+      "total_bp": 5.993979665214615,
+      "total_bp_stderr": 0.29429369660335525
+    },
+    {
+      "discount_bp": 0.18197083644630463,
+      "discount_bp_stderr": 0.0026012918112474884,
+      "forward_dividend_bp": 2.411720414118718,
+      "forward_dividend_bp_stderr": 0.16789810682455425,
+      "from": "2026-11-12",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 1.7506208735616757,
+      "surface_bp_stderr": 0.28613336970918735,
+      "telescoping_residual_bp": 8.881784197001252e-16,
+      "to": "2026-11-13",
+      "total_bp": 4.344312124126699,
+      "total_bp_stderr": 0.29622803676890425
+    },
+    {
+      "discount_bp": 1.5098424259742116,
+      "discount_bp_stderr": 0.0015599771213089518,
+      "forward_dividend_bp": -1.9737478588537083,
+      "forward_dividend_bp_stderr": 0.13805554839738146,
+      "from": "2026-11-13",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 0.871800422556912,
+      "surface_bp_stderr": 0.3306094796307249,
+      "telescoping_residual_bp": 2.220446049250313e-16,
+      "to": "2026-11-16",
+      "total_bp": 0.40789498967741555,
+      "total_bp_stderr": 0.3360350620850848
+    },
+    {
+      "discount_bp": -2.7354906157561754,
+      "discount_bp_stderr": 0.001868285362325348,
+      "forward_dividend_bp": 2.10630232023043,
+      "forward_dividend_bp_stderr": 0.09790456201855975,
+      "from": "2026-11-16",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 23.779874617484015,
+      "surface_bp_stderr": 0.41815149987050393,
+      "telescoping_residual_bp": 3.552713678800501e-15,
+      "to": "2026-11-17",
+      "total_bp": 23.150686321958272,
+      "total_bp_stderr": 0.42763424534984956
+    },
+    {
+      "discount_bp": 0.897794592202017,
+      "discount_bp_stderr": 0.001621070026398295,
+      "forward_dividend_bp": 2.2894448914008434,
+      "forward_dividend_bp_stderr": 0.15879977382326954,
+      "from": "2026-11-17",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 2.168313637786884,
+      "surface_bp_stderr": 0.25995576649165564,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-18",
+      "total_bp": 5.355553121389745,
+      "total_bp_stderr": 0.268755750384366
+    },
+    {
+      "discount_bp": 4.042041495997406,
+      "discount_bp_stderr": 0.0033302256727482963,
+      "forward_dividend_bp": 0.1680708712296919,
+      "forward_dividend_bp_stderr": 0.05842233021048572,
+      "from": "2026-11-18",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -0.6297162350127339,
+      "surface_bp_stderr": 0.3872683617430531,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-19",
+      "total_bp": 3.5803961322143643,
+      "total_bp_stderr": 0.3881958317684494
+    },
+    {
+      "discount_bp": -9.040282885623835,
+      "discount_bp_stderr": 0.007237381284294891,
+      "forward_dividend_bp": 5.958445462736356,
+      "forward_dividend_bp_stderr": 0.18823056289017687,
+      "from": "2026-11-19",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 45.66769101061116,
+      "surface_bp_stderr": 0.5446076327014268,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-20",
+      "total_bp": 42.58585358772368,
+      "total_bp_stderr": 0.5555883350998897
+    },
+    {
+      "discount_bp": -0.8903049913396022,
+      "discount_bp_stderr": 0.0014277588739517355,
+      "forward_dividend_bp": -2.5054661093790176,
+      "forward_dividend_bp_stderr": 0.15145864598152403,
+      "from": "2026-11-20",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -39.37247418241252,
+      "surface_bp_stderr": 0.4985306726811228,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-23",
+      "total_bp": -42.76824528313114,
+      "total_bp_stderr": 0.5019328810127309
+    },
+    {
+      "discount_bp": -0.7288292189477907,
+      "discount_bp_stderr": 0.002300556914291451,
+      "forward_dividend_bp": 2.27981137201988,
+      "forward_dividend_bp_stderr": 0.12285273045713867,
+      "from": "2026-11-23",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 28.956175278515158,
+      "surface_bp_stderr": 0.4960195920958509,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-24",
+      "total_bp": 30.507157431587245,
+      "total_bp_stderr": 0.5020786102524737
+    },
+    {
+      "discount_bp": -5.917470120225254,
+      "discount_bp_stderr": 0.0048832522116178355,
+      "forward_dividend_bp": 1.8130615606823386,
+      "forward_dividend_bp_stderr": 0.11515167334879896,
+      "from": "2026-11-24",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 31.314434118950157,
+      "surface_bp_stderr": 0.45680177023684043,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-25",
+      "total_bp": 27.210025559407242,
+      "total_bp_stderr": 0.4593456901380141
+    },
+    {
+      "discount_bp": 4.016738648300877,
+      "discount_bp_stderr": 0.0031164181175926385,
+      "forward_dividend_bp": -1.9899435488850148,
+      "forward_dividend_bp_stderr": 0.11645702072508782,
+      "from": "2026-11-25",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -27.954416525188265,
+      "surface_bp_stderr": 0.5191683022553463,
+      "telescoping_residual_bp": 3.552713678800501e-15,
+      "to": "2026-11-26",
+      "total_bp": -25.927621425772404,
+      "total_bp_stderr": 0.522395324883498
+    },
+    {
+      "discount_bp": -1.3671661643824273,
+      "discount_bp_stderr": 0.0012334664949059746,
+      "forward_dividend_bp": 0.9495610675559762,
+      "forward_dividend_bp_stderr": 0.14529606679071025,
+      "from": "2026-11-26",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -10.98012542324389,
+      "surface_bp_stderr": 0.3436496954333903,
+      "telescoping_residual_bp": 1.7763568394002505e-15,
+      "to": "2026-11-27",
+      "total_bp": -11.397730520070342,
+      "total_bp_stderr": 0.34427348238615096
+    },
+    {
+      "discount_bp": -1.2165973317497525,
+      "discount_bp_stderr": 0.001748530657849069,
+      "forward_dividend_bp": 0.9150244252349726,
+      "forward_dividend_bp_stderr": 0.09532494408033615,
+      "from": "2026-11-27",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -11.264054985633543,
+      "surface_bp_stderr": 0.4092027812919958,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-11-30",
+      "total_bp": -11.565627892148322,
+      "total_bp_stderr": 0.40608770128014665
+    },
+    {
+      "discount_bp": 7.6139704224161,
+      "discount_bp_stderr": 0.005616414062278657,
+      "forward_dividend_bp": -3.2073097121142204,
+      "forward_dividend_bp_stderr": 0.1546793358121569,
+      "from": "2026-11-30",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -22.4675956511175,
+      "surface_bp_stderr": 0.45894638704399143,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-01",
+      "total_bp": -18.06093494081562,
+      "total_bp_stderr": 0.4662300583263342
+    },
+    {
+      "discount_bp": -0.9885912486579107,
+      "discount_bp_stderr": 0.0007056919715782036,
+      "forward_dividend_bp": -2.243298503631641,
+      "forward_dividend_bp_stderr": 0.13789169291750045,
+      "from": "2026-12-01",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -10.488818450244963,
+      "surface_bp_stderr": 0.29273160773443035,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-02",
+      "total_bp": -13.720708202534516,
+      "total_bp_stderr": 0.29099388133414605
+    },
+    {
+      "discount_bp": -1.3949701188170627,
+      "discount_bp_stderr": 0.0014428752975895862,
+      "forward_dividend_bp": 0.5339400417288254,
+      "forward_dividend_bp_stderr": 0.08412264304162398,
+      "from": "2026-12-02",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 0.9266394356931273,
+      "surface_bp_stderr": 0.21424588751599,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-03",
+      "total_bp": 0.06560935860489003,
+      "total_bp_stderr": 0.21200182106869955
+    },
+    {
+      "discount_bp": -4.124968155470032,
+      "discount_bp_stderr": 0.0036896975793765958,
+      "forward_dividend_bp": 2.4287441764261897,
+      "forward_dividend_bp_stderr": 0.1362972935802188,
+      "from": "2026-12-03",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -3.0067235133719725,
+      "surface_bp_stderr": 0.21513299664468755,
+      "telescoping_residual_bp": 8.881784197001252e-16,
+      "to": "2026-12-04",
+      "total_bp": -4.702947492415815,
+      "total_bp_stderr": 0.22779298808684476
+    },
+    {
+      "discount_bp": -0.5657041826280518,
+      "discount_bp_stderr": 0.0007839863181697527,
+      "forward_dividend_bp": 1.354863675299689,
+      "forward_dividend_bp_stderr": 0.08831775404592383,
+      "from": "2026-12-04",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 10.883722135225927,
+      "surface_bp_stderr": 0.2800637701137139,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-07",
+      "total_bp": 11.672881627897564,
+      "total_bp_stderr": 0.282474057758955
+    },
+    {
+      "discount_bp": -3.5689672143734974,
+      "discount_bp_stderr": 0.003260358508238533,
+      "forward_dividend_bp": 1.3339955934701941,
+      "forward_dividend_bp_stderr": 0.0868794148061566,
+      "from": "2026-12-07",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 4.307678757464184,
+      "surface_bp_stderr": 0.20531298155412053,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-08",
+      "total_bp": 2.0727071365608807,
+      "total_bp_stderr": 0.21330877048753893
+    },
+    {
+      "discount_bp": -0.048013088692899775,
+      "discount_bp_stderr": 0.0024049220626529235,
+      "forward_dividend_bp": 0.06284751848453785,
+      "forward_dividend_bp_stderr": 0.044665073336144466,
+      "from": "2026-12-08",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": -9.807033098098856,
+      "surface_bp_stderr": 0.28969160274910305,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-09",
+      "total_bp": -9.792198668307217,
+      "total_bp_stderr": 0.2888746481439223
+    },
+    {
+      "discount_bp": -1.2883167061321366,
+      "discount_bp_stderr": 0.0030970541490562787,
+      "forward_dividend_bp": 3.7365521974369598,
+      "forward_dividend_bp_stderr": 0.17419541225905563,
+      "from": "2026-12-09",
+      "gap_business_days": 1,
+      "substitution_order": [
+        "surface",
+        "discount",
+        "forward_dividend"
+      ],
+      "surface_bp": 3.618575694261245,
+      "surface_bp_stderr": 0.32851574537342915,
+      "telescoping_residual_bp": 0.0,
+      "to": "2026-12-10",
+      "total_bp": 6.066811185566068,
+      "total_bp_stderr": 0.33508188715748577
+    }
+  ],
+  "provenance": {
+    "code_dirty": false,
+    "generated_at": "2026-12-11T12:20:29+00:00",
+    "git_commit": "d2899a9b14408c12b5741d6a74090efb5fb59655",
+    "inputs": {},
+    "uv_lock_sha256": "c73f86d367b35abf0a9a2ba0ff8f2e40075eb0d47d5f395f41d924be071593ff",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "records": {
+    "2026-09-28": {
+      "diagnostics_from": "record",
+      "fingerprint": "45c36ac6bd734070e530e6bd2fa44f7f9e899af1ac2f4a3a61374c238e8c2e0c",
+      "kind": "compact"
+    },
+    "2026-09-29": {
+      "diagnostics_from": "record",
+      "fingerprint": "6c6977db806f64d533c1c11611cead1f17aa9f109c3c868425119e05523e0c0f",
+      "kind": "compact"
+    },
+    "2026-09-30": {
+      "diagnostics_from": "record",
+      "fingerprint": "a27043cb632f486b961364411a19bb26f351bb5e131f04f4811b913e6b3909f0",
+      "kind": "compact"
+    },
+    "2026-10-01": {
+      "diagnostics_from": "record",
+      "fingerprint": "1387adc3170a80feebffc547d8801e0df95ea030a7e453d0ce445fa00284cad3",
+      "kind": "compact"
+    },
+    "2026-10-02": {
+      "diagnostics_from": "record",
+      "fingerprint": "9190cd006b8c494af8559e7dc0175fe7d6d10a04772daa72cdc6ea9085559e3e",
+      "kind": "compact"
+    },
+    "2026-10-05": {
+      "diagnostics_from": "record",
+      "fingerprint": "1f510a0663fc130c4d2183aeb72c3c016ba250f331b6a1d4518125145013c01c",
+      "kind": "compact"
+    },
+    "2026-10-06": {
+      "diagnostics_from": "record",
+      "fingerprint": "7b8c72b98d566e928b1ce81693d2e850b7b7d288d223192ac9da91d7d679983a",
+      "kind": "compact"
+    },
+    "2026-10-07": {
+      "diagnostics_from": "record",
+      "fingerprint": "b4164a5799aa9025ee4f89143e98638813071a97f489800940d5edef6dded446",
+      "kind": "compact"
+    },
+    "2026-10-08": {
+      "diagnostics_from": "record",
+      "fingerprint": "7dbed0505320675cabfb22df2e0c8a378adf4e8647c868190fedd76925f8f19d",
+      "kind": "compact"
+    },
+    "2026-10-09": {
+      "diagnostics_from": "record",
+      "fingerprint": "629a59bd70733799bb10d2cb37b4bce589b4301b50bbad2e84cd4e787556d42d",
+      "kind": "compact"
+    },
+    "2026-10-12": {
+      "diagnostics_from": "record",
+      "fingerprint": "b162b849bd80ed19d37bf246897fa4c3451e2b35bdc1d66af37a613f8e5d7f44",
+      "kind": "compact"
+    },
+    "2026-10-13": {
+      "diagnostics_from": "record",
+      "fingerprint": "281b5a7a8f23f814f0b9c0696b09465ad02eb36848d57653595c5ed7f50652f2",
+      "kind": "compact"
+    },
+    "2026-10-14": {
+      "diagnostics_from": "record",
+      "fingerprint": "3e27cc313f24467ba885feb16b09df097fc0eab9de9d29aa9f34a92c55a41b08",
+      "kind": "compact"
+    },
+    "2026-10-15": {
+      "diagnostics_from": "record",
+      "fingerprint": "69bd0258146d9d4ced7ff34521601b55793ceafa18ddae0140ec2ccd67082265",
+      "kind": "compact"
+    },
+    "2026-10-16": {
+      "diagnostics_from": "record",
+      "fingerprint": "34e089dad324698dbd745dcaaca46e433ebab82e72d854b8f6b6c9b17efb1259",
+      "kind": "compact"
+    },
+    "2026-10-19": {
+      "diagnostics_from": "record",
+      "fingerprint": "b53ab29bac3f235f117e0688b9fdf13458ec0c1f0f0e82d8fffae0867cd8816d",
+      "kind": "compact"
+    },
+    "2026-10-20": {
+      "diagnostics_from": "record",
+      "fingerprint": "2a1d90534340ab4d724ce02d234acf5220b802c0891e85cfad9f9e926c1a2e0e",
+      "kind": "compact"
+    },
+    "2026-10-21": {
+      "diagnostics_from": "record",
+      "fingerprint": "8c2371c306d49beaf2e2263201c0aa0722d778c576128a0d08781a6b0da5d4ac",
+      "kind": "compact"
+    },
+    "2026-10-22": {
+      "diagnostics_from": "raw",
+      "fingerprint": "4e6d189564c88f868487e19049acbace4b43f69d75c73b20f4401ce0492a07db",
+      "kind": "full"
+    },
+    "2026-10-23": {
+      "diagnostics_from": "raw",
+      "fingerprint": "f0f0d51a5a5a2845e5df2ed5eba323b4264c24b7928c8bd115c6d9a0ce37e224",
+      "kind": "full"
+    },
+    "2026-10-26": {
+      "diagnostics_from": "record",
+      "fingerprint": "be6b964e6ba9468be30ccf08092118c105263c57f4e66fc0903c267431defbc4",
+      "kind": "compact"
+    },
+    "2026-10-27": {
+      "diagnostics_from": "record",
+      "fingerprint": "7fad43d6e96eaf5f85a5c37c5be96aab2d65e2e072f2ce4a70b575abfe38bb86",
+      "kind": "compact"
+    },
+    "2026-10-28": {
+      "diagnostics_from": "record",
+      "fingerprint": "cde90f2c879d59813671b6b2c9ce629082120bc3e8f5a0e3d49575ba8ea4f7fb",
+      "kind": "compact"
+    },
+    "2026-10-29": {
+      "diagnostics_from": "record",
+      "fingerprint": "7120d037a48b80bd2b287196cbf4d12723bca7667316b524b7efbdfeefc13cca",
+      "kind": "compact"
+    },
+    "2026-10-30": {
+      "diagnostics_from": "record",
+      "fingerprint": "aab82000fac8f34194a4e79e2ece8e4e1845f6f645de4c62dff49965d67522f4",
+      "kind": "compact"
+    },
+    "2026-11-02": {
+      "diagnostics_from": "record",
+      "fingerprint": "f8ef712cb901f23cebff9132f5ce5fd6a677ace725aa02b0759e1d74b4c9656d",
+      "kind": "compact"
+    },
+    "2026-11-03": {
+      "diagnostics_from": "record",
+      "fingerprint": "7af3c60972e080f7b300d549d68876bf606e952a86c8ac572ad6ff80af32654c",
+      "kind": "compact"
+    },
+    "2026-11-04": {
+      "diagnostics_from": "record",
+      "fingerprint": "13425b4a990b49ce6fada6799ab8a4df49b72580bc4d9b3e556e74e5459b0f98",
+      "kind": "compact"
+    },
+    "2026-11-05": {
+      "diagnostics_from": "record",
+      "fingerprint": "648ac0c3a0b45c9295a3dae4c80c07b236b26efe0140bfe5c02165be0b7706b7",
+      "kind": "compact"
+    },
+    "2026-11-06": {
+      "diagnostics_from": "record",
+      "fingerprint": "2e4b9f3aaea37369e7a8080c8fb4e2b044ba527e0d287d1c618edf522afc9390",
+      "kind": "compact"
+    },
+    "2026-11-09": {
+      "diagnostics_from": "record",
+      "fingerprint": "22c318a973660cb40a3288794128a18c1d0c9e63cdc6aadbdf462602aa047fc8",
+      "kind": "compact"
+    },
+    "2026-11-10": {
+      "diagnostics_from": "record",
+      "fingerprint": "10df0179201f30f7d2720db1c135a29ce392bedcd516493fcdd74fedf5a3614b",
+      "kind": "compact"
+    },
+    "2026-11-11": {
+      "diagnostics_from": "record",
+      "fingerprint": "13d843833914b9d18d7d82c8888ad6b7a33fa9508ce5dfbf6bcd88eac90e2737",
+      "kind": "compact"
+    },
+    "2026-11-12": {
+      "diagnostics_from": "record",
+      "fingerprint": "5d972f222f8878daf2dd7ef4f7304a8476d75a248e4390a54bbf2bf653bbc6bc",
+      "kind": "compact"
+    },
+    "2026-11-13": {
+      "diagnostics_from": "record",
+      "fingerprint": "5948709079b13cb924cddecd57380632cb73a75473e0dda6d74ac0d3091d4b3e",
+      "kind": "compact"
+    },
+    "2026-11-16": {
+      "diagnostics_from": "record",
+      "fingerprint": "f1958cca84fddd59f719e8ed38ef574651e098c288e1532dcab0613983050f43",
+      "kind": "compact"
+    },
+    "2026-11-17": {
+      "diagnostics_from": "record",
+      "fingerprint": "558f500d0c68ec2f416ececa0df71d5bcd3f562f4ccdac42394e77ac3c6e5bf0",
+      "kind": "compact"
+    },
+    "2026-11-18": {
+      "diagnostics_from": "record",
+      "fingerprint": "02f369a10ce81ab0659f5ee3935e394d2ea0f6fafcedc91e90aa7abcd0c6eabc",
+      "kind": "compact"
+    },
+    "2026-11-19": {
+      "diagnostics_from": "record",
+      "fingerprint": "c1688edc0420d0a2714f90a1a3d8dba185f9a1d2a40303fabc908c4301bbaf01",
+      "kind": "compact"
+    },
+    "2026-11-20": {
+      "diagnostics_from": "record",
+      "fingerprint": "6ffa26ea4a4c6d07d30d96cfd2e10aa2c60e2e289002b0cb49e8eb4753870a2c",
+      "kind": "compact"
+    },
+    "2026-11-23": {
+      "diagnostics_from": "record",
+      "fingerprint": "16b1196bfc7b71e3757c06914c03d2bc27bcfc915e5e86d79a4092649fa0fba0",
+      "kind": "compact"
+    },
+    "2026-11-24": {
+      "diagnostics_from": "record",
+      "fingerprint": "acdb440204c08bab20797b86e91744752cd80603561ceca880648daca3cb64af",
+      "kind": "compact"
+    },
+    "2026-11-25": {
+      "diagnostics_from": "record",
+      "fingerprint": "d9c95e5aee29b0f1e2fe70ffb2d410dfdb0d919b50f233116b9c5e859d963515",
+      "kind": "compact"
+    },
+    "2026-11-26": {
+      "diagnostics_from": "record",
+      "fingerprint": "1f9dd89717c7004ed826dcfcb680ce7fcfb8ca0da5135247d98aeaee49475cc5",
+      "kind": "compact"
+    },
+    "2026-11-27": {
+      "diagnostics_from": "record",
+      "fingerprint": "a2ef1091c5bf2f1829686b5b1aeaeb8d167ab12f8c5a21f21ebbb227effea542",
+      "kind": "compact"
+    },
+    "2026-11-30": {
+      "diagnostics_from": "record",
+      "fingerprint": "b28dcb0a1099ca468c7f77491df33c59810afeff0ccd9523b8855693111bc708",
+      "kind": "compact"
+    },
+    "2026-12-01": {
+      "diagnostics_from": "record",
+      "fingerprint": "641ba954a0ea8ed976748c1409ebdb653d51b7305a9da0b9848ad626e820b4d8",
+      "kind": "compact"
+    },
+    "2026-12-02": {
+      "diagnostics_from": "record",
+      "fingerprint": "497cde34db315aa7eb70c9cf538038e92cc1ed1de2e85de7f82a26385aca4faa",
+      "kind": "compact"
+    },
+    "2026-12-03": {
+      "diagnostics_from": "record",
+      "fingerprint": "10aa0b96f12877bce68e2c36b9c0247aee4396db1d58198f0ec110873c816cf9",
+      "kind": "compact"
+    },
+    "2026-12-04": {
+      "diagnostics_from": "record",
+      "fingerprint": "da3500522bf7daeb83687f2a7753efa61284bc01d52f6b03bdfe689d826018d5",
+      "kind": "compact"
+    },
+    "2026-12-07": {
+      "diagnostics_from": "record",
+      "fingerprint": "f384a6b7be6c8209f611ceed19cf9bbfd7ed7a764f26a15f6b12e8909caa67d4",
+      "kind": "compact"
+    },
+    "2026-12-08": {
+      "diagnostics_from": "record",
+      "fingerprint": "8b6d03346c752f998e2f363fae5b2932fd1f80fe7e7367ae2f1e8b4d5512e24b",
+      "kind": "compact"
+    },
+    "2026-12-09": {
+      "diagnostics_from": "record",
+      "fingerprint": "2ec6a8c964dc0209ed83f00290b68c9a109e6b59a5cc11156059762a2dc0f28e",
+      "kind": "compact"
+    },
+    "2026-12-10": {
+      "diagnostics_from": "metrics",
+      "fingerprint": "2d8afc167bac963780f27959ca4f52ac281980aa62f373c81fbb70b23bea1681",
+      "kind": "full"
+    }
+  },
+  "rows": [
+    {
+      "atm_fwd_vol_1y": 0.16904896117993576,
+      "atm_fwd_vol_5y": 0.17753509404164958,
+      "calibration_rmse_vol_points": 0.15796989636437558,
+      "coupon_solved": 0.06577051437013512,
+      "coupon_solved_stderr": 0.00022219147513948394,
+      "div_yield_5y": 0.020189088279790275,
+      "skew_90_110_1y": 4.519260144255588,
+      "skew_90_110_5y": 2.2644318242386055,
+      "spot": 6301.28,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-09-28",
+      "zero_rate_5y": 0.03597003828099469
+    },
+    {
+      "atm_fwd_vol_1y": 0.16995677996186384,
+      "atm_fwd_vol_5y": 0.17811794691410143,
+      "calibration_rmse_vol_points": 0.18378646275182753,
+      "coupon_solved": 0.0656669470425851,
+      "coupon_solved_stderr": 0.00022181134040957545,
+      "div_yield_5y": 0.020960185875928114,
+      "skew_90_110_1y": 4.403332452787367,
+      "skew_90_110_5y": 2.2555970589560963,
+      "spot": 6320.26,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-09-29",
+      "zero_rate_5y": 0.03582170059520876
+    },
+    {
+      "atm_fwd_vol_1y": 0.17039240856557641,
+      "atm_fwd_vol_5y": 0.17929254823682117,
+      "calibration_rmse_vol_points": 0.17320074882668368,
+      "coupon_solved": 0.0660911611049435,
+      "coupon_solved_stderr": 0.00022418507084890675,
+      "div_yield_5y": 0.02112471344031698,
+      "skew_90_110_1y": 4.4441332479007,
+      "skew_90_110_5y": 2.277015524491355,
+      "spot": 6269.02,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-09-30",
+      "zero_rate_5y": 0.035298072517639265
+    },
+    {
+      "atm_fwd_vol_1y": 0.1755528275464715,
+      "atm_fwd_vol_5y": 0.18225895481455712,
+      "calibration_rmse_vol_points": 0.18241673915441345,
+      "coupon_solved": 0.06693308642167778,
+      "coupon_solved_stderr": 0.0002290900523026266,
+      "div_yield_5y": 0.02123748278313564,
+      "skew_90_110_1y": 4.567531008915041,
+      "skew_90_110_5y": 2.291584215758022,
+      "spot": 6175.45,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-01",
+      "zero_rate_5y": 0.03454040775420185
+    },
+    {
+      "atm_fwd_vol_1y": 0.17474801590442277,
+      "atm_fwd_vol_5y": 0.18169445026210612,
+      "calibration_rmse_vol_points": 0.2155574330168057,
+      "coupon_solved": 0.06674435310379206,
+      "coupon_solved_stderr": 0.00022763333460391316,
+      "div_yield_5y": 0.021712927328532017,
+      "skew_90_110_1y": 4.538347904974824,
+      "skew_90_110_5y": 2.277321913139485,
+      "spot": 6238.5,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-02",
+      "zero_rate_5y": 0.03401970584932219
+    },
+    {
+      "atm_fwd_vol_1y": 0.1746354517203339,
+      "atm_fwd_vol_5y": 0.17507564284377658,
+      "calibration_rmse_vol_points": 0.1622892588525022,
+      "coupon_solved": 0.06488461439849583,
+      "coupon_solved_stderr": 0.000219153678702507,
+      "div_yield_5y": 0.02156030828693099,
+      "skew_90_110_1y": 4.623351839500262,
+      "skew_90_110_5y": 2.0548774045243996,
+      "spot": 6242.14,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-05",
+      "zero_rate_5y": 0.03430058334601073
+    },
+    {
+      "atm_fwd_vol_1y": 0.172959778499665,
+      "atm_fwd_vol_5y": 0.17529263701022216,
+      "calibration_rmse_vol_points": 0.16886234214995946,
+      "coupon_solved": 0.06467383145003426,
+      "coupon_solved_stderr": 0.00021914466680253886,
+      "div_yield_5y": 0.02117338501954879,
+      "skew_90_110_1y": 4.536906597913559,
+      "skew_90_110_5y": 2.0507626258034346,
+      "spot": 6272.23,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-06",
+      "zero_rate_5y": 0.03415206247841898
+    },
+    {
+      "atm_fwd_vol_1y": 0.17614075620535447,
+      "atm_fwd_vol_5y": 0.1779378937417607,
+      "calibration_rmse_vol_points": 0.1553353243707003,
+      "coupon_solved": 0.06621504204858102,
+      "coupon_solved_stderr": 0.00022302521358434242,
+      "div_yield_5y": 0.02186975817953372,
+      "skew_90_110_1y": 4.593593740933974,
+      "skew_90_110_5y": 2.075265540591073,
+      "spot": 6180.29,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-07",
+      "zero_rate_5y": 0.03409007901323196
+    },
+    {
+      "atm_fwd_vol_1y": 0.17746082694781173,
+      "atm_fwd_vol_5y": 0.17827685704395613,
+      "calibration_rmse_vol_points": 0.1594889633432297,
+      "coupon_solved": 0.066568923569739,
+      "coupon_solved_stderr": 0.00022543995426328059,
+      "div_yield_5y": 0.02173954339671417,
+      "skew_90_110_1y": 4.555706674491239,
+      "skew_90_110_5y": 2.127979465582064,
+      "spot": 6126.73,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-08",
+      "zero_rate_5y": 0.03444984285493223
+    },
+    {
+      "atm_fwd_vol_1y": 0.17377933650840677,
+      "atm_fwd_vol_5y": 0.1765848980822418,
+      "calibration_rmse_vol_points": 0.1373333720698339,
+      "coupon_solved": 0.06559395180619597,
+      "coupon_solved_stderr": 0.00022212522001199337,
+      "div_yield_5y": 0.02169539747082708,
+      "skew_90_110_1y": 4.478094267558924,
+      "skew_90_110_5y": 2.1257594220340015,
+      "spot": 6173.37,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-09",
+      "zero_rate_5y": 0.034216947793061045
+    },
+    {
+      "atm_fwd_vol_1y": 0.1729552793847515,
+      "atm_fwd_vol_5y": 0.17643515232573798,
+      "calibration_rmse_vol_points": 0.21848974764894893,
+      "coupon_solved": 0.06520258614315876,
+      "coupon_solved_stderr": 0.00021971799060744877,
+      "div_yield_5y": 0.022008471126711567,
+      "skew_90_110_1y": 4.500669327105852,
+      "skew_90_110_5y": 2.0207756866628457,
+      "spot": 6201.21,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-12",
+      "zero_rate_5y": 0.03425502356281291
+    },
+    {
+      "atm_fwd_vol_1y": 0.1729919189844029,
+      "atm_fwd_vol_5y": 0.17603928441424485,
+      "calibration_rmse_vol_points": 0.21731398751868503,
+      "coupon_solved": 0.06501242176307886,
+      "coupon_solved_stderr": 0.00021925200784528607,
+      "div_yield_5y": 0.021801816170174588,
+      "skew_90_110_1y": 4.498601412945985,
+      "skew_90_110_5y": 2.034587089168474,
+      "spot": 6167.01,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-13",
+      "zero_rate_5y": 0.03416274382396002
+    },
+    {
+      "atm_fwd_vol_1y": 0.17263678411082148,
+      "atm_fwd_vol_5y": 0.17508826374099237,
+      "calibration_rmse_vol_points": 0.19813803101604832,
+      "coupon_solved": 0.06488293342861502,
+      "coupon_solved_stderr": 0.00021946800724959064,
+      "div_yield_5y": 0.02143032457968331,
+      "skew_90_110_1y": 4.588117349092036,
+      "skew_90_110_5y": 2.053551981799187,
+      "spot": 6190.37,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-14",
+      "zero_rate_5y": 0.034152664883132594
+    },
+    {
+      "atm_fwd_vol_1y": 0.17327782365316485,
+      "atm_fwd_vol_5y": 0.17558332968055523,
+      "calibration_rmse_vol_points": 0.1408992731653261,
+      "coupon_solved": 0.06538239049787037,
+      "coupon_solved_stderr": 0.00022034217611073924,
+      "div_yield_5y": 0.021920065840430495,
+      "skew_90_110_1y": 4.598781166910457,
+      "skew_90_110_5y": 2.0808948570724404,
+      "spot": 6168.26,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-15",
+      "zero_rate_5y": 0.03373404750226481
+    },
+    {
+      "atm_fwd_vol_1y": 0.16947059186708308,
+      "atm_fwd_vol_5y": 0.17389552576218825,
+      "calibration_rmse_vol_points": 0.1281965319260089,
+      "coupon_solved": 0.06440985971744818,
+      "coupon_solved_stderr": 0.00021908044148319229,
+      "div_yield_5y": 0.021624128095232186,
+      "skew_90_110_1y": 4.495783619967305,
+      "skew_90_110_5y": 2.1410810105789073,
+      "spot": 6204.23,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-16",
+      "zero_rate_5y": 0.03405457328772997
+    },
+    {
+      "atm_fwd_vol_1y": 0.1714783236050236,
+      "atm_fwd_vol_5y": 0.17539798651093272,
+      "calibration_rmse_vol_points": 0.15709925254596052,
+      "coupon_solved": 0.06577909498582596,
+      "coupon_solved_stderr": 0.00022155684448276765,
+      "div_yield_5y": 0.02202525121531534,
+      "skew_90_110_1y": 4.691017030583527,
+      "skew_90_110_5y": 2.119469522956691,
+      "spot": 6144.81,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-19",
+      "zero_rate_5y": 0.03424024016147413
+    },
+    {
+      "atm_fwd_vol_1y": 0.17195370583240452,
+      "atm_fwd_vol_5y": 0.17522582862922279,
+      "calibration_rmse_vol_points": 0.17605374887646436,
+      "coupon_solved": 0.06583713621816716,
+      "coupon_solved_stderr": 0.00022330087677077716,
+      "div_yield_5y": 0.021836393803594034,
+      "skew_90_110_1y": 4.813991257508047,
+      "skew_90_110_5y": 2.1054640612114484,
+      "spot": 6121.66,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-20",
+      "zero_rate_5y": 0.03396169955107878
+    },
+    {
+      "atm_fwd_vol_1y": 0.1696652145692484,
+      "atm_fwd_vol_5y": 0.17260144063149632,
+      "calibration_rmse_vol_points": 0.12426680249207263,
+      "coupon_solved": 0.06480500801279905,
+      "coupon_solved_stderr": 0.00021871042841816281,
+      "div_yield_5y": 0.02192364636074062,
+      "skew_90_110_1y": 4.6340701590659865,
+      "skew_90_110_5y": 2.106782543646826,
+      "spot": 6207.52,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-21",
+      "zero_rate_5y": 0.03427354895758445
+    },
+    {
+      "atm_fwd_vol_1y": 0.17500913659079487,
+      "atm_fwd_vol_5y": 0.1759537070905112,
+      "calibration_rmse_vol_points": 0.15962573286382858,
+      "coupon_solved": 0.06587303726197351,
+      "coupon_solved_stderr": 0.00022483433867187351,
+      "div_yield_5y": 0.02212304240766373,
+      "skew_90_110_1y": 4.71094047577382,
+      "skew_90_110_5y": 2.145474543801243,
+      "spot": 6087.01,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-22",
+      "zero_rate_5y": 0.033782656538499004
+    },
+    {
+      "atm_fwd_vol_1y": 0.17770774360762054,
+      "atm_fwd_vol_5y": 0.1774983973823922,
+      "calibration_rmse_vol_points": 0.14332635739402283,
+      "coupon_solved": 0.06727008071342487,
+      "coupon_solved_stderr": 0.00022773574292663648,
+      "div_yield_5y": 0.02262404325307807,
+      "skew_90_110_1y": 4.924600225554338,
+      "skew_90_110_5y": 2.1700436931999496,
+      "spot": 6068.22,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-23",
+      "zero_rate_5y": 0.03364599070697581
+    },
+    {
+      "atm_fwd_vol_1y": 0.17556390464318358,
+      "atm_fwd_vol_5y": 0.17511498909048845,
+      "calibration_rmse_vol_points": 0.11205636356826389,
+      "coupon_solved": 0.06560525707982436,
+      "coupon_solved_stderr": 0.00022211404052047837,
+      "div_yield_5y": 0.02150854973411188,
+      "skew_90_110_1y": 4.823957588137476,
+      "skew_90_110_5y": 2.0614500192452088,
+      "spot": 6116.23,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-26",
+      "zero_rate_5y": 0.033755216254841965
+    },
+    {
+      "atm_fwd_vol_1y": 0.17509303254968253,
+      "atm_fwd_vol_5y": 0.17564410635505842,
+      "calibration_rmse_vol_points": 0.18365411319150265,
+      "coupon_solved": 0.06614460973490363,
+      "coupon_solved_stderr": 0.00022370182962569418,
+      "div_yield_5y": 0.0215171328080651,
+      "skew_90_110_1y": 4.883570690190261,
+      "skew_90_110_5y": 2.102421009938718,
+      "spot": 6164.69,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-27",
+      "zero_rate_5y": 0.033761179549086875
+    },
+    {
+      "atm_fwd_vol_1y": 0.1748820886732235,
+      "atm_fwd_vol_5y": 0.1763047891160164,
+      "calibration_rmse_vol_points": 0.0922159212414139,
+      "coupon_solved": 0.066131876534759,
+      "coupon_solved_stderr": 0.00022492032521007123,
+      "div_yield_5y": 0.021808508478263905,
+      "skew_90_110_1y": 4.768937904894885,
+      "skew_90_110_5y": 2.137602947547923,
+      "spot": 6167.81,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-28",
+      "zero_rate_5y": 0.03383563384678193
+    },
+    {
+      "atm_fwd_vol_1y": 0.17270415288883129,
+      "atm_fwd_vol_5y": 0.17498366848172928,
+      "calibration_rmse_vol_points": 0.11867826658227869,
+      "coupon_solved": 0.0648217187315009,
+      "coupon_solved_stderr": 0.00022260063781921096,
+      "div_yield_5y": 0.021565417876078012,
+      "skew_90_110_1y": 4.659916910028963,
+      "skew_90_110_5y": 2.1012576350402656,
+      "spot": 6207.07,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-10-29",
+      "zero_rate_5y": 0.03354240797382365
+    },
+    {
+      "atm_fwd_vol_1y": 0.17722768506194833,
+      "atm_fwd_vol_5y": 0.17769317074713736,
+      "calibration_rmse_vol_points": 0.20002040059049808,
+      "coupon_solved": 0.06705964868970703,
+      "coupon_solved_stderr": 0.00022842554524342288,
+      "div_yield_5y": 0.021860103771749594,
+      "skew_90_110_1y": 4.86328366192543,
+      "skew_90_110_5y": 2.213117055176181,
+      "spot": 6131.31,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-10-30",
+      "zero_rate_5y": 0.0333573389191255
+    },
+    {
+      "atm_fwd_vol_1y": 0.1748122065716078,
+      "atm_fwd_vol_5y": 0.17498590919450555,
+      "calibration_rmse_vol_points": 0.1261369506321829,
+      "coupon_solved": 0.06530399093310342,
+      "coupon_solved_stderr": 0.00022347189643793695,
+      "div_yield_5y": 0.021542465587899462,
+      "skew_90_110_1y": 4.869015768061047,
+      "skew_90_110_5y": 2.121815347049477,
+      "spot": 6176.06,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-02",
+      "zero_rate_5y": 0.03297912266837518
+    },
+    {
+      "atm_fwd_vol_1y": 0.17579427908813855,
+      "atm_fwd_vol_5y": 0.17676673089400144,
+      "calibration_rmse_vol_points": 0.1474834304549345,
+      "coupon_solved": 0.06608864380317844,
+      "coupon_solved_stderr": 0.00022617776173866614,
+      "div_yield_5y": 0.021419475943788267,
+      "skew_90_110_1y": 4.883719296768691,
+      "skew_90_110_5y": 2.1245098923794807,
+      "spot": 6144.56,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-03",
+      "zero_rate_5y": 0.033167309321017975
+    },
+    {
+      "atm_fwd_vol_1y": 0.170866602499902,
+      "atm_fwd_vol_5y": 0.17414731291875446,
+      "calibration_rmse_vol_points": 0.12600326107700424,
+      "coupon_solved": 0.06423690562784269,
+      "coupon_solved_stderr": 0.00022213176365497525,
+      "div_yield_5y": 0.021851788044018945,
+      "skew_90_110_1y": 4.745208519986161,
+      "skew_90_110_5y": 2.1110521855513347,
+      "spot": 6265.71,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-04",
+      "zero_rate_5y": 0.03249915697754667
+    },
+    {
+      "atm_fwd_vol_1y": 0.1755782542689118,
+      "atm_fwd_vol_5y": 0.17454191085198287,
+      "calibration_rmse_vol_points": 0.15074100485023897,
+      "coupon_solved": 0.06519736109514664,
+      "coupon_solved_stderr": 0.00022380746490686045,
+      "div_yield_5y": 0.022179796440275044,
+      "skew_90_110_1y": 4.777559373346913,
+      "skew_90_110_5y": 2.123544431197727,
+      "spot": 6231.54,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-05",
+      "zero_rate_5y": 0.03224524415875014
+    },
+    {
+      "atm_fwd_vol_1y": 0.17656789667848327,
+      "atm_fwd_vol_5y": 0.1762688544881827,
+      "calibration_rmse_vol_points": 0.17576859381118465,
+      "coupon_solved": 0.06700965310581879,
+      "coupon_solved_stderr": 0.00023097571237277542,
+      "div_yield_5y": 0.022414081276268413,
+      "skew_90_110_1y": 5.0809640588113965,
+      "skew_90_110_5y": 2.2947463560102355,
+      "spot": 6170.49,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-11-06",
+      "zero_rate_5y": 0.03227145852108432
+    },
+    {
+      "atm_fwd_vol_1y": 0.17327512441267126,
+      "atm_fwd_vol_5y": 0.17511697480106403,
+      "calibration_rmse_vol_points": 0.1281845913104654,
+      "coupon_solved": 0.06505582794220155,
+      "coupon_solved_stderr": 0.00022422079046222242,
+      "div_yield_5y": 0.021770853753677925,
+      "skew_90_110_1y": 4.778455421660205,
+      "skew_90_110_5y": 2.1637017870718314,
+      "spot": 6290.45,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-09",
+      "zero_rate_5y": 0.032288129163696964
+    },
+    {
+      "atm_fwd_vol_1y": 0.1720987679742554,
+      "atm_fwd_vol_5y": 0.17422443251252442,
+      "calibration_rmse_vol_points": 0.15488095623813988,
+      "coupon_solved": 0.0647788784959115,
+      "coupon_solved_stderr": 0.00022289843399192347,
+      "div_yield_5y": 0.02113199051862532,
+      "skew_90_110_1y": 4.725913399703558,
+      "skew_90_110_5y": 2.1541218124526003,
+      "spot": 6327.87,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-10",
+      "zero_rate_5y": 0.032972255453390956
+    },
+    {
+      "atm_fwd_vol_1y": 0.17007551475526164,
+      "atm_fwd_vol_5y": 0.17299944108138338,
+      "calibration_rmse_vol_points": 0.1518227396394364,
+      "coupon_solved": 0.06434041216877882,
+      "coupon_solved_stderr": 0.00021987257801803976,
+      "div_yield_5y": 0.021487137509172735,
+      "skew_90_110_1y": 4.645177237577047,
+      "skew_90_110_5y": 2.116796342251179,
+      "spot": 6393.39,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-11",
+      "zero_rate_5y": 0.03298668149883635
+    },
+    {
+      "atm_fwd_vol_1y": 0.16880263044812674,
+      "atm_fwd_vol_5y": 0.17432400716915,
+      "calibration_rmse_vol_points": 0.1754773938016874,
+      "coupon_solved": 0.06493981013530029,
+      "coupon_solved_stderr": 0.00022320191266778414,
+      "div_yield_5y": 0.021408677983475108,
+      "skew_90_110_1y": 4.689640268807283,
+      "skew_90_110_5y": 2.1821722552386764,
+      "spot": 6398.98,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-12",
+      "zero_rate_5y": 0.033303621587835015
+    },
+    {
+      "atm_fwd_vol_1y": 0.16994709916855227,
+      "atm_fwd_vol_5y": 0.17579442874276427,
+      "calibration_rmse_vol_points": 0.1847088743261079,
+      "coupon_solved": 0.06537424134771296,
+      "coupon_solved_stderr": 0.0002221533695973833,
+      "div_yield_5y": 0.02197764849615119,
+      "skew_90_110_1y": 4.706691489808021,
+      "skew_90_110_5y": 2.052974260064058,
+      "spot": 6386.86,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-11-13",
+      "zero_rate_5y": 0.033481497259121834
+    },
+    {
+      "atm_fwd_vol_1y": 0.17074915429348314,
+      "atm_fwd_vol_5y": 0.17489350473290513,
+      "calibration_rmse_vol_points": 0.277014356950329,
+      "coupon_solved": 0.0654150308466807,
+      "coupon_solved_stderr": 0.00022494749701292178,
+      "div_yield_5y": 0.021618950647430694,
+      "skew_90_110_1y": 4.7095218746567244,
+      "skew_90_110_5y": 2.2176264830292283,
+      "spot": 6348.35,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-11-16",
+      "zero_rate_5y": 0.03352557726544929
+    },
+    {
+      "atm_fwd_vol_1y": 0.17789076833511744,
+      "atm_fwd_vol_5y": 0.17966918592259393,
+      "calibration_rmse_vol_points": 0.39856903599761156,
+      "coupon_solved": 0.06773009947887652,
+      "coupon_solved_stderr": 0.00023144486629111556,
+      "div_yield_5y": 0.021949652755371245,
+      "skew_90_110_1y": 4.935343851085844,
+      "skew_90_110_5y": 2.2076545099532217,
+      "spot": 6212.11,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-17",
+      "zero_rate_5y": 0.03329571898332028
+    },
+    {
+      "atm_fwd_vol_1y": 0.17845782507845648,
+      "atm_fwd_vol_5y": 0.18059090852085202,
+      "calibration_rmse_vol_points": 0.37623459093916584,
+      "coupon_solved": 0.0682656547910155,
+      "coupon_solved_stderr": 0.00023248032755641496,
+      "div_yield_5y": 0.02245145340254485,
+      "skew_90_110_1y": 4.899180916825848,
+      "skew_90_110_5y": 2.169057386540879,
+      "spot": 6154.39,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-18",
+      "zero_rate_5y": 0.03326699628370871
+    },
+    {
+      "atm_fwd_vol_1y": 0.17954511959773065,
+      "atm_fwd_vol_5y": 0.18050060466225318,
+      "calibration_rmse_vol_points": 0.2642172696953502,
+      "coupon_solved": 0.06862369440423693,
+      "coupon_solved_stderr": 0.00023014476756769,
+      "div_yield_5y": 0.022879773652977237,
+      "skew_90_110_1y": 4.930360257380381,
+      "skew_90_110_5y": 2.0606961961679717,
+      "spot": 6113.86,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-19",
+      "zero_rate_5y": 0.0336730586558997
+    },
+    {
+      "atm_fwd_vol_1y": 0.19098442750585568,
+      "atm_fwd_vol_5y": 0.18741568666159655,
+      "calibration_rmse_vol_points": 0.14390016843824274,
+      "coupon_solved": 0.0728822797630093,
+      "coupon_solved_stderr": 0.0002474061968855414,
+      "div_yield_5y": 0.023506775034811033,
+      "skew_90_110_1y": 5.168570609775755,
+      "skew_90_110_5y": 2.263483900373306,
+      "spot": 5941.95,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-11-20",
+      "zero_rate_5y": 0.03280732376912352
+    },
+    {
+      "atm_fwd_vol_1y": 0.18151401354023927,
+      "atm_fwd_vol_5y": 0.18241782969482404,
+      "calibration_rmse_vol_points": 0.17249819201949076,
+      "coupon_solved": 0.06860545523469619,
+      "coupon_solved_stderr": 0.00023465742215502726,
+      "div_yield_5y": 0.022843349221033454,
+      "skew_90_110_1y": 4.976130169129184,
+      "skew_90_110_5y": 2.020077171566112,
+      "spot": 6074.47,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-23",
+      "zero_rate_5y": 0.032693724278142204
+    },
+    {
+      "atm_fwd_vol_1y": 0.18816464788969423,
+      "atm_fwd_vol_5y": 0.18670226611893165,
+      "calibration_rmse_vol_points": 0.24849303430550876,
+      "coupon_solved": 0.07165617097785491,
+      "coupon_solved_stderr": 0.0002420279688353695,
+      "div_yield_5y": 0.023185300209801932,
+      "skew_90_110_1y": 5.292687142982078,
+      "skew_90_110_5y": 2.0270400849142725,
+      "spot": 6003.76,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-24",
+      "zero_rate_5y": 0.03250517186636109
+    },
+    {
+      "atm_fwd_vol_1y": 0.19626591474339095,
+      "atm_fwd_vol_5y": 0.19050701184937757,
+      "calibration_rmse_vol_points": 0.11791743340710686,
+      "coupon_solved": 0.07437717353379564,
+      "coupon_solved_stderr": 0.0002554970400162952,
+      "div_yield_5y": 0.0230987519975428,
+      "skew_90_110_1y": 5.401513661423102,
+      "skew_90_110_5y": 2.3392703667265815,
+      "spot": 5894.46,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-25",
+      "zero_rate_5y": 0.03192908226847442
+    },
+    {
+      "atm_fwd_vol_1y": 0.1870393373303217,
+      "atm_fwd_vol_5y": 0.18566946986544722,
+      "calibration_rmse_vol_points": 0.2018261852616378,
+      "coupon_solved": 0.0717844113912184,
+      "coupon_solved_stderr": 0.00024481386583195087,
+      "div_yield_5y": 0.022905923792257643,
+      "skew_90_110_1y": 5.3919011463715165,
+      "skew_90_110_5y": 2.25020269616035,
+      "spot": 6014.74,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-11-26",
+      "zero_rate_5y": 0.032293069689707146
+    },
+    {
+      "atm_fwd_vol_1y": 0.18249596175688404,
+      "atm_fwd_vol_5y": 0.18268325716059836,
+      "calibration_rmse_vol_points": 0.2244732722834163,
+      "coupon_solved": 0.07064463833921136,
+      "coupon_solved_stderr": 0.00024104005959471288,
+      "div_yield_5y": 0.02298900942115862,
+      "skew_90_110_1y": 5.442962792229849,
+      "skew_90_110_5y": 2.226930234474836,
+      "spot": 6089.2,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-11-27",
+      "zero_rate_5y": 0.03224771076930684
+    },
+    {
+      "atm_fwd_vol_1y": 0.1812625160725638,
+      "atm_fwd_vol_5y": 0.18469528694866794,
+      "calibration_rmse_vol_points": 0.2140771284301966,
+      "coupon_solved": 0.06948807554999653,
+      "coupon_solved_stderr": 0.0002371700555760685,
+      "div_yield_5y": 0.023073164148095168,
+      "skew_90_110_1y": 5.15274590400073,
+      "skew_90_110_5y": 2.0156036894915075,
+      "spot": 6092.09,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-11-30",
+      "zero_rate_5y": 0.03206946535156249
+    },
+    {
+      "atm_fwd_vol_1y": 0.17417573992136523,
+      "atm_fwd_vol_5y": 0.17909012333394073,
+      "calibration_rmse_vol_points": 0.1555609505104149,
+      "coupon_solved": 0.06768198205591497,
+      "coupon_solved_stderr": 0.0002317339177539299,
+      "div_yield_5y": 0.022988067273455096,
+      "skew_90_110_1y": 4.960678715795802,
+      "skew_90_110_5y": 2.183006665455969,
+      "spot": 6137.36,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-12-01",
+      "zero_rate_5y": 0.03276578301278055
+    },
+    {
+      "atm_fwd_vol_1y": 0.17226633446752504,
+      "atm_fwd_vol_5y": 0.17621747398493184,
+      "calibration_rmse_vol_points": 0.12885193758854271,
+      "coupon_solved": 0.06630991123566152,
+      "coupon_solved_stderr": 0.0002270349043241707,
+      "div_yield_5y": 0.022378347191899045,
+      "skew_90_110_1y": 4.855645393405328,
+      "skew_90_110_5y": 2.2048515488220124,
+      "spot": 6210.59,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-12-02",
+      "zero_rate_5y": 0.0327150555346927
+    },
+    {
+      "atm_fwd_vol_1y": 0.17150092097801173,
+      "atm_fwd_vol_5y": 0.17639859079290787,
+      "calibration_rmse_vol_points": 0.12362330350790136,
+      "coupon_solved": 0.066316472171522,
+      "coupon_solved_stderr": 0.00022780344637856245,
+      "div_yield_5y": 0.02242773113976616,
+      "skew_90_110_1y": 4.908286093711064,
+      "skew_90_110_5y": 2.2292759603653955,
+      "spot": 6221.01,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-12-03",
+      "zero_rate_5y": 0.03267074056885537
+    },
+    {
+      "atm_fwd_vol_1y": 0.17130722836265883,
+      "atm_fwd_vol_5y": 0.1762069999113135,
+      "calibration_rmse_vol_points": 0.1564047014967388,
+      "coupon_solved": 0.06584617742228042,
+      "coupon_solved_stderr": 0.00022595615282039051,
+      "div_yield_5y": 0.022568296570170024,
+      "skew_90_110_1y": 4.83673108009447,
+      "skew_90_110_5y": 2.1878037719067933,
+      "spot": 6201.54,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-12-04",
+      "zero_rate_5y": 0.03223413162720555
+    },
+    {
+      "atm_fwd_vol_1y": 0.1742417291454389,
+      "atm_fwd_vol_5y": 0.17787799659354447,
+      "calibration_rmse_vol_points": 0.14332193062167098,
+      "coupon_solved": 0.06701346558507018,
+      "coupon_solved_stderr": 0.00023047159806553435,
+      "div_yield_5y": 0.022821657082045452,
+      "skew_90_110_1y": 4.886187027237615,
+      "skew_90_110_5y": 2.2484620067355356,
+      "spot": 6188.39,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-12-07",
+      "zero_rate_5y": 0.03215007606490273
+    },
+    {
+      "atm_fwd_vol_1y": 0.17526560360471868,
+      "atm_fwd_vol_5y": 0.17839606151167522,
+      "calibration_rmse_vol_points": 0.15572849820138465,
+      "coupon_solved": 0.06722073629872627,
+      "coupon_solved_stderr": 0.0002323906260576526,
+      "div_yield_5y": 0.022790725579091436,
+      "skew_90_110_1y": 4.954048846993853,
+      "skew_90_110_5y": 2.2742646554745254,
+      "spot": 6173.87,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-12-08",
+      "zero_rate_5y": 0.03174472846146207
+    },
+    {
+      "atm_fwd_vol_1y": 0.17232140004617305,
+      "atm_fwd_vol_5y": 0.17730518160865882,
+      "calibration_rmse_vol_points": 0.20189166853014323,
+      "coupon_solved": 0.06624151643189555,
+      "coupon_solved_stderr": 0.00022919539807399135,
+      "div_yield_5y": 0.02266496626645533,
+      "skew_90_110_1y": 4.888751209825709,
+      "skew_90_110_5y": 2.2074111241105143,
+      "spot": 6210.3,
+      "spot_source": "sx5e_history",
+      "valuation_date": "2026-12-09",
+      "zero_rate_5y": 0.031585256839319405
+    },
+    {
+      "atm_fwd_vol_1y": 0.17605145299860114,
+      "atm_fwd_vol_5y": 0.17823202619884868,
+      "calibration_rmse_vol_points": 0.23707585226626923,
+      "coupon_solved": 0.06684819755045215,
+      "coupon_solved_stderr": 0.00022936779156186774,
+      "div_yield_5y": 0.023267675682716725,
+      "skew_90_110_1y": 4.974464432418377,
+      "skew_90_110_5y": 2.084098442033064,
+      "spot": 6120.96,
+      "spot_source": "eurex_overview",
+      "valuation_date": "2026-12-10",
+      "zero_rate_5y": 0.031304465894271834
+    }
+  ],
+  "runtime_seconds": 66.24033662500005,
+  "schema_version": 1,
+  "skipped_dates": [],
+  "summary": {
+    "coupon_max": {
+      "date": "2026-11-25",
+      "stderr": 0.0002554970400162952,
+      "value": 0.07437717353379564
+    },
+    "coupon_min": {
+      "date": "2026-11-04",
+      "stderr": 0.00022213176365497525,
+      "value": 0.06423690562784269
+    },
+    "drift_limit_bp": 150.0,
+    "drift_limit_reason": null,
+    "first_date": "2026-09-28",
+    "largest_abs_weekly_move_over_drift_limit": 0.5378174865422747,
+    "largest_daily_move_bp": {
+      "date": "2026-11-23",
+      "from": "2026-11-20",
+      "stderr": 0.5019328810127309,
+      "value": -42.76824528313114
+    },
+    "last_date": "2026-12-10",
+    "max_telescoping_residual_bp": 3.552713678800501e-15,
+    "n_daily_moves": 53,
+    "n_dates": 54,
+    "n_moves": 53,
+    "weekly_move_quantiles_bp": {
+      "definition": "coupon change between a date and the date 5 TARGET business days later, both with a row (overlapping windows); stderr_upper_bound_bp: sum of the paired standard errors of the daily moves between them (an upper bound of the Monte Carlo standard error)",
+      "largest_abs": {
+        "change_bp": -80.6726229813412,
+        "from": "2026-11-25",
+        "stderr_upper_bound_bp": 2.0299804482102757,
+        "to": "2026-12-02"
+      },
+      "max": 75.08038415296348,
+      "min": -80.6726229813412,
+      "n": 49,
+      "quantiles": {
+        "0.05": -44.68752118934541,
+        "0.25": -11.50401297596096,
+        "0.5": -0.6839480376596985,
+        "0.75": 5.765088426672032,
+        "0.95": 39.257399482817036
+      }
+    }
+  },
+  "units": {
+    "atm_fwd_vol_1y, atm_fwd_vol_5y": "decimal implied vol at K = F(T)",
+    "calibration_rmse_vol_points": "vol points, unweighted, surface against the fitted quotes",
+    "coupon_solved, coupon_solved_stderr": "decimal per annum (0.067 = 6.7%)",
+    "moves.*_bp": "basis points of annual coupon (1 bp = 0.0001 per annum)",
+    "skew_90_110_1y, skew_90_110_5y": "vol points, sigma(0.9 F) - sigma(1.1 F)",
+    "spot": "index points",
+    "zero_rate_5y, div_yield_5y": "decimal, continuously compounded (div_yield: implied by the forward curve, absorbs repo)"
+  },
+  "valuation_date": "2026-12-10"
+}

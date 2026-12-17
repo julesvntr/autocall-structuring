@@ -1,0 +1,2630 @@
+{
+  "assumptions": [
+    "Each launch strikes at the close of its launch date and issues at par; observations are at closes; cash flows are paid on the observation date (no payment lag).",
+    "Observation i is the first trading date on or after the calendar anniversary of the launch; a 29 Feb anniversary is clipped to 28 Feb in common years (Excel EDATE convention).",
+    "Right-censoring: launches whose last observation falls after the last data date are excluded and counted, never kept as partial outcomes.",
+    "IRR is the effective annual rate of an investor who pays 100% at launch and receives the note's cash flows (ACT/365): no issuer default, no fees or issue premium, no tax, no financing cost.",
+    "Coupon 0.0670 (results/metrics/pricing.json: coupon_quoted). The same coupon is applied to every variant and to the worst-of so that only the structure changes; every launch issues at par, but the coupon solved for each variant at the same model value would differ, so the variants do not carry the same margin.",
+    "Launch window: launches start on 2000-01-03, the first date of the basket closes (data/processed/basket_closes.csv), so the SX5E and the worst-of share one window. The SX5E file starts on 1986-12-31; values before the index's launch on 1998-02-26 are STOXX back-calculations. With about 5.4 independent windows the start date moves the frequencies: scenario sx5e_base_full_history launches the same note from 1986-12-31 (8879 launches, about 8.0 independent windows): capital loss on 3.2% of launches against 5.1% from 2000-01-03.",
+    "The coupon is also held fixed across launch dates: today's terms are replayed on history. A note actually issued in 2000 or 2007 would have carried the coupon of its own market (rates, volatility, dividends), so the IRR figures are those of the 2026 terms, not of historical issues; call, loss and life statistics do not depend on the coupon.",
+    "Coupon barrier 80% of the initial level is a design choice of the reference product (a conditional coupon with memory needs a level; docs/design.md).",
+    "SX5E is the price index: no dividend reinvestment, matching the payoff. Stock closes are split-adjusted and not dividend-adjusted. Spin-offs are not adjusted (e.g. Arkema from Total in 2006, EUROAPI from Sanofi in 2022), whereas a term sheet would adjust the initial level.",
+    "Stock calendar: Yahoo bars on TARGET closing days (Euronext shut; Yahoo mostly repeats the previous close there) are dropped (TTE.PA 31, MC.PA 31, SAN.PA 31), and 8 dates on which all three stocks repeat their previous close (carried-forward missing sessions) are dropped from the basket.",
+    "Worst-of basket (TotalEnergies, LVMH, Sanofi) is the one set in docs/design.md; it is a single basket, not a sample of baskets, so its result is one case and not a general worst-of statistic. All three are large caps that still exist today (survivorship): the worst-of loss frequency is flattered relative to a basket drawn ex ante in 2000.",
+    "Windows overlap: consecutive launches share almost the whole price path. The 5556 launches carry about 5.4 independent 5-year windows, so frequencies are descriptive of one history and carry no confidence interval.",
+    "Historical frequencies are real-world outcomes of one sample; they are not risk-neutral probabilities and must not be compared with the Monte Carlo prices as like-for-like.",
+    "Calendar: the STOXX file is cleaned of non-trading days by the rule in autocall.backtest.history; after 2016-10-04 the closes are Yahoo's (exchange ZRH, SIX calendar) except 66 rows from the official rolling 3-month STOXX file (data.sx5e.rows_by_source), and that calendar omits 47 weekdays that are not TARGET holidays (data.sx5e.tail_weekdays_missing_not_target_holiday), by SIX holiday: Ascension 10, Whit Monday 10, 2 Jan 8, 1 Aug 7, 24 Dec 6, 31 Dec 6. On the 2007-2016 overlap the official file has closes on 56 days missing from Yahoo (other 14, Whit Monday 10, Ascension 9, 1 Aug 7, 2 Jan 6, 24 Dec 5, 31 Dec 5), so STOXX does publish on these days and the tail calendar is incomplete. In the base case this moves 183 of 27780 observation dates (148 launches) later by at most 2 euro-area trading days, and removes 23 launch dates.",
+    "On the 2007-2016 overlap Yahoo disagrees with the official file on a few days (listed in data.splice_validation); the official file is used there.",
+    "sx5e_decrement_5pct: SYNTHETIC index, gross return x exp(-0.05 t) with t in years = calendar days since 1986-12-31 / 365 (ACT/365), so decrement / gross return = exp(-0.05 t) exactly; a continuous-compounding stand-in for EURO iSTOXX 50 Decrement 5% (ISXE50D5), whose official history is licensed STOXX data and is not used and whose official percentage-decrement formula and day count were not checked here. Its fixings are used in place of the SX5E price fixings by the same payoff (autocall.product), with the reference terms and the price-index note's coupon.",
+    "Gross-return series: SX5T, the NET return index, up to 2015-12-17; from 2015-12-18 the SX5E price index plus the daily STOXX distribution points (gross, before withholding tax), reinvested at the ex-date close; the level is continuous at the switch and the return basis is not (net, then gross). Net return is below gross return, so before the switch the decrement index is understated and the loss frequency overstated; 6092 launches lie entirely on the net segment, 1234 cross the switch and 1473 lie entirely on the gross segment (net_gross_switch, by_window_basis). Dividend coverage is verified by autocall.backtest.history.dividend_coverage (index.dividend_coverage).",
+    "The free SX5T series has no value from 2015-12-18 to 2026-07-23; the chain bridges it with SX5E and the dividend points, and a launch is kept only if no gap longer than 10 calendar days lies in its scheduled window (0 launches excluded). The three tables (price index, gross return, decrement) run on the 10056 dates present in both the chain and the SX5E file (80 SX5E dates are absent from the chain, mostly SIX holidays missing from the free SX5T source), so they launch and observe on the same dates; 403 of 43995 observation dates move later than on the full SX5E calendar."
+  ],
+  "coupon": {
+    "base_coupon": 0.067,
+    "grid_for_irr_statistics": [
+      0.05,
+      0.06,
+      0.07,
+      0.08,
+      0.09,
+      0.1
+    ],
+    "is_placeholder": false,
+    "source": "results/metrics/pricing.json: coupon_quoted"
+  },
+  "data": {
+    "launch_start": "2000-01-03",
+    "splice_validation": {
+      "date_of_max_relative_difference": "2011-07-21",
+      "dates_above_tolerance": [
+        "2007-12-24",
+        "2008-02-18",
+        "2008-11-14",
+        "2008-12-24",
+        "2008-12-31",
+        "2009-08-31",
+        "2011-07-14",
+        "2011-07-19",
+        "2011-07-21",
+        "2013-12-19"
+      ],
+      "join_return_last_stoxx_to_first_yahoo": -0.001062881663640769,
+      "max_relative_difference": 0.049909193838858945,
+      "max_relative_difference_last_365_days_of_overlap": 0.0,
+      "median_relative_difference": 0.0,
+      "n_common_days": 2380,
+      "n_days_above_tolerance": 10,
+      "n_days_above_tolerance_last_365_days_of_overlap": 0,
+      "n_days_spliced": 10136,
+      "n_stoxx_only_days_in_overlap": 56,
+      "n_yahoo_only_days_in_overlap": 0,
+      "n_yahoo_tail_days": 2526,
+      "n_yahoo_tail_weekdays_missing_not_target_holiday": 47,
+      "overlap_first_date": "2007-03-30",
+      "overlap_last_date": "2016-10-04",
+      "stoxx_calendar_cleaning": {
+        "dropped_non_positive": 0,
+        "dropped_stale_repeat": 2,
+        "dropped_target_closing_day": 61,
+        "dropped_weekend": 0,
+        "rows_in_file": 7673,
+        "rows_kept": 7610
+      },
+      "stoxx_first_date": "1986-12-31",
+      "stoxx_last_date": "2016-10-04",
+      "stoxx_only_days_in_overlap_by_holiday": {
+        "1 Aug": 7,
+        "2 Jan": 6,
+        "24 Dec": 5,
+        "31 Dec": 5,
+        "Ascension": 9,
+        "Whit Monday": 10,
+        "other": 14
+      },
+      "tolerance": 0.0005,
+      "yahoo_exchange": "ZRH",
+      "yahoo_file": "data/raw/yahoo/20261026/STOXX50E.csv",
+      "yahoo_first_date": "2007-03-30",
+      "yahoo_last_date": "2026-10-23",
+      "yahoo_tail_missing_by_holiday": {
+        "1 Aug": 7,
+        "2 Jan": 8,
+        "24 Dec": 6,
+        "31 Dec": 6,
+        "Ascension": 10,
+        "Whit Monday": 10
+      },
+      "yahoo_tail_weekdays_missing_not_target_holiday": [
+        "2017-01-02",
+        "2017-05-25",
+        "2017-06-05",
+        "2017-08-01",
+        "2018-01-02",
+        "2018-05-10",
+        "2018-05-21",
+        "2018-08-01",
+        "2018-12-24",
+        "2018-12-31",
+        "2019-01-02",
+        "2019-05-30",
+        "2019-06-10",
+        "2019-08-01",
+        "2019-12-24",
+        "2019-12-31",
+        "2020-01-02",
+        "2020-05-21",
+        "2020-06-01",
+        "2020-12-24",
+        "2020-12-31",
+        "2021-05-13",
+        "2021-05-24",
+        "2021-12-24",
+        "2021-12-31",
+        "2022-05-26",
+        "2022-06-06",
+        "2022-08-01",
+        "2023-01-02",
+        "2023-05-18",
+        "2023-05-29",
+        "2023-08-01",
+        "2024-01-02",
+        "2024-05-09",
+        "2024-05-20",
+        "2024-08-01",
+        "2024-12-24",
+        "2024-12-31",
+        "2025-01-02",
+        "2025-05-29",
+        "2025-06-09",
+        "2025-08-01",
+        "2025-12-24",
+        "2025-12-31",
+        "2026-01-02",
+        "2026-05-14",
+        "2026-05-25"
+      ]
+    },
+    "stocks": {
+      "calendar_cleaning": {
+        "basket": {
+          "dates_dropped_all_assets_unchanged": [
+            "2000-06-12",
+            "2000-07-14",
+            "2001-01-24",
+            "2001-01-26",
+            "2001-03-14",
+            "2001-05-11",
+            "2001-06-04",
+            "2001-12-31"
+          ],
+          "dropped_all_assets_unchanged": 8,
+          "n_common_dates": 6858,
+          "rows_kept": 6850
+        },
+        "per_stock": {
+          "MC.PA": {
+            "dropped_non_positive": 0,
+            "dropped_target_closing_day": 31,
+            "dropped_weekend": 0,
+            "rows_in_file": 6889,
+            "rows_kept": 6858
+          },
+          "SAN.PA": {
+            "dropped_non_positive": 0,
+            "dropped_target_closing_day": 31,
+            "dropped_weekend": 0,
+            "rows_in_file": 6889,
+            "rows_kept": 6858
+          },
+          "TTE.PA": {
+            "dropped_non_positive": 0,
+            "dropped_target_closing_day": 31,
+            "dropped_weekend": 0,
+            "rows_in_file": 6889,
+            "rows_kept": 6858
+          }
+        }
+      },
+      "file": "data/processed/basket_closes.csv",
+      "first_date": "2000-01-03",
+      "last_date": "2026-10-23",
+      "n_common_days": 6850,
+      "tickers": [
+        "TTE.PA",
+        "MC.PA",
+        "SAN.PA"
+      ]
+    },
+    "sx5e": {
+      "file": "data/processed/sx5e_history.csv",
+      "first_date": "1986-12-31",
+      "last_date": "2026-10-23",
+      "n_days": 10136,
+      "n_tail_weekdays_missing_not_target_holiday": 47,
+      "rows_by_source": {
+        "stoxx_3m": 66,
+        "stoxx_file": 7610,
+        "yahoo": 2460
+      },
+      "tail_missing_by_holiday": {
+        "1 Aug": 7,
+        "2 Jan": 8,
+        "24 Dec": 6,
+        "31 Dec": 6,
+        "Ascension": 10,
+        "Whit Monday": 10
+      },
+      "tail_weekdays_missing_not_target_holiday": [
+        "2017-01-02",
+        "2017-05-25",
+        "2017-06-05",
+        "2017-08-01",
+        "2018-01-02",
+        "2018-05-10",
+        "2018-05-21",
+        "2018-08-01",
+        "2018-12-24",
+        "2018-12-31",
+        "2019-01-02",
+        "2019-05-30",
+        "2019-06-10",
+        "2019-08-01",
+        "2019-12-24",
+        "2019-12-31",
+        "2020-01-02",
+        "2020-05-21",
+        "2020-06-01",
+        "2020-12-24",
+        "2020-12-31",
+        "2021-05-13",
+        "2021-05-24",
+        "2021-12-24",
+        "2021-12-31",
+        "2022-05-26",
+        "2022-06-06",
+        "2022-08-01",
+        "2023-01-02",
+        "2023-05-18",
+        "2023-05-29",
+        "2023-08-01",
+        "2024-01-02",
+        "2024-05-09",
+        "2024-05-20",
+        "2024-08-01",
+        "2024-12-24",
+        "2024-12-31",
+        "2025-01-02",
+        "2025-05-29",
+        "2025-06-09",
+        "2025-08-01",
+        "2025-12-24",
+        "2025-12-31",
+        "2026-01-02",
+        "2026-05-14",
+        "2026-05-25"
+      ]
+    },
+    "sx5e_yahoo_calendar_gap_impact_base_case": {
+      "max_delay_reference_trading_days": 2,
+      "n_launch_dates_missing": 23,
+      "n_launches_with_a_moved_observation": 148,
+      "n_observations": 27780,
+      "n_observations_moved": 183
+    }
+  },
+  "figures": [
+    "results/figures/backtest_sx5e_history.png",
+    "results/figures/backtest_life_distribution.png",
+    "results/figures/backtest_irr_by_launch.png",
+    "results/figures/backtest_worstof_vs_index.png",
+    "results/figures/backtest_decrement_vs_price.png"
+  ],
+  "generated_by": "scripts/run_backtest.py",
+  "provenance": {
+    "code_dirty": true,
+    "generated_at": "2026-10-27T07:12:11+00:00",
+    "git_commit": "5e894b2286cf7a7fc2552a318c1c14e0795d4da6",
+    "inputs": {},
+    "uv_lock_sha256": "c9d267f0bc3cd51b8d59a152a7c184fec1889c996b005ee9ca6df84a9d14abae",
+    "versions": {
+      "numpy": "2.5.4",
+      "python": "3.13.13",
+      "scipy": "1.18.1",
+      "torch": "2.14.1"
+    }
+  },
+  "scenarios": {
+    "sx5e_base": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.05368578155037226,
+        "irr_median": 0.06689615583536486,
+        "irr_min": -0.1378913450496605,
+        "irr_p5": -0.08433427418615767,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.051115910727141826,
+        "mean_coupons_paid": 0.11239020878329732
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.5534557235421166,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.5534557235421166,
+          0.11807055435565154,
+          0.0736141108711303,
+          0.06569474442044636,
+          0.18916486681065514
+        ],
+        "expected_life_years": 2.2190424766018717,
+        "expected_life_years_act365": 2.221761985068592,
+        "loss_given_loss_mean": 0.4423486120054723,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "loss_launch_clusters": [
+          {
+            "count": 80,
+            "end": "2000-06-26",
+            "n_runs": 9,
+            "start": "2000-02-03",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 29,
+            "end": "2007-02-26",
+            "n_runs": 2,
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 175,
+            "end": "2007-12-31",
+            "n_runs": 8,
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 2,
+            "end": "2000-02-04",
+            "start": "2000-02-03",
+            "worst_loss": 0.40678621584088404
+          },
+          {
+            "count": 5,
+            "end": "2000-02-14",
+            "start": "2000-02-08",
+            "worst_loss": 0.4136203505919923
+          },
+          {
+            "count": 1,
+            "end": "2000-02-17",
+            "start": "2000-02-17",
+            "worst_loss": 0.40026239277970155
+          },
+          {
+            "count": 15,
+            "end": "2000-03-14",
+            "start": "2000-02-23",
+            "worst_loss": 0.436262301982163
+          },
+          {
+            "count": 14,
+            "end": "2000-04-04",
+            "start": "2000-03-16",
+            "worst_loss": 0.4343848876914883
+          },
+          {
+            "count": 6,
+            "end": "2000-04-13",
+            "start": "2000-04-06",
+            "worst_loss": 0.4168026564387214
+          },
+          {
+            "count": 21,
+            "end": "2000-05-18",
+            "start": "2000-04-17",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 15,
+            "end": "2000-06-20",
+            "start": "2000-05-31",
+            "worst_loss": 0.42389768756041346
+          },
+          {
+            "count": 1,
+            "end": "2000-06-26",
+            "start": "2000-06-26",
+            "worst_loss": 0.40166826158127666
+          },
+          {
+            "count": 26,
+            "end": "2007-02-19",
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 3,
+            "end": "2007-02-26",
+            "start": "2007-02-22",
+            "worst_loss": 0.4117809527376226
+          },
+          {
+            "count": 97,
+            "end": "2007-08-15",
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 15,
+            "end": "2007-09-06",
+            "start": "2007-08-17",
+            "worst_loss": 0.43655347046376913
+          },
+          {
+            "count": 1,
+            "end": "2007-09-13",
+            "start": "2007-09-13",
+            "worst_loss": 0.40145586854349613
+          },
+          {
+            "count": 46,
+            "end": "2007-11-20",
+            "start": "2007-09-18",
+            "worst_loss": 0.4483737784907128
+          },
+          {
+            "count": 2,
+            "end": "2007-11-26",
+            "start": "2007-11-23",
+            "worst_loss": 0.40095770675150455
+          },
+          {
+            "count": 11,
+            "end": "2007-12-12",
+            "start": "2007-11-28",
+            "worst_loss": 0.4186522510256365
+          },
+          {
+            "count": 1,
+            "end": "2007-12-14",
+            "start": "2007-12-14",
+            "worst_loss": 0.40005701709372465
+          },
+          {
+            "count": 2,
+            "end": "2007-12-31",
+            "start": "2007-12-28",
+            "worst_loss": 0.40361754876675515
+          }
+        ],
+        "n_capital_loss_launches": 284,
+        "p_called": 0.8108351331893449,
+        "p_matured_capital_loss": 0.051115910727141826,
+        "p_matured_full_redemption": 0.1380489560835133
+      },
+      "description": "SX5E, reference product: 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% with memory, European protection 60%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.038686238931702185,
+          "irr_median": 0.049924801177203895,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08791505383839639,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.08387329013678906
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.04751364569710653,
+          "irr_median": 0.05990813897737159,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08581542329355862,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.10064794816414688
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.05632925748935035,
+          "irr_median": 0.06989093980212469,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08369659419746757,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.1174226061915047
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.06513358157135488,
+          "irr_median": 0.07987320537307345,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08155830623240447,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.13419726421886247
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.07392709116144382,
+          "irr_median": 0.08985493744614248,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.07940029508018759,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.1509719222462203
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.08271022886329976,
+          "irr_median": 0.09983613780927994,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.07722229237346832,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.1677465802735781
+        }
+      },
+      "launch_start": "2000-01-03",
+      "launches": {
+        "data_span_years": 26.81917808219178,
+        "effective_independent_windows": 5.363835616438356,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "2000-01-03",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 5556
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "sx5e_base_full_history": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.058567872121520995,
+        "irr_median": 0.06690228129009816,
+        "irr_min": -0.1378913450496605,
+        "irr_p5": 0.0,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.0319855839621579,
+        "mean_coupons_paid": 0.10343158013289787
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.6390359274693096,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.6390359274693096,
+          0.12906858880504563,
+          0.05845252843788715,
+          0.054398017794796714,
+          0.11904493749296093
+        ],
+        "expected_life_years": 1.8853474490370536,
+        "expected_life_years_act365": 1.8879764011435327,
+        "loss_given_loss_mean": 0.4423486120054723,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "loss_launch_clusters": [
+          {
+            "count": 80,
+            "end": "2000-06-26",
+            "n_runs": 9,
+            "start": "2000-02-03",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 29,
+            "end": "2007-02-26",
+            "n_runs": 2,
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 175,
+            "end": "2007-12-31",
+            "n_runs": 8,
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 2,
+            "end": "2000-02-04",
+            "start": "2000-02-03",
+            "worst_loss": 0.40678621584088404
+          },
+          {
+            "count": 5,
+            "end": "2000-02-14",
+            "start": "2000-02-08",
+            "worst_loss": 0.4136203505919923
+          },
+          {
+            "count": 1,
+            "end": "2000-02-17",
+            "start": "2000-02-17",
+            "worst_loss": 0.40026239277970155
+          },
+          {
+            "count": 15,
+            "end": "2000-03-14",
+            "start": "2000-02-23",
+            "worst_loss": 0.436262301982163
+          },
+          {
+            "count": 14,
+            "end": "2000-04-04",
+            "start": "2000-03-16",
+            "worst_loss": 0.4343848876914883
+          },
+          {
+            "count": 6,
+            "end": "2000-04-13",
+            "start": "2000-04-06",
+            "worst_loss": 0.4168026564387214
+          },
+          {
+            "count": 21,
+            "end": "2000-05-18",
+            "start": "2000-04-17",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 15,
+            "end": "2000-06-20",
+            "start": "2000-05-31",
+            "worst_loss": 0.42389768756041346
+          },
+          {
+            "count": 1,
+            "end": "2000-06-26",
+            "start": "2000-06-26",
+            "worst_loss": 0.40166826158127666
+          },
+          {
+            "count": 26,
+            "end": "2007-02-19",
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 3,
+            "end": "2007-02-26",
+            "start": "2007-02-22",
+            "worst_loss": 0.4117809527376226
+          },
+          {
+            "count": 97,
+            "end": "2007-08-15",
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 15,
+            "end": "2007-09-06",
+            "start": "2007-08-17",
+            "worst_loss": 0.43655347046376913
+          },
+          {
+            "count": 1,
+            "end": "2007-09-13",
+            "start": "2007-09-13",
+            "worst_loss": 0.40145586854349613
+          },
+          {
+            "count": 46,
+            "end": "2007-11-20",
+            "start": "2007-09-18",
+            "worst_loss": 0.4483737784907128
+          },
+          {
+            "count": 2,
+            "end": "2007-11-26",
+            "start": "2007-11-23",
+            "worst_loss": 0.40095770675150455
+          },
+          {
+            "count": 11,
+            "end": "2007-12-12",
+            "start": "2007-11-28",
+            "worst_loss": 0.4186522510256365
+          },
+          {
+            "count": 1,
+            "end": "2007-12-14",
+            "start": "2007-12-14",
+            "worst_loss": 0.40005701709372465
+          },
+          {
+            "count": 2,
+            "end": "2007-12-31",
+            "start": "2007-12-28",
+            "worst_loss": 0.40361754876675515
+          }
+        ],
+        "n_capital_loss_launches": 284,
+        "p_called": 0.880955062507039,
+        "p_matured_capital_loss": 0.0319855839621579,
+        "p_matured_full_redemption": 0.08705935353080302
+      },
+      "description": "SX5E, reference product, launches from the first date of the SX5E file (1986-12-31): 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% with memory, European protection 60%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.042848010379545415,
+          "irr_median": 0.04992821396698743,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.0319855839621579,
+          "mean_coupons_paid": 0.07718774636783421
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.05209780292795515,
+          "irr_median": 0.059913052238779116,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.0319855839621579,
+          "mean_coupons_paid": 0.09262529564140107
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.061339586102606904,
+          "irr_median": 0.06989762553997578,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.0319855839621579,
+          "mean_coupons_paid": 0.10806284491496791
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.07057368887063824,
+          "irr_median": 0.07988193523812478,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.0319855839621579,
+          "mean_coupons_paid": 0.12350039418853474
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.0798004185535924,
+          "irr_median": 0.08986598269746314,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.0319855839621579,
+          "mean_coupons_paid": 0.1389379434621016
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.08902006299142405,
+          "irr_median": 0.0998497692785504,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.0319855839621579,
+          "mean_coupons_paid": 0.15437549273566842
+        }
+      },
+      "launch_start": "1986-12-31",
+      "launches": {
+        "data_span_years": 39.83561643835616,
+        "effective_independent_windows": 7.967123287671233,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "1986-12-31",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 8879
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "sx5e_decrement_5pct": {
+      "by_window_basis": {
+        "crossing_the_switch": {
+          "decrement": {
+            "called_at_first_callable_date": 0.6296596434359806,
+            "end_probability": [
+              0.6296596434359806,
+              0.0940032414910859,
+              0.14100486223662884,
+              0.02674230145867099,
+              0.1085899513776337
+            ],
+            "expected_life_years_act365": 1.8934992562332096,
+            "first_launch": "2010-12-20",
+            "irr_mean": 0.06623465063932449,
+            "irr_median": 0.06691699074946549,
+            "irr_p5": 0.06536102980863644,
+            "irr_share_negative": 0.0,
+            "last_launch": "2015-12-17",
+            "loss_given_loss_mean": null,
+            "loss_given_loss_worst": null,
+            "n_launches": 1234,
+            "p_called": 0.8914100486223663,
+            "p_matured_capital_loss": 0.0,
+            "p_matured_full_redemption": 0.1085899513776337
+          },
+          "decrement_minus_price_index": {
+            "called_at_first_callable_date": -0.03565640194489461,
+            "expected_life_years_act365": 0.14433960169623217,
+            "irr_mean": -0.00016560169006710201,
+            "irr_median": -2.5132602529537307e-06,
+            "loss_given_loss_mean": null,
+            "p_matured_capital_loss": 0.0
+          },
+          "gross_return": {
+            "called_at_first_callable_date": 0.7009724473257699,
+            "end_probability": [
+              0.7009724473257699,
+              0.20745542949756887,
+              0.08265802269043761,
+              0.008914100486223663,
+              0.0
+            ],
+            "expected_life_years_act365": 1.4022757043582514,
+            "first_launch": "2010-12-20",
+            "irr_mean": 0.06681374629761998,
+            "irr_median": 0.06690840895228199,
+            "irr_p5": 0.06643605136240463,
+            "irr_share_negative": 0.0,
+            "last_launch": "2015-12-17",
+            "loss_given_loss_mean": null,
+            "loss_given_loss_worst": null,
+            "n_launches": 1234,
+            "p_called": 1.0,
+            "p_matured_capital_loss": 0.0,
+            "p_matured_full_redemption": 0.0
+          },
+          "n_launches": 1234,
+          "price_index": {
+            "called_at_first_callable_date": 0.6653160453808752,
+            "end_probability": [
+              0.6653160453808752,
+              0.09967585089141005,
+              0.14424635332252836,
+              0.004862236628849271,
+              0.08589951377633712
+            ],
+            "expected_life_years_act365": 1.7491596545369774,
+            "first_launch": "2010-12-20",
+            "irr_mean": 0.06640025232939159,
+            "irr_median": 0.06691950400971844,
+            "irr_p5": 0.06540236729471231,
+            "irr_share_negative": 0.0,
+            "last_launch": "2015-12-17",
+            "loss_given_loss_mean": null,
+            "loss_given_loss_worst": null,
+            "n_launches": 1234,
+            "p_called": 0.9141004862236629,
+            "p_matured_capital_loss": 0.0,
+            "p_matured_full_redemption": 0.08589951377633712
+          },
+          "window": "launch on or before 2015-12-17 and last scheduled observation after it: net return then gross"
+        },
+        "gross_only": {
+          "decrement": {
+            "called_at_first_callable_date": 0.47522063815342835,
+            "end_probability": [
+              0.47522063815342835,
+              0.286490156143924,
+              0.11269517990495587,
+              0.12559402579769177,
+              0.0
+            ],
+            "expected_life_years_act365": 1.8913483804369051,
+            "first_launch": "2015-12-18",
+            "irr_mean": 0.06680135559888604,
+            "irr_median": 0.06693300101598593,
+            "irr_p5": 0.0659095065047062,
+            "irr_share_negative": 0.0,
+            "last_launch": "2021-10-22",
+            "loss_given_loss_mean": null,
+            "loss_given_loss_worst": null,
+            "n_launches": 1473,
+            "p_called": 1.0,
+            "p_matured_capital_loss": 0.0,
+            "p_matured_full_redemption": 0.0
+          },
+          "decrement_minus_price_index": {
+            "called_at_first_callable_date": -0.0529531568228106,
+            "expected_life_years_act365": 0.19645118991155863,
+            "irr_mean": -4.7674659500160366e-05,
+            "irr_median": -1.5145666055788043e-05,
+            "loss_given_loss_mean": null,
+            "p_matured_capital_loss": 0.0
+          },
+          "gross_return": {
+            "called_at_first_callable_date": 0.648336727766463,
+            "end_probability": [
+              0.648336727766463,
+              0.3340122199592668,
+              0.016293279022403257,
+              0.0013577732518669382,
+              0.0
+            ],
+            "expected_life_years_act365": 1.372678998223735,
+            "first_launch": "2015-12-18",
+            "irr_mean": 0.06688643762006262,
+            "irr_median": 0.06700000000000002,
+            "irr_p5": 0.0666229767761109,
+            "irr_share_negative": 0.0,
+            "last_launch": "2021-10-22",
+            "loss_given_loss_mean": null,
+            "loss_given_loss_worst": null,
+            "n_launches": 1473,
+            "p_called": 1.0,
+            "p_matured_capital_loss": 0.0,
+            "p_matured_full_redemption": 0.0
+          },
+          "n_launches": 1473,
+          "price_index": {
+            "called_at_first_callable_date": 0.528173794976239,
+            "end_probability": [
+              0.528173794976239,
+              0.33061778682959947,
+              0.06177868295994569,
+              0.07942973523421588,
+              0.0
+            ],
+            "expected_life_years_act365": 1.6948971905253465,
+            "first_launch": "2015-12-18",
+            "irr_mean": 0.0668490302583862,
+            "irr_median": 0.06694814668204171,
+            "irr_p5": 0.06643605136240463,
+            "irr_share_negative": 0.0,
+            "last_launch": "2021-10-22",
+            "loss_given_loss_mean": null,
+            "loss_given_loss_worst": null,
+            "n_launches": 1473,
+            "p_called": 1.0,
+            "p_matured_capital_loss": 0.0,
+            "p_matured_full_redemption": 0.0
+          },
+          "window": "launch on or after 2015-12-18: SX5E price + distribution points only"
+        },
+        "net_only": {
+          "decrement": {
+            "called_at_first_callable_date": 0.6410045961917269,
+            "end_probability": [
+              0.6410045961917269,
+              0.07091267235718976,
+              0.04497701904136572,
+              0.05121470781352593,
+              0.19189100459619174
+            ],
+            "expected_life_years_act365": 2.0847687063204385,
+            "first_launch": "1986-12-31",
+            "irr_mean": 0.04909840129079888,
+            "irr_median": 0.0668170681639502,
+            "irr_p5": -0.10968089721022761,
+            "irr_share_negative": 0.07649376231122784,
+            "last_launch": "2010-12-17",
+            "loss_given_loss_mean": 0.4755669003923133,
+            "loss_given_loss_worst": 0.5802239313395281,
+            "n_launches": 6092,
+            "p_called": 0.8081089954038083,
+            "p_matured_capital_loss": 0.07649376231122784,
+            "p_matured_full_redemption": 0.11539724228496388
+          },
+          "decrement_minus_price_index": {
+            "called_at_first_callable_date": -0.0233092580433355,
+            "expected_life_years_act365": 0.13198850502343085,
+            "irr_mean": -0.006241752550338597,
+            "irr_median": -2.034557632077383e-06,
+            "loss_given_loss_mean": 0.033747253340754846,
+            "p_matured_capital_loss": 0.03233749179251478
+          },
+          "gross_return": {
+            "called_at_first_callable_date": 0.6987852921864741,
+            "end_probability": [
+              0.6987852921864741,
+              0.09881812212738017,
+              0.029218647406434668,
+              0.03545633617859488,
+              0.13772160210111623
+            ],
+            "expected_life_years_act365": 1.817112943991221,
+            "first_launch": "1986-12-31",
+            "irr_mean": 0.061462322662954316,
+            "irr_median": 0.06687008258016934,
+            "irr_p5": 0.0137534806273728,
+            "irr_share_negative": 0.007386736703873933,
+            "last_launch": "2010-12-17",
+            "loss_given_loss_mean": 0.42178350490495514,
+            "loss_given_loss_worst": 0.4608491661982387,
+            "n_launches": 6092,
+            "p_called": 0.8622783978988838,
+            "p_matured_capital_loss": 0.007386736703873933,
+            "p_matured_full_redemption": 0.1303348653972423
+          },
+          "n_launches": 6092,
+          "price_index": {
+            "called_at_first_callable_date": 0.6643138542350624,
+            "end_probability": [
+              0.6643138542350624,
+              0.08437294812869336,
+              0.040380827314510835,
+              0.0587655942219304,
+              0.15216677609980303
+            ],
+            "expected_life_years_act365": 1.9527802012970077,
+            "first_launch": "1986-12-31",
+            "irr_mean": 0.055340153841137475,
+            "irr_median": 0.06681910272158227,
+            "irr_p5": 0.0,
+            "irr_share_negative": 0.04415627051871306,
+            "last_launch": "2010-12-17",
+            "loss_given_loss_mean": 0.44181964705155846,
+            "loss_given_loss_worst": 0.5460448499770681,
+            "n_launches": 6092,
+            "p_called": 0.847833223900197,
+            "p_matured_capital_loss": 0.04415627051871306,
+            "p_matured_full_redemption": 0.10801050558108996
+          },
+          "window": "last scheduled observation on or before 2015-12-17: SX5T net return only"
+        }
+      },
+      "computed": true,
+      "continuity": {
+        "gaps": [],
+        "max_gap_calendar_days": 10,
+        "n_gaps_on_the_chained_series": 0,
+        "n_launches_excluded_discontinuity": 0,
+        "raw_sx5t_gaps_bridged_by_the_chain": [
+          {
+            "after": "2026-07-24",
+            "before": "2015-12-17",
+            "calendar_days": 3872
+          }
+        ],
+        "reading": "a launch is kept only when no gap longer than max_gap_calendar_days lies inside its scheduled window; the free SX5T series alone has the gaps listed in raw_sx5t_gaps_bridged_by_the_chain, which the chained series does not have"
+      },
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.05446521381402799,
+        "irr_median": 0.06690228129009816,
+        "irr_min": -0.15115600453976416,
+        "irr_p5": -0.0981268931314331,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.0529605637004205,
+        "mean_coupons_paid": 0.10646596204114103
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.6116604159563587,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.6116604159563587,
+          0.11023979997727014,
+          0.06978065689282872,
+          0.06023411751335379,
+          0.14808500966018867
+        ],
+        "expected_life_years": 2.0228435049437437,
+        "expected_life_years_act365": 2.0255648602658773,
+        "loss_given_loss_mean": 0.4755669003923133,
+        "loss_given_loss_worst": 0.5802239313395281,
+        "loss_launch_clusters": [
+          {
+            "count": 225,
+            "end": "2000-11-17",
+            "n_runs": 6,
+            "start": "1999-12-20",
+            "worst_loss": 0.5343521785549263
+          },
+          {
+            "count": 1,
+            "end": "2006-11-21",
+            "n_runs": 1,
+            "start": "2006-11-21",
+            "worst_loss": 0.5168436858908717
+          },
+          {
+            "count": 240,
+            "end": "2008-01-14",
+            "n_runs": 4,
+            "start": "2007-01-04",
+            "worst_loss": 0.5802239313395281
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 11,
+            "end": "2000-01-04",
+            "start": "1999-12-20",
+            "worst_loss": 0.4878699483638377
+          },
+          {
+            "count": 190,
+            "end": "2000-10-03",
+            "start": "2000-01-07",
+            "worst_loss": 0.5343521785549263
+          },
+          {
+            "count": 2,
+            "end": "2000-10-06",
+            "start": "2000-10-05",
+            "worst_loss": 0.41145700059233414
+          },
+          {
+            "count": 1,
+            "end": "2000-10-10",
+            "start": "2000-10-10",
+            "worst_loss": 0.40090304535671706
+          },
+          {
+            "count": 17,
+            "end": "2000-11-10",
+            "start": "2000-10-19",
+            "worst_loss": 0.43785828672965077
+          },
+          {
+            "count": 4,
+            "end": "2000-11-17",
+            "start": "2000-11-14",
+            "worst_loss": 0.4169195017219536
+          },
+          {
+            "count": 1,
+            "end": "2006-11-21",
+            "start": "2006-11-21",
+            "worst_loss": 0.5168436858908717
+          },
+          {
+            "count": 1,
+            "end": "2007-01-04",
+            "start": "2007-01-04",
+            "worst_loss": 0.48416621307286667
+          },
+          {
+            "count": 43,
+            "end": "2007-03-13",
+            "start": "2007-01-11",
+            "worst_loss": 0.48484906426359764
+          },
+          {
+            "count": 1,
+            "end": "2007-03-15",
+            "start": "2007-03-15",
+            "worst_loss": 0.4021176372051489
+          },
+          {
+            "count": 195,
+            "end": "2008-01-14",
+            "start": "2007-03-19",
+            "worst_loss": 0.5802239313395281
+          }
+        ],
+        "n_capital_loss_launches": 466,
+        "p_called": 0.8519149903398113,
+        "p_matured_capital_loss": 0.0529605637004205,
+        "p_matured_full_redemption": 0.09512444595976816
+      },
+      "coupon_note": "every table uses the base coupon 0.0670 of the price-index note: a note on the decrement index would carry a higher coupon at the same model value, so the IRRs are those of equal terms on another underlying; the call, loss and life statistics do not depend on the coupon",
+      "decrement_minus_price_index": {
+        "called_at_first_callable_date": -0.030003409478349785,
+        "expected_life_years_act365": 0.14451206317031717,
+        "irr_mean": -0.004352691646283588,
+        "irr_median": 0.0,
+        "loss_given_loss_mean": 0.033747253340754846,
+        "p_matured_capital_loss": 0.022388907830435276
+      },
+      "decrement_same_launches": {
+        "called_at_first_callable_date": 0.6116604159563587,
+        "end_probability": [
+          0.6116604159563587,
+          0.11023979997727014,
+          0.06978065689282872,
+          0.06023411751335379,
+          0.14808500966018867
+        ],
+        "expected_life_years_act365": 2.0255648602658773,
+        "first_launch": "1986-12-31",
+        "irr_mean": 0.05446521381402799,
+        "irr_median": 0.06690228129009816,
+        "irr_p5": -0.0981268931314331,
+        "irr_share_negative": 0.0529605637004205,
+        "last_launch": "2021-10-22",
+        "loss_given_loss_mean": 0.4755669003923133,
+        "loss_given_loss_worst": 0.5802239313395281,
+        "n_launches": 8799,
+        "p_called": 0.8519149903398113,
+        "p_matured_capital_loss": 0.0529605637004205,
+        "p_matured_full_redemption": 0.09512444595976816
+      },
+      "description": "SX5E synthetic 5% decrement index (gross-return series x exp(-0.05 t)), reference product: 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% with memory, European protection 60%",
+      "gross_return_same_launches": {
+        "called_at_first_callable_date": 0.690646664393681,
+        "end_probability": [
+          0.690646664393681,
+          0.15342652574156154,
+          0.03454938061143312,
+          0.026025684736901922,
+          0.09535174451642232
+        ],
+        "expected_life_years_act365": 1.6845342014269993,
+        "first_launch": "1986-12-31",
+        "irr_mean": 0.06312084955203238,
+        "irr_median": 0.06690228129009816,
+        "irr_p5": 0.05283212994442512,
+        "irr_share_negative": 0.005114217524718718,
+        "last_launch": "2021-10-22",
+        "loss_given_loss_mean": 0.42178350490495514,
+        "loss_given_loss_worst": 0.4608491661982387,
+        "n_launches": 8799,
+        "p_called": 0.9046482554835776,
+        "p_matured_capital_loss": 0.005114217524718718,
+        "p_matured_full_redemption": 0.0902375269917036
+      },
+      "index": {
+        "annualised_drift_vs_price_index": {
+          "decrement_minus_price_index": {
+            "all": -0.022099979966610565,
+            "net_segment": -0.023860841895181544
+          },
+          "gross_return_minus_price_index": {
+            "all": 0.02790002003338944,
+            "net_segment": 0.026139158104818462
+          }
+        },
+        "calendar_gap_impact": {
+          "max_delay_reference_trading_days": 4,
+          "n_launch_dates_missing": 80,
+          "n_launches_with_a_moved_observation": 378,
+          "n_observations": 43995,
+          "n_observations_moved": 403
+        },
+        "chain_check_against_official_net_index": {
+          "chained_gross_return_growth": 0.9687655435970723,
+          "dividend_points_in_window": 17.139999999999873,
+          "gross_over_net_growth_minus_1": 0.0006309946654108334,
+          "n_dates": 66,
+          "official_net_return_growth": 0.9681546431819318,
+          "price_index_growth": 0.9661324578805084,
+          "reading": "growth of the official rolling-file SX5T (net) against the chain (gross) over the same dates: gross at least net, the gap is the withholding tax on the dividends of that window only (a short window, few dividends: not an estimate of the annual withholding drag)",
+          "window": [
+            "2026-07-24",
+            "2026-10-23"
+          ]
+        },
+        "construction": "gross-return series: SX5T (net return) up to 2015-12-17, then the SX5E price index plus the daily STOXX distribution points (gross), reinvested at the ex-date close, level continuous at the switch; decrement index = gross-return series x exp(-0.05 t), t in years = calendar days since 1986-12-31 / 365 (ACT/365)",
+        "dates_in_chain_not_in_sx5e": [
+          "1992-12-03"
+        ],
+        "day_count": "ACT/365: t = calendar days since the first date / 365",
+        "decrement_rate": 0.05,
+        "dividend_coverage": {
+          "base_value": 0.0,
+          "first_row": "2015-12-18",
+          "last_row": "2026-10-23",
+          "max_daily_increment_points": 16.850000000000136,
+          "n_days_with_a_dividend": 599,
+          "n_rows": 2777,
+          "n_rows_after_chain_end_ignored": 1,
+          "n_rows_not_on_trading_dates": 47,
+          "n_trading_dates_in_span": 2730,
+          "total_points": 1421.54,
+          "trading_dates_after_last_row": [],
+          "trading_dates_without_row": []
+        },
+        "files": [
+          "data/processed/sx5e_history.csv",
+          "data/processed/sx5t_history.csv",
+          "data/processed/sx5e_dividend_points.csv"
+        ],
+        "first_date": "1986-12-31",
+        "last_date": "2026-10-23",
+        "max_abs_decrement_over_gross_return_minus_exp_check": 1.1102230246251565e-16,
+        "n_chain_dates_not_in_sx5e": 1,
+        "n_dates": 10056,
+        "n_sx5e_dates_not_in_chain": 80,
+        "official_index": "EURO iSTOXX 50 Decrement 5% (ISXE50D5): its history is licensed STOXX data and is not used; its official percentage-decrement formula and day count were not checked here",
+        "synthetic": true
+      },
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.03904827362858455,
+          "irr_median": 0.04992821396698743,
+          "irr_min": -0.15115600453976416,
+          "irr_p5": -0.09944585554855366,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.0529605637004205,
+          "mean_coupons_paid": 0.07945221047846346
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.04811962427779779,
+          "irr_median": 0.059913052238779116,
+          "irr_min": -0.15115600453976416,
+          "irr_p5": -0.09874038611579712,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.0529605637004205,
+          "mean_coupons_paid": 0.09534265257415617
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.057183680296258296,
+          "irr_median": 0.06989762553997578,
+          "irr_min": -0.15115600453976416,
+          "irr_p5": -0.09765702286717205,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.0529605637004205,
+          "mean_coupons_paid": 0.11123309466984886
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.06624069934535594,
+          "irr_median": 0.07988193523812478,
+          "irr_min": -0.15115600453976416,
+          "irr_p5": -0.0972126954522387,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.0529605637004205,
+          "mean_coupons_paid": 0.12712353676554153
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.07529092508044354,
+          "irr_median": 0.08986598269746314,
+          "irr_min": -0.15115600453976416,
+          "irr_p5": -0.09513433353858836,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.0529605637004205,
+          "mean_coupons_paid": 0.1430139788612342
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.0843345883331629,
+          "irr_median": 0.0998497692785504,
+          "irr_min": -0.15115600453976416,
+          "irr_p5": -0.09295236236137364,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.0529605637004205,
+          "mean_coupons_paid": 0.15890442095692692
+        }
+      },
+      "launch_start": "1986-12-31",
+      "launches": {
+        "data_span_years": 39.83561643835616,
+        "effective_independent_windows": 7.967123287671233,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "1986-12-31",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 8799
+      },
+      "net_gross_switch": {
+        "first_gross_date": "2015-12-18",
+        "flag": true,
+        "gross_segment": "SX5E price index + STOXX cumulative distribution points (gross, before withholding), reinvested at the ex-date close",
+        "last_net_date": "2015-12-17",
+        "level_continuous_at_switch": true,
+        "n_launches_by_window": {
+          "crossing_the_switch": 1234,
+          "gross_only": 1473,
+          "net_only": 6092
+        },
+        "net_segment": "SX5T, net return index (after withholding tax), from the processed sx5t_history.csv",
+        "reading": "6092 launches end on SX5T net return, 1234 have a window that crosses 2015-12-17 (net return, then gross) and 1473 start on price + distribution points (gross). Net return is below gross return, so the decrement index is understated before the switch and the loss frequency is, if anything, overstated for the windows that touch the net segment; the size of that effect is not measured here (chain_check_against_official_net_index covers the 2026 rolling window only). by_window_basis gives each group separately.",
+        "return_basis_continuous_at_switch": false
+      },
+      "price_index_same_launches": {
+        "called_at_first_callable_date": 0.6416638254347085,
+        "end_probability": [
+          0.6416638254347085,
+          0.12774178883964088,
+          0.05852937833844755,
+          0.05466530287532674,
+          0.11739970451187635
+        ],
+        "expected_life_years_act365": 1.8810527970955602,
+        "first_launch": "1986-12-31",
+        "irr_mean": 0.05881790546031158,
+        "irr_median": 0.06690228129009816,
+        "irr_p5": 0.0,
+        "irr_share_negative": 0.030571655869985226,
+        "last_launch": "2021-10-22",
+        "loss_given_loss_mean": 0.44181964705155846,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "n_launches": 8799,
+        "p_called": 0.8826002954881237,
+        "p_matured_capital_loss": 0.030571655869985226,
+        "p_matured_full_redemption": 0.08682804864189113
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "sx5e_no_memory": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.05031721278923189,
+        "irr_median": 0.06689615583536486,
+        "irr_min": -0.1378913450496605,
+        "irr_p5": -0.08433427418615767,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.051115910727141826,
+        "mean_coupons_paid": 0.09639992800575953
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.5534557235421166,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.5534557235421166,
+          0.11807055435565154,
+          0.0736141108711303,
+          0.06569474442044636,
+          0.18916486681065514
+        ],
+        "expected_life_years": 2.2190424766018717,
+        "expected_life_years_act365": 2.221761985068592,
+        "loss_given_loss_mean": 0.4423486120054723,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "loss_launch_clusters": [
+          {
+            "count": 80,
+            "end": "2000-06-26",
+            "n_runs": 9,
+            "start": "2000-02-03",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 29,
+            "end": "2007-02-26",
+            "n_runs": 2,
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 175,
+            "end": "2007-12-31",
+            "n_runs": 8,
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 2,
+            "end": "2000-02-04",
+            "start": "2000-02-03",
+            "worst_loss": 0.40678621584088404
+          },
+          {
+            "count": 5,
+            "end": "2000-02-14",
+            "start": "2000-02-08",
+            "worst_loss": 0.4136203505919923
+          },
+          {
+            "count": 1,
+            "end": "2000-02-17",
+            "start": "2000-02-17",
+            "worst_loss": 0.40026239277970155
+          },
+          {
+            "count": 15,
+            "end": "2000-03-14",
+            "start": "2000-02-23",
+            "worst_loss": 0.436262301982163
+          },
+          {
+            "count": 14,
+            "end": "2000-04-04",
+            "start": "2000-03-16",
+            "worst_loss": 0.4343848876914883
+          },
+          {
+            "count": 6,
+            "end": "2000-04-13",
+            "start": "2000-04-06",
+            "worst_loss": 0.4168026564387214
+          },
+          {
+            "count": 21,
+            "end": "2000-05-18",
+            "start": "2000-04-17",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 15,
+            "end": "2000-06-20",
+            "start": "2000-05-31",
+            "worst_loss": 0.42389768756041346
+          },
+          {
+            "count": 1,
+            "end": "2000-06-26",
+            "start": "2000-06-26",
+            "worst_loss": 0.40166826158127666
+          },
+          {
+            "count": 26,
+            "end": "2007-02-19",
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 3,
+            "end": "2007-02-26",
+            "start": "2007-02-22",
+            "worst_loss": 0.4117809527376226
+          },
+          {
+            "count": 97,
+            "end": "2007-08-15",
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 15,
+            "end": "2007-09-06",
+            "start": "2007-08-17",
+            "worst_loss": 0.43655347046376913
+          },
+          {
+            "count": 1,
+            "end": "2007-09-13",
+            "start": "2007-09-13",
+            "worst_loss": 0.40145586854349613
+          },
+          {
+            "count": 46,
+            "end": "2007-11-20",
+            "start": "2007-09-18",
+            "worst_loss": 0.4483737784907128
+          },
+          {
+            "count": 2,
+            "end": "2007-11-26",
+            "start": "2007-11-23",
+            "worst_loss": 0.40095770675150455
+          },
+          {
+            "count": 11,
+            "end": "2007-12-12",
+            "start": "2007-11-28",
+            "worst_loss": 0.4186522510256365
+          },
+          {
+            "count": 1,
+            "end": "2007-12-14",
+            "start": "2007-12-14",
+            "worst_loss": 0.40005701709372465
+          },
+          {
+            "count": 2,
+            "end": "2007-12-31",
+            "start": "2007-12-28",
+            "worst_loss": 0.40361754876675515
+          }
+        ],
+        "n_capital_loss_launches": 284,
+        "p_called": 0.8108351331893449,
+        "p_matured_capital_loss": 0.051115910727141826,
+        "p_matured_full_redemption": 0.1380489560835133
+      },
+      "description": "SX5E, coupons without memory: 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% without memory, European protection 60%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.036127159271151066,
+          "irr_median": 0.049924801177203895,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08791505383839639,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.07194024478041756
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.04447502984137455,
+          "irr_median": 0.05990813897737159,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08581542329355862,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.08632829373650108
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.05282067901802102,
+          "irr_median": 0.06989093980212469,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08369659419746757,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.10071634269258462
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.061164185496104896,
+          "irr_median": 0.07987320537307345,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08155830623240447,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.1151043916486681
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.06950562595230075,
+          "irr_median": 0.08985493744614248,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.07940029508018759,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.1294924406047516
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.07784507512638979,
+          "irr_median": 0.09983613780927994,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.07722229237346832,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.14388048956083513
+        }
+      },
+      "launch_start": "2000-01-03",
+      "launches": {
+        "data_span_years": 26.81917808219178,
+        "effective_independent_windows": 5.363835616438356,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "2000-01-03",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 5556
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": false,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "sx5e_protection_50": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.05828840404004374,
+        "irr_median": 0.06689615583536486,
+        "irr_min": -0.1378913450496605,
+        "irr_p5": 0.0,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.007739380849532037,
+        "mean_coupons_paid": 0.11239020878329732
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.5534557235421166,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.5534557235421166,
+          0.11807055435565154,
+          0.0736141108711303,
+          0.06569474442044636,
+          0.18916486681065514
+        ],
+        "expected_life_years": 2.2190424766018717,
+        "expected_life_years_act365": 2.221761985068592,
+        "loss_given_loss_mean": 0.5160145071471445,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "loss_launch_clusters": [
+          {
+            "count": 43,
+            "end": "2007-07-25",
+            "n_runs": 4,
+            "start": "2007-05-14",
+            "worst_loss": 0.5460448499770681
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 34,
+            "end": "2007-06-28",
+            "start": "2007-05-14",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 2,
+            "end": "2007-07-09",
+            "start": "2007-07-06",
+            "worst_loss": 0.5080529769738296
+          },
+          {
+            "count": 4,
+            "end": "2007-07-17",
+            "start": "2007-07-12",
+            "worst_loss": 0.5068264825021581
+          },
+          {
+            "count": 3,
+            "end": "2007-07-25",
+            "start": "2007-07-23",
+            "worst_loss": 0.5138452958563382
+          }
+        ],
+        "n_capital_loss_launches": 43,
+        "p_called": 0.8108351331893449,
+        "p_matured_capital_loss": 0.007739380849532037,
+        "p_matured_full_redemption": 0.18142548596112312
+      },
+      "description": "SX5E, protection barrier 50%: 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% with memory, European protection 50%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.04328932356338137,
+          "irr_median": 0.049924801177203895,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.007739380849532037,
+          "mean_coupons_paid": 0.08387329013678906
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.052116475177223516,
+          "irr_median": 0.05990813897737159,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.007739380849532037,
+          "mean_coupons_paid": 0.10064794816414688
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.06093178399370639,
+          "irr_median": 0.06989093980212469,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.007739380849532037,
+          "mean_coupons_paid": 0.1174226061915047
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.06973575607330755,
+          "irr_median": 0.07987320537307345,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.007739380849532037,
+          "mean_coupons_paid": 0.13419726421886247
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.07852886340591675,
+          "irr_median": 0.08985493744614248,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.007739380849532037,
+          "mean_coupons_paid": 0.1509719222462203
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.08731154734040548,
+          "irr_median": 0.09983613780927994,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": 0.0,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.007739380849532037,
+          "mean_coupons_paid": 0.1677465802735781
+        }
+      },
+      "launch_start": "2000-01-03",
+      "launches": {
+        "data_span_years": 26.81917808219178,
+        "effective_independent_windows": 5.363835616438356,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "2000-01-03",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 5556
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.5,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "sx5e_protection_70": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.050427797810524366,
+        "irr_median": 0.06689615583536486,
+        "irr_min": -0.1378913450496605,
+        "irr_p5": -0.08823238925739203,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.08963282937365011,
+        "mean_coupons_paid": 0.11239020878329732
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.5534557235421166,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.5534557235421166,
+          0.11807055435565154,
+          0.0736141108711303,
+          0.06569474442044636,
+          0.18916486681065514
+        ],
+        "expected_life_years": 2.2190424766018717,
+        "expected_life_years_act365": 2.221761985068592,
+        "loss_given_loss_mean": 0.40606289190862643,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "loss_launch_clusters": [
+          {
+            "count": 210,
+            "end": "2000-11-27",
+            "n_runs": 9,
+            "start": "2000-01-03",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 271,
+            "end": "2008-02-28",
+            "n_runs": 7,
+            "start": "2007-01-15",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 10,
+            "end": "2008-04-22",
+            "n_runs": 2,
+            "start": "2008-04-03",
+            "worst_loss": 0.32901677523703
+          },
+          {
+            "count": 7,
+            "end": "2015-03-23",
+            "n_runs": 2,
+            "start": "2015-03-12",
+            "worst_loss": 0.3496505402723714
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 1,
+            "end": "2000-01-03",
+            "start": "2000-01-03",
+            "worst_loss": 0.3875262413336579
+          },
+          {
+            "count": 1,
+            "end": "2000-01-10",
+            "start": "2000-01-10",
+            "worst_loss": 0.3684363485170862
+          },
+          {
+            "count": 5,
+            "end": "2000-01-20",
+            "start": "2000-01-14",
+            "worst_loss": 0.39337496161326646
+          },
+          {
+            "count": 2,
+            "end": "2000-01-28",
+            "start": "2000-01-27",
+            "worst_loss": 0.38186384605411194
+          },
+          {
+            "count": 178,
+            "end": "2000-10-10",
+            "start": "2000-02-01",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 1,
+            "end": "2000-10-13",
+            "start": "2000-10-13",
+            "worst_loss": 0.30344948711408104
+          },
+          {
+            "count": 17,
+            "end": "2000-11-10",
+            "start": "2000-10-19",
+            "worst_loss": 0.3486442747671308
+          },
+          {
+            "count": 4,
+            "end": "2000-11-17",
+            "start": "2000-11-14",
+            "worst_loss": 0.32443385548176695
+          },
+          {
+            "count": 1,
+            "end": "2000-11-27",
+            "start": "2000-11-27",
+            "worst_loss": 0.30174467276264116
+          },
+          {
+            "count": 259,
+            "end": "2008-01-18",
+            "start": "2007-01-15",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 1,
+            "end": "2008-02-04",
+            "start": "2008-02-04",
+            "worst_loss": 0.32116333433320576
+          },
+          {
+            "count": 1,
+            "end": "2008-02-06",
+            "start": "2008-02-06",
+            "worst_loss": 0.30391849196302245
+          },
+          {
+            "count": 3,
+            "end": "2008-02-14",
+            "start": "2008-02-12",
+            "worst_loss": 0.30610154585835825
+          },
+          {
+            "count": 2,
+            "end": "2008-02-19",
+            "start": "2008-02-18",
+            "worst_loss": 0.3105224604228588
+          },
+          {
+            "count": 1,
+            "end": "2008-02-21",
+            "start": "2008-02-21",
+            "worst_loss": 0.31720047323997336
+          },
+          {
+            "count": 4,
+            "end": "2008-02-28",
+            "start": "2008-02-25",
+            "worst_loss": 0.3332036326565553
+          },
+          {
+            "count": 5,
+            "end": "2008-04-09",
+            "start": "2008-04-03",
+            "worst_loss": 0.32368367437559753
+          },
+          {
+            "count": 5,
+            "end": "2008-04-22",
+            "start": "2008-04-16",
+            "worst_loss": 0.32901677523703
+          },
+          {
+            "count": 1,
+            "end": "2015-03-12",
+            "start": "2015-03-12",
+            "worst_loss": 0.30101446728109593
+          },
+          {
+            "count": 6,
+            "end": "2015-03-23",
+            "start": "2015-03-16",
+            "worst_loss": 0.3496505402723714
+          }
+        ],
+        "n_capital_loss_launches": 498,
+        "p_called": 0.8108351331893449,
+        "p_matured_capital_loss": 0.08963282937365011,
+        "p_matured_full_redemption": 0.09953203743700503
+      },
+      "description": "SX5E, protection barrier 70%: 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% with memory, European protection 70%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.03542520085049592,
+          "irr_median": 0.049924801177203895,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.09033557130628225,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.08963282937365011,
+          "mean_coupons_paid": 0.08387329013678906
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.04425439702435781,
+          "irr_median": 0.05990813897737159,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08886540777450813,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.08963282937365011,
+          "mean_coupons_paid": 0.10064794816414688
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.0530718188814004,
+          "irr_median": 0.06989093980212469,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08780444529527892,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.08963282937365011,
+          "mean_coupons_paid": 0.1174226061915047
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.06187797275187837,
+          "irr_median": 0.07987320537307345,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08642324823622974,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.08909287257019438,
+          "mean_coupons_paid": 0.13419726421886247
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.07067333097317749,
+          "irr_median": 0.08985493744614248,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08495852683047474,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.08837293016558675,
+          "mean_coupons_paid": 0.1509719222462203
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.07945833532365618,
+          "irr_median": 0.09983613780927994,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08372883813463516,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.08837293016558675,
+          "mean_coupons_paid": 0.1677465802735781
+        }
+      },
+      "launch_start": "2000-01-03",
+      "launches": {
+        "data_span_years": 26.81917808219178,
+        "effective_independent_windows": 5.363835616438356,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "2000-01-03",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 5556
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.7,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "sx5e_step_down_5pts": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.05375045505954089,
+        "irr_median": 0.06689615583536486,
+        "irr_min": -0.1378913450496605,
+        "irr_p5": -0.08433427418615767,
+        "irr_p95": 0.06700000000000002,
+        "irr_share_negative": 0.051115910727141826,
+        "mean_coupons_paid": 0.1036956443484521
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.5534557235421166,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.5534557235421166,
+          0.1675665946724262,
+          0.0736141108711303,
+          0.05417566594672426,
+          0.1511879049676026
+        ],
+        "expected_life_years": 2.08207343412527,
+        "expected_life_years_act365": 2.0847446176908586,
+        "loss_given_loss_mean": 0.4423486120054723,
+        "loss_given_loss_worst": 0.5460448499770681,
+        "loss_launch_clusters": [
+          {
+            "count": 80,
+            "end": "2000-06-26",
+            "n_runs": 9,
+            "start": "2000-02-03",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 29,
+            "end": "2007-02-26",
+            "n_runs": 2,
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 175,
+            "end": "2007-12-31",
+            "n_runs": 8,
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 2,
+            "end": "2000-02-04",
+            "start": "2000-02-03",
+            "worst_loss": 0.40678621584088404
+          },
+          {
+            "count": 5,
+            "end": "2000-02-14",
+            "start": "2000-02-08",
+            "worst_loss": 0.4136203505919923
+          },
+          {
+            "count": 1,
+            "end": "2000-02-17",
+            "start": "2000-02-17",
+            "worst_loss": 0.40026239277970155
+          },
+          {
+            "count": 15,
+            "end": "2000-03-14",
+            "start": "2000-02-23",
+            "worst_loss": 0.436262301982163
+          },
+          {
+            "count": 14,
+            "end": "2000-04-04",
+            "start": "2000-03-16",
+            "worst_loss": 0.4343848876914883
+          },
+          {
+            "count": 6,
+            "end": "2000-04-13",
+            "start": "2000-04-06",
+            "worst_loss": 0.4168026564387214
+          },
+          {
+            "count": 21,
+            "end": "2000-05-18",
+            "start": "2000-04-17",
+            "worst_loss": 0.45737017485431875
+          },
+          {
+            "count": 15,
+            "end": "2000-06-20",
+            "start": "2000-05-31",
+            "worst_loss": 0.42389768756041346
+          },
+          {
+            "count": 1,
+            "end": "2000-06-26",
+            "start": "2000-06-26",
+            "worst_loss": 0.40166826158127666
+          },
+          {
+            "count": 26,
+            "end": "2007-02-19",
+            "start": "2007-01-15",
+            "worst_loss": 0.43602651790149394
+          },
+          {
+            "count": 3,
+            "end": "2007-02-26",
+            "start": "2007-02-22",
+            "worst_loss": 0.4117809527376226
+          },
+          {
+            "count": 97,
+            "end": "2007-08-15",
+            "start": "2007-03-29",
+            "worst_loss": 0.5460448499770681
+          },
+          {
+            "count": 15,
+            "end": "2007-09-06",
+            "start": "2007-08-17",
+            "worst_loss": 0.43655347046376913
+          },
+          {
+            "count": 1,
+            "end": "2007-09-13",
+            "start": "2007-09-13",
+            "worst_loss": 0.40145586854349613
+          },
+          {
+            "count": 46,
+            "end": "2007-11-20",
+            "start": "2007-09-18",
+            "worst_loss": 0.4483737784907128
+          },
+          {
+            "count": 2,
+            "end": "2007-11-26",
+            "start": "2007-11-23",
+            "worst_loss": 0.40095770675150455
+          },
+          {
+            "count": 11,
+            "end": "2007-12-12",
+            "start": "2007-11-28",
+            "worst_loss": 0.4186522510256365
+          },
+          {
+            "count": 1,
+            "end": "2007-12-14",
+            "start": "2007-12-14",
+            "worst_loss": 0.40005701709372465
+          },
+          {
+            "count": 2,
+            "end": "2007-12-31",
+            "start": "2007-12-28",
+            "worst_loss": 0.40361754876675515
+          }
+        ],
+        "n_capital_loss_launches": 284,
+        "p_called": 0.8488120950323974,
+        "p_matured_capital_loss": 0.051115910727141826,
+        "p_matured_full_redemption": 0.10007199424046076
+      },
+      "description": "SX5E, autocall trigger stepping down 5 points per year: 5y, annual observations, autocall trigger 100% / 95% / 90% / 85% from observation 1, coupon barrier 80% with memory, European protection 60%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.0387392123301135,
+          "irr_median": 0.049924801177203895,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08791505383839639,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.07738480921526278
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.04757382364390721,
+          "irr_median": 0.05990813897737159,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08581542329355862,
+          "irr_p95": 0.060000000000000005,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.09286177105831535
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.05639572716177008,
+          "irr_median": 0.06989093980212469,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08369659419746757,
+          "irr_p95": 0.07000000000000005,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.1083387329013679
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.06520550299753261,
+          "irr_median": 0.07987320537307345,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.08155830623240447,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.12381569474442046
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.0740036895998745,
+          "irr_median": 0.08985493744614248,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.07940029508018759,
+          "irr_p95": 0.08999999999999994,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.13929265658747297
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.08279078820416813,
+          "irr_median": 0.09983613780927994,
+          "irr_min": -0.1378913450496605,
+          "irr_p5": -0.07722229237346832,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.051115910727141826,
+          "mean_coupons_paid": 0.15476961843052556
+        }
+      },
+      "launch_start": "2000-01-03",
+      "launches": {
+        "data_span_years": 26.81917808219178,
+        "effective_independent_windows": 5.363835616438356,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "2000-01-03",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1257,
+        "n_launches": 5556
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.05
+      },
+      "underlying": [
+        "SX5E"
+      ]
+    },
+    "worst_of_tte_mc_san": {
+      "coupon_dependent": {
+        "coupon_rate": 0.067,
+        "irr_mean": 0.056376634937842035,
+        "irr_median": 0.0668109566736004,
+        "irr_min": -0.10585625304749346,
+        "irr_p5": 0.0,
+        "irr_p95": 0.06700000000000163,
+        "irr_share_negative": 0.007541748967498653,
+        "mean_coupons_paid": 0.16078075058358773
+      },
+      "coupon_independent": {
+        "called_at_first_callable_date": 0.28227688992637817,
+        "cluster_gap_days": 30,
+        "end_probability": [
+          0.28227688992637817,
+          0.1598132519303286,
+          0.10450709283533847,
+          0.08780750583587718,
+          0.36559525947207755
+        ],
+        "expected_life_years": 3.0946309929969473,
+        "expected_life_years_act365": 3.097770190659153,
+        "loss_given_loss_mean": 0.4227948588653872,
+        "loss_given_loss_worst": 0.526195650515349,
+        "loss_launch_clusters": [
+          {
+            "count": 2,
+            "end": "2000-01-17",
+            "n_runs": 1,
+            "start": "2000-01-14",
+            "worst_loss": 0.41702128471212185
+          },
+          {
+            "count": 4,
+            "end": "2000-05-04",
+            "n_runs": 3,
+            "start": "2000-04-26",
+            "worst_loss": 0.41588787318481835
+          },
+          {
+            "count": 22,
+            "end": "2007-07-24",
+            "n_runs": 4,
+            "start": "2007-06-18",
+            "worst_loss": 0.42882333347174195
+          },
+          {
+            "count": 8,
+            "end": "2015-03-23",
+            "n_runs": 1,
+            "start": "2015-03-12",
+            "worst_loss": 0.526195650515349
+          },
+          {
+            "count": 5,
+            "end": "2015-11-06",
+            "n_runs": 2,
+            "start": "2015-10-28",
+            "worst_loss": 0.4331153141716729
+          },
+          {
+            "count": 1,
+            "end": "2021-10-14",
+            "n_runs": 1,
+            "start": "2021-10-14",
+            "worst_loss": 0.41614211530905676
+          }
+        ],
+        "loss_launch_periods": [
+          {
+            "count": 2,
+            "end": "2000-01-17",
+            "start": "2000-01-14",
+            "worst_loss": 0.41702128471212185
+          },
+          {
+            "count": 1,
+            "end": "2000-04-26",
+            "start": "2000-04-26",
+            "worst_loss": 0.41439073753006683
+          },
+          {
+            "count": 2,
+            "end": "2000-05-02",
+            "start": "2000-04-28",
+            "worst_loss": 0.41588787318481835
+          },
+          {
+            "count": 1,
+            "end": "2000-05-04",
+            "start": "2000-05-04",
+            "worst_loss": 0.40002172949878234
+          },
+          {
+            "count": 11,
+            "end": "2007-07-02",
+            "start": "2007-06-18",
+            "worst_loss": 0.42616316435184676
+          },
+          {
+            "count": 8,
+            "end": "2007-07-17",
+            "start": "2007-07-06",
+            "worst_loss": 0.42882333347174195
+          },
+          {
+            "count": 1,
+            "end": "2007-07-19",
+            "start": "2007-07-19",
+            "worst_loss": 0.400310741224262
+          },
+          {
+            "count": 2,
+            "end": "2007-07-24",
+            "start": "2007-07-23",
+            "worst_loss": 0.4155243627486712
+          },
+          {
+            "count": 8,
+            "end": "2015-03-23",
+            "start": "2015-03-12",
+            "worst_loss": 0.526195650515349
+          },
+          {
+            "count": 3,
+            "end": "2015-10-30",
+            "start": "2015-10-28",
+            "worst_loss": 0.4331153141716729
+          },
+          {
+            "count": 2,
+            "end": "2015-11-06",
+            "start": "2015-11-05",
+            "worst_loss": 0.4037503029719658
+          },
+          {
+            "count": 1,
+            "end": "2021-10-14",
+            "start": "2021-10-14",
+            "worst_loss": 0.41614211530905676
+          }
+        ],
+        "n_capital_loss_launches": 42,
+        "p_called": 0.6344047405279224,
+        "p_matured_capital_loss": 0.007541748967498653,
+        "p_matured_full_redemption": 0.3580535105045789
+      },
+      "description": "Worst-of TotalEnergies / LVMH / Sanofi, same terms as the reference product: 5y, annual observations, autocall trigger 100% from observation 1, coupon barrier 80% with memory, European protection 60%",
+      "irr_by_coupon": {
+        "0.05": {
+          "coupon_rate": 0.05,
+          "irr_mean": 0.041958511246065304,
+          "irr_median": 0.049860037546703394,
+          "irr_min": -0.10585625304749346,
+          "irr_p5": 0.0,
+          "irr_p95": 0.050000000000000024,
+          "irr_share_negative": 0.007541748967498653,
+          "mean_coupons_paid": 0.11998563476387145
+        },
+        "0.06": {
+          "coupon_rate": 0.06,
+          "irr_mean": 0.050446262438960804,
+          "irr_median": 0.05983125648570824,
+          "irr_min": -0.10585625304749346,
+          "irr_p5": 0.0,
+          "irr_p95": 0.06000000000000037,
+          "irr_share_negative": 0.007541748967498653,
+          "mean_coupons_paid": 0.14398276171664573
+        },
+        "0.07": {
+          "coupon_rate": 0.07,
+          "irr_mean": 0.05891550768704802,
+          "irr_median": 0.06980221840753213,
+          "irr_min": -0.10585625304749346,
+          "irr_p5": 0.0,
+          "irr_p95": 0.0700000000000027,
+          "irr_share_negative": 0.007541748967498653,
+          "mean_coupons_paid": 0.16797988866942004
+        },
+        "0.08": {
+          "coupon_rate": 0.08,
+          "irr_mean": 0.0673669451027919,
+          "irr_median": 0.07977292572080788,
+          "irr_min": -0.10585625304749346,
+          "irr_p5": 0.0,
+          "irr_p95": 0.07999999999999996,
+          "irr_share_negative": 0.007541748967498653,
+          "mean_coupons_paid": 0.19197701562219427
+        },
+        "0.09": {
+          "coupon_rate": 0.09,
+          "irr_mean": 0.0758012350653721,
+          "irr_median": 0.08974338078950109,
+          "irr_min": -0.10585625304749346,
+          "irr_p5": 0.0,
+          "irr_p95": 0.09,
+          "irr_share_negative": 0.007541748967498653,
+          "mean_coupons_paid": 0.21597414257496858
+        },
+        "0.10": {
+          "coupon_rate": 0.1,
+          "irr_mean": 0.08421900352497443,
+          "irr_median": 0.0997135859341412,
+          "irr_min": -0.10585625304749346,
+          "irr_p5": 0.0,
+          "irr_p95": 0.10000000000000007,
+          "irr_share_negative": 0.007541748967498653,
+          "mean_coupons_paid": 0.2399712695277429
+        }
+      },
+      "launch_start": "2000-01-03",
+      "launches": {
+        "data_span_years": 26.81917808219178,
+        "effective_independent_windows": 5.363835616438356,
+        "first_excluded_launch": "2021-10-25",
+        "first_launch": "2000-01-03",
+        "last_data_date": "2026-10-23",
+        "last_launch": "2021-10-22",
+        "last_maturity_date_used": "2026-10-22",
+        "maturity_years": 5.0,
+        "n_excluded_in_flight": 1281,
+        "n_launches": 5569
+      },
+      "spec": {
+        "autocall_trigger": 1.0,
+        "coupon_barrier": 0.8,
+        "first_call_obs": 1,
+        "maturity_years": 5,
+        "memory": true,
+        "obs_per_year": 1,
+        "protection_barrier": 0.6,
+        "trigger_step_down": 0.0
+      },
+      "underlying": [
+        "TTE.PA",
+        "MC.PA",
+        "SAN.PA"
+      ]
+    }
+  }
+}
